@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenRun Id="synth_1" LaunchPart="xc7z020clg484-1" LaunchTime="1796117264">
+  <File Type="PA-TCL" Name="bitblt_top.tcl"/>
+  <File Type="REPORTS-TCL" Name="bitblt_top_reports.tcl"/>
+  <File Type="RDS-RDS" Name="bitblt_top.vds"/>
+  <File Type="RDS-PROPCONSTRS" Name="bitblt_top_drc_synth.rpt"/>
+  <File Type="RDS-UTIL" Name="bitblt_top_utilization_synth.rpt"/>
+  <File Type="RDS-UTIL-PB" Name="bitblt_top_utilization_synth.pb"/>
+  <File Type="RDS-DCP" Name="bitblt_top.dcp"/>
+  <File Type="VDS-TIMINGSUMMARY" Name="bitblt_top_timing_summary_synth.rpt"/>
+  <File Type="VDS-TIMING-PB" Name="bitblt_top_timing_summary_synth.pb"/>
+  <FileSet Name="sources" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1" RelGenDir="$PGENDIR/sources_1">
+    <Filter Type="Srcs"/>
+    <File Path="$PSRCDIR/sources_1/imports/rtl/bitblt_pkg.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../code/bitblt/rtl/bitblt_pkg.sv"/>
+        <Attr Name="ImportTime" Val="1796112524"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/rtl/bitblt_ctrl.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../code/bitblt/rtl/bitblt_ctrl.sv"/>
+        <Attr Name="ImportTime" Val="1796112539"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/rtl/bitblt_perf.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../code/bitblt/rtl/bitblt_perf.sv"/>
+        <Attr Name="ImportTime" Val="1794989383"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/rtl/bitblt_regs.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../code/bitblt/rtl/bitblt_regs.sv"/>
+        <Attr Name="ImportTime" Val="1795255358"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/rtl/bitblt_rop_alu.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../code/bitblt/rtl/bitblt_rop_alu.sv"/>
+        <Attr Name="ImportTime" Val="1794984421"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/rtl/fb_ram_tdp.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../code/bitblt/rtl/fb_ram_tdp.sv"/>
+        <Attr Name="ImportTime" Val="1794007996"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/imports/rtl/bitblt_top.sv">
+      <FileInfo>
+        <Attr Name="ImportPath" Val="$PPRDIR/../../code/bitblt/rtl/bitblt_top.sv"/>
+        <Attr Name="ImportTime" Val="1795255256"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="DesignMode" Val="RTL"/>
+      <Option Name="TopModule" Val="bitblt_top"/>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="constrs_in" Type="Constrs" RelSrcDir="$PSRCDIR/constrs_1" RelGenDir="$PGENDIR/constrs_1">
+    <Filter Type="Constrs"/>
+    <File Path="$PSRCDIR/constrs_1/new/bitblt_timing.xdc">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="ConstrsType" Val="XDC"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="utils" Type="Utils" RelSrcDir="$PSRCDIR/utils_1" RelGenDir="$PGENDIR/utils_1">
+    <Filter Type="Utils"/>
+    <Config>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <Strategy Version="1" Minor="2">
+    <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2026">
+      <Desc>Vivado Synthesis Defaults</Desc>
+    </StratHandle>
+    <Step Id="synth_design"/>
+  </Strategy>
+</GenRun>

@@ -1,0 +1,618 @@
+
+****** xsim v2026.1 (64-bit)
+  **** SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
+  **** IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+  **** SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+  **** Start of session at: Wed Nov 18 15:25:27 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/sim_snap/xsim_script.tcl
+# xsim {sim_snap} -testplusarg DIR=tests -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+[PASS] host port write/read
+WARNING: file tests/t0000/init.hex could not be opened
+WARNING: file tests/t0001/init.hex could not be opened
+WARNING: file tests/t0002/init.hex could not be opened
+WARNING: file tests/t0003/init.hex could not be opened
+WARNING: file tests/t0004/init.hex could not be opened
+WARNING: file tests/t0005/init.hex could not be opened
+WARNING: file tests/t0006/init.hex could not be opened
+WARNING: file tests/t0007/init.hex could not be opened
+WARNING: file tests/t0008/init.hex could not be opened
+WARNING: file tests/t0009/init.hex could not be opened
+WARNING: file tests/t0010/init.hex could not be opened
+WARNING: file tests/t0011/init.hex could not be opened
+WARNING: file tests/t0012/init.hex could not be opened
+WARNING: file tests/t0013/init.hex could not be opened
+WARNING: file tests/t0014/init.hex could not be opened
+WARNING: file tests/t0015/init.hex could not be opened
+WARNING: file tests/t0016/init.hex could not be opened
+WARNING: file tests/t0017/init.hex could not be opened
+WARNING: file tests/t0018/init.hex could not be opened
+WARNING: file tests/t0019/init.hex could not be opened
+WARNING: file tests/t0020/init.hex could not be opened
+WARNING: file tests/t0021/init.hex could not be opened
+WARNING: file tests/t0022/init.hex could not be opened
+WARNING: file tests/t0023/init.hex could not be opened
+WARNING: file tests/t0024/init.hex could not be opened
+WARNING: file tests/t0025/init.hex could not be opened
+WARNING: file tests/t0026/init.hex could not be opened
+WARNING: file tests/t0027/init.hex could not be opened
+WARNING: file tests/t0028/init.hex could not be opened
+WARNING: file tests/t0029/init.hex could not be opened
+WARNING: file tests/t0030/init.hex could not be opened
+WARNING: file tests/t0031/init.hex could not be opened
+WARNING: file tests/t0032/init.hex could not be opened
+WARNING: file tests/t0033/init.hex could not be opened
+WARNING: file tests/t0034/init.hex could not be opened
+WARNING: file tests/t0035/init.hex could not be opened
+WARNING: file tests/t0036/init.hex could not be opened
+WARNING: file tests/t0037/init.hex could not be opened
+WARNING: file tests/t0038/init.hex could not be opened
+WARNING: file tests/t0039/init.hex could not be opened
+WARNING: file tests/t0040/init.hex could not be opened
+WARNING: file tests/t0041/init.hex could not be opened
+WARNING: file tests/t0042/init.hex could not be opened
+WARNING: file tests/t0043/init.hex could not be opened
+[PASS] t0043              perf_fill pixel=2400 cycles=2407 CPP=1.00
+WARNING: file tests/t0044/init.hex could not be opened
+[PASS] t0044              perf_copy pixel=2400 cycles=2407 CPP=1.00
+WARNING: file tests/t0045/init.hex could not be opened
+[PASS] t0045              perf_ck50 pixel=2400 cycles=2407 CPP=1.00
+WARNING: file tests/t0046/init.hex could not be opened
+[PASS] t0046           perf_not_src pixel=2400 cycles=2407 CPP=1.00
+WARNING: file tests/t0047/init.hex could not be opened
+[PASS] t0047           perf_not_dst pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0048/init.hex could not be opened
+[PASS] t0048               perf_and pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0049/init.hex could not be opened
+[PASS] t0049                perf_or pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0050/init.hex could not be opened
+[PASS] t0050               perf_xor pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0051/init.hex could not be opened
+WARNING: file tests/t0052/init.hex could not be opened
+WARNING: file tests/t0053/init.hex could not be opened
+WARNING: file tests/t0054/init.hex could not be opened
+WARNING: file tests/t0055/init.hex could not be opened
+WARNING: file tests/t0056/init.hex could not be opened
+WARNING: file tests/t0057/init.hex could not be opened
+WARNING: file tests/t0058/init.hex could not be opened
+WARNING: file tests/t0059/init.hex could not be opened
+WARNING: file tests/t0060/init.hex could not be opened
+WARNING: file tests/t0061/init.hex could not be opened
+WARNING: file tests/t0062/init.hex could not be opened
+WARNING: file tests/t0063/init.hex could not be opened
+WARNING: file tests/t0064/init.hex could not be opened
+WARNING: file tests/t0065/init.hex could not be opened
+WARNING: file tests/t0066/init.hex could not be opened
+WARNING: file tests/t0067/init.hex could not be opened
+WARNING: file tests/t0068/init.hex could not be opened
+WARNING: file tests/t0069/init.hex could not be opened
+WARNING: file tests/t0070/init.hex could not be opened
+WARNING: file tests/t0071/init.hex could not be opened
+WARNING: file tests/t0072/init.hex could not be opened
+WARNING: file tests/t0073/init.hex could not be opened
+WARNING: file tests/t0074/init.hex could not be opened
+WARNING: file tests/t0075/init.hex could not be opened
+WARNING: file tests/t0076/init.hex could not be opened
+WARNING: file tests/t0077/init.hex could not be opened
+WARNING: file tests/t0078/init.hex could not be opened
+WARNING: file tests/t0079/init.hex could not be opened
+WARNING: file tests/t0080/init.hex could not be opened
+WARNING: file tests/t0081/init.hex could not be opened
+WARNING: file tests/t0082/init.hex could not be opened
+WARNING: file tests/t0083/init.hex could not be opened
+WARNING: file tests/t0084/init.hex could not be opened
+WARNING: file tests/t0085/init.hex could not be opened
+WARNING: file tests/t0086/init.hex could not be opened
+WARNING: file tests/t0087/init.hex could not be opened
+WARNING: file tests/t0088/init.hex could not be opened
+WARNING: file tests/t0089/init.hex could not be opened
+WARNING: file tests/t0090/init.hex could not be opened
+WARNING: file tests/t0091/init.hex could not be opened
+WARNING: file tests/t0092/init.hex could not be opened
+WARNING: file tests/t0093/init.hex could not be opened
+WARNING: file tests/t0094/init.hex could not be opened
+WARNING: file tests/t0095/init.hex could not be opened
+WARNING: file tests/t0096/init.hex could not be opened
+WARNING: file tests/t0097/init.hex could not be opened
+WARNING: file tests/t0098/init.hex could not be opened
+WARNING: file tests/t0099/init.hex could not be opened
+WARNING: file tests/t0100/init.hex could not be opened
+WARNING: file tests/t0101/init.hex could not be opened
+WARNING: file tests/t0102/init.hex could not be opened
+WARNING: file tests/t0103/init.hex could not be opened
+WARNING: file tests/t0104/init.hex could not be opened
+WARNING: file tests/t0105/init.hex could not be opened
+WARNING: file tests/t0106/init.hex could not be opened
+WARNING: file tests/t0107/init.hex could not be opened
+WARNING: file tests/t0108/init.hex could not be opened
+WARNING: file tests/t0109/init.hex could not be opened
+WARNING: file tests/t0110/init.hex could not be opened
+WARNING: file tests/t0111/init.hex could not be opened
+WARNING: file tests/t0112/init.hex could not be opened
+WARNING: file tests/t0113/init.hex could not be opened
+WARNING: file tests/t0114/init.hex could not be opened
+WARNING: file tests/t0115/init.hex could not be opened
+WARNING: file tests/t0116/init.hex could not be opened
+WARNING: file tests/t0117/init.hex could not be opened
+WARNING: file tests/t0118/init.hex could not be opened
+WARNING: file tests/t0119/init.hex could not be opened
+WARNING: file tests/t0120/init.hex could not be opened
+WARNING: file tests/t0121/init.hex could not be opened
+WARNING: file tests/t0122/init.hex could not be opened
+WARNING: file tests/t0123/init.hex could not be opened
+WARNING: file tests/t0124/init.hex could not be opened
+WARNING: file tests/t0125/init.hex could not be opened
+WARNING: file tests/t0126/init.hex could not be opened
+WARNING: file tests/t0127/init.hex could not be opened
+WARNING: file tests/t0128/init.hex could not be opened
+WARNING: file tests/t0129/init.hex could not be opened
+WARNING: file tests/t0130/init.hex could not be opened
+WARNING: file tests/t0131/init.hex could not be opened
+WARNING: file tests/t0132/init.hex could not be opened
+WARNING: file tests/t0133/init.hex could not be opened
+WARNING: file tests/t0134/init.hex could not be opened
+WARNING: file tests/t0135/init.hex could not be opened
+WARNING: file tests/t0136/init.hex could not be opened
+WARNING: file tests/t0137/init.hex could not be opened
+WARNING: file tests/t0138/init.hex could not be opened
+WARNING: file tests/t0139/init.hex could not be opened
+WARNING: file tests/t0140/init.hex could not be opened
+WARNING: file tests/t0141/init.hex could not be opened
+WARNING: file tests/t0142/init.hex could not be opened
+WARNING: file tests/t0143/init.hex could not be opened
+WARNING: file tests/t0144/init.hex could not be opened
+WARNING: file tests/t0145/init.hex could not be opened
+WARNING: file tests/t0146/init.hex could not be opened
+WARNING: file tests/t0147/init.hex could not be opened
+WARNING: file tests/t0148/init.hex could not be opened
+WARNING: file tests/t0149/init.hex could not be opened
+WARNING: file tests/t0150/init.hex could not be opened
+WARNING: file tests/t0151/init.hex could not be opened
+WARNING: file tests/t0152/init.hex could not be opened
+WARNING: file tests/t0153/init.hex could not be opened
+WARNING: file tests/t0154/init.hex could not be opened
+WARNING: file tests/t0155/init.hex could not be opened
+WARNING: file tests/t0156/init.hex could not be opened
+WARNING: file tests/t0157/init.hex could not be opened
+WARNING: file tests/t0158/init.hex could not be opened
+WARNING: file tests/t0159/init.hex could not be opened
+WARNING: file tests/t0160/init.hex could not be opened
+WARNING: file tests/t0161/init.hex could not be opened
+WARNING: file tests/t0162/init.hex could not be opened
+WARNING: file tests/t0163/init.hex could not be opened
+WARNING: file tests/t0164/init.hex could not be opened
+WARNING: file tests/t0165/init.hex could not be opened
+WARNING: file tests/t0166/init.hex could not be opened
+WARNING: file tests/t0167/init.hex could not be opened
+WARNING: file tests/t0168/init.hex could not be opened
+WARNING: file tests/t0169/init.hex could not be opened
+WARNING: file tests/t0170/init.hex could not be opened
+WARNING: file tests/t0171/init.hex could not be opened
+WARNING: file tests/t0172/init.hex could not be opened
+WARNING: file tests/t0173/init.hex could not be opened
+WARNING: file tests/t0174/init.hex could not be opened
+WARNING: file tests/t0175/init.hex could not be opened
+WARNING: file tests/t0176/init.hex could not be opened
+WARNING: file tests/t0177/init.hex could not be opened
+WARNING: file tests/t0178/init.hex could not be opened
+WARNING: file tests/t0179/init.hex could not be opened
+WARNING: file tests/t0180/init.hex could not be opened
+WARNING: file tests/t0181/init.hex could not be opened
+WARNING: file tests/t0182/init.hex could not be opened
+WARNING: file tests/t0183/init.hex could not be opened
+WARNING: file tests/t0184/init.hex could not be opened
+WARNING: file tests/t0185/init.hex could not be opened
+WARNING: file tests/t0186/init.hex could not be opened
+WARNING: file tests/t0187/init.hex could not be opened
+WARNING: file tests/t0188/init.hex could not be opened
+WARNING: file tests/t0189/init.hex could not be opened
+WARNING: file tests/t0190/init.hex could not be opened
+WARNING: file tests/t0191/init.hex could not be opened
+WARNING: file tests/t0192/init.hex could not be opened
+WARNING: file tests/t0193/init.hex could not be opened
+WARNING: file tests/t0194/init.hex could not be opened
+WARNING: file tests/t0195/init.hex could not be opened
+WARNING: file tests/t0196/init.hex could not be opened
+WARNING: file tests/t0197/init.hex could not be opened
+WARNING: file tests/t0198/init.hex could not be opened
+WARNING: file tests/t0199/init.hex could not be opened
+WARNING: file tests/t0200/init.hex could not be opened
+WARNING: file tests/t0201/init.hex could not be opened
+WARNING: file tests/t0202/init.hex could not be opened
+WARNING: file tests/t0203/init.hex could not be opened
+WARNING: file tests/t0204/init.hex could not be opened
+WARNING: file tests/t0205/init.hex could not be opened
+WARNING: file tests/t0206/init.hex could not be opened
+WARNING: file tests/t0207/init.hex could not be opened
+WARNING: file tests/t0208/init.hex could not be opened
+WARNING: file tests/t0209/init.hex could not be opened
+WARNING: file tests/t0210/init.hex could not be opened
+WARNING: file tests/t0211/init.hex could not be opened
+WARNING: file tests/t0212/init.hex could not be opened
+WARNING: file tests/t0213/init.hex could not be opened
+WARNING: file tests/t0214/init.hex could not be opened
+WARNING: file tests/t0215/init.hex could not be opened
+WARNING: file tests/t0216/init.hex could not be opened
+WARNING: file tests/t0217/init.hex could not be opened
+WARNING: file tests/t0218/init.hex could not be opened
+WARNING: file tests/t0219/init.hex could not be opened
+WARNING: file tests/t0220/init.hex could not be opened
+WARNING: file tests/t0221/init.hex could not be opened
+WARNING: file tests/t0222/init.hex could not be opened
+WARNING: file tests/t0223/init.hex could not be opened
+WARNING: file tests/t0224/init.hex could not be opened
+WARNING: file tests/t0225/init.hex could not be opened
+WARNING: file tests/t0226/init.hex could not be opened
+WARNING: file tests/t0227/init.hex could not be opened
+WARNING: file tests/t0228/init.hex could not be opened
+WARNING: file tests/t0229/init.hex could not be opened
+WARNING: file tests/t0230/init.hex could not be opened
+WARNING: file tests/t0231/init.hex could not be opened
+WARNING: file tests/t0232/init.hex could not be opened
+WARNING: file tests/t0233/init.hex could not be opened
+WARNING: file tests/t0234/init.hex could not be opened
+WARNING: file tests/t0235/init.hex could not be opened
+WARNING: file tests/t0236/init.hex could not be opened
+WARNING: file tests/t0237/init.hex could not be opened
+WARNING: file tests/t0238/init.hex could not be opened
+WARNING: file tests/t0239/init.hex could not be opened
+WARNING: file tests/t0240/init.hex could not be opened
+WARNING: file tests/t0241/init.hex could not be opened
+WARNING: file tests/t0242/init.hex could not be opened
+WARNING: file tests/t0243/init.hex could not be opened
+WARNING: file tests/t0244/init.hex could not be opened
+WARNING: file tests/t0245/init.hex could not be opened
+WARNING: file tests/t0246/init.hex could not be opened
+WARNING: file tests/t0247/init.hex could not be opened
+WARNING: file tests/t0248/init.hex could not be opened
+WARNING: file tests/t0249/init.hex could not be opened
+WARNING: file tests/t0250/init.hex could not be opened
+WARNING: file tests/t0251/init.hex could not be opened
+WARNING: file tests/t0252/init.hex could not be opened
+WARNING: file tests/t0253/init.hex could not be opened
+WARNING: file tests/t0254/init.hex could not be opened
+WARNING: file tests/t0255/init.hex could not be opened
+WARNING: file tests/t0256/init.hex could not be opened
+WARNING: file tests/t0257/init.hex could not be opened
+WARNING: file tests/t0258/init.hex could not be opened
+WARNING: file tests/t0259/init.hex could not be opened
+WARNING: file tests/t0260/init.hex could not be opened
+WARNING: file tests/t0261/init.hex could not be opened
+WARNING: file tests/t0262/init.hex could not be opened
+WARNING: file tests/t0263/init.hex could not be opened
+WARNING: file tests/t0264/init.hex could not be opened
+WARNING: file tests/t0265/init.hex could not be opened
+WARNING: file tests/t0266/init.hex could not be opened
+WARNING: file tests/t0267/init.hex could not be opened
+WARNING: file tests/t0268/init.hex could not be opened
+WARNING: file tests/t0269/init.hex could not be opened
+WARNING: file tests/t0270/init.hex could not be opened
+WARNING: file tests/t0271/init.hex could not be opened
+WARNING: file tests/t0272/init.hex could not be opened
+WARNING: file tests/t0273/init.hex could not be opened
+WARNING: file tests/t0274/init.hex could not be opened
+WARNING: file tests/t0275/init.hex could not be opened
+WARNING: file tests/t0276/init.hex could not be opened
+WARNING: file tests/t0277/init.hex could not be opened
+WARNING: file tests/t0278/init.hex could not be opened
+WARNING: file tests/t0279/init.hex could not be opened
+WARNING: file tests/t0280/init.hex could not be opened
+WARNING: file tests/t0281/init.hex could not be opened
+WARNING: file tests/t0282/init.hex could not be opened
+WARNING: file tests/t0283/init.hex could not be opened
+WARNING: file tests/t0284/init.hex could not be opened
+WARNING: file tests/t0285/init.hex could not be opened
+WARNING: file tests/t0286/init.hex could not be opened
+WARNING: file tests/t0287/init.hex could not be opened
+WARNING: file tests/t0288/init.hex could not be opened
+WARNING: file tests/t0289/init.hex could not be opened
+WARNING: file tests/t0290/init.hex could not be opened
+WARNING: file tests/t0291/init.hex could not be opened
+WARNING: file tests/t0292/init.hex could not be opened
+WARNING: file tests/t0293/init.hex could not be opened
+WARNING: file tests/t0294/init.hex could not be opened
+WARNING: file tests/t0295/init.hex could not be opened
+WARNING: file tests/t0296/init.hex could not be opened
+WARNING: file tests/t0297/init.hex could not be opened
+WARNING: file tests/t0298/init.hex could not be opened
+WARNING: file tests/t0299/init.hex could not be opened
+WARNING: file tests/t0300/init.hex could not be opened
+WARNING: file tests/t0301/init.hex could not be opened
+WARNING: file tests/t0302/init.hex could not be opened
+WARNING: file tests/t0303/init.hex could not be opened
+WARNING: file tests/t0304/init.hex could not be opened
+WARNING: file tests/t0305/init.hex could not be opened
+WARNING: file tests/t0306/init.hex could not be opened
+WARNING: file tests/t0307/init.hex could not be opened
+WARNING: file tests/t0308/init.hex could not be opened
+WARNING: file tests/t0309/init.hex could not be opened
+WARNING: file tests/t0310/init.hex could not be opened
+WARNING: file tests/t0311/init.hex could not be opened
+WARNING: file tests/t0312/init.hex could not be opened
+WARNING: file tests/t0313/init.hex could not be opened
+WARNING: file tests/t0314/init.hex could not be opened
+WARNING: file tests/t0315/init.hex could not be opened
+WARNING: file tests/t0316/init.hex could not be opened
+WARNING: file tests/t0317/init.hex could not be opened
+WARNING: file tests/t0318/init.hex could not be opened
+WARNING: file tests/t0319/init.hex could not be opened
+WARNING: file tests/t0320/init.hex could not be opened
+WARNING: file tests/t0321/init.hex could not be opened
+WARNING: file tests/t0322/init.hex could not be opened
+WARNING: file tests/t0323/init.hex could not be opened
+WARNING: file tests/t0324/init.hex could not be opened
+WARNING: file tests/t0325/init.hex could not be opened
+WARNING: file tests/t0326/init.hex could not be opened
+WARNING: file tests/t0327/init.hex could not be opened
+WARNING: file tests/t0328/init.hex could not be opened
+WARNING: file tests/t0329/init.hex could not be opened
+WARNING: file tests/t0330/init.hex could not be opened
+WARNING: file tests/t0331/init.hex could not be opened
+WARNING: file tests/t0332/init.hex could not be opened
+WARNING: file tests/t0333/init.hex could not be opened
+WARNING: file tests/t0334/init.hex could not be opened
+WARNING: file tests/t0335/init.hex could not be opened
+WARNING: file tests/t0336/init.hex could not be opened
+WARNING: file tests/t0337/init.hex could not be opened
+WARNING: file tests/t0338/init.hex could not be opened
+WARNING: file tests/t0339/init.hex could not be opened
+WARNING: file tests/t0340/init.hex could not be opened
+WARNING: file tests/t0341/init.hex could not be opened
+WARNING: file tests/t0342/init.hex could not be opened
+WARNING: file tests/t0343/init.hex could not be opened
+WARNING: file tests/t0344/init.hex could not be opened
+WARNING: file tests/t0345/init.hex could not be opened
+WARNING: file tests/t0346/init.hex could not be opened
+WARNING: file tests/t0347/init.hex could not be opened
+WARNING: file tests/t0348/init.hex could not be opened
+WARNING: file tests/t0349/init.hex could not be opened
+WARNING: file tests/t0350/init.hex could not be opened
+WARNING: file tests/t0351/init.hex could not be opened
+WARNING: file tests/t0352/init.hex could not be opened
+WARNING: file tests/t0353/init.hex could not be opened
+WARNING: file tests/t0354/init.hex could not be opened
+WARNING: file tests/t0355/init.hex could not be opened
+WARNING: file tests/t0356/init.hex could not be opened
+WARNING: file tests/t0357/init.hex could not be opened
+WARNING: file tests/t0358/init.hex could not be opened
+WARNING: file tests/t0359/init.hex could not be opened
+WARNING: file tests/t0360/init.hex could not be opened
+WARNING: file tests/t0361/init.hex could not be opened
+WARNING: file tests/t0362/init.hex could not be opened
+WARNING: file tests/t0363/init.hex could not be opened
+WARNING: file tests/t0364/init.hex could not be opened
+WARNING: file tests/t0365/init.hex could not be opened
+WARNING: file tests/t0366/init.hex could not be opened
+WARNING: file tests/t0367/init.hex could not be opened
+WARNING: file tests/t0368/init.hex could not be opened
+WARNING: file tests/t0369/init.hex could not be opened
+WARNING: file tests/t0370/init.hex could not be opened
+WARNING: file tests/t0371/init.hex could not be opened
+WARNING: file tests/t0372/init.hex could not be opened
+WARNING: file tests/t0373/init.hex could not be opened
+WARNING: file tests/t0374/init.hex could not be opened
+WARNING: file tests/t0375/init.hex could not be opened
+WARNING: file tests/t0376/init.hex could not be opened
+WARNING: file tests/t0377/init.hex could not be opened
+WARNING: file tests/t0378/init.hex could not be opened
+WARNING: file tests/t0379/init.hex could not be opened
+WARNING: file tests/t0380/init.hex could not be opened
+WARNING: file tests/t0381/init.hex could not be opened
+WARNING: file tests/t0382/init.hex could not be opened
+WARNING: file tests/t0383/init.hex could not be opened
+WARNING: file tests/t0384/init.hex could not be opened
+WARNING: file tests/t0385/init.hex could not be opened
+WARNING: file tests/t0386/init.hex could not be opened
+WARNING: file tests/t0387/init.hex could not be opened
+WARNING: file tests/t0388/init.hex could not be opened
+WARNING: file tests/t0389/init.hex could not be opened
+WARNING: file tests/t0390/init.hex could not be opened
+WARNING: file tests/t0391/init.hex could not be opened
+WARNING: file tests/t0392/init.hex could not be opened
+WARNING: file tests/t0393/init.hex could not be opened
+WARNING: file tests/t0394/init.hex could not be opened
+WARNING: file tests/t0395/init.hex could not be opened
+WARNING: file tests/t0396/init.hex could not be opened
+WARNING: file tests/t0397/init.hex could not be opened
+WARNING: file tests/t0398/init.hex could not be opened
+WARNING: file tests/t0399/init.hex could not be opened
+WARNING: file tests/t0400/init.hex could not be opened
+WARNING: file tests/t0401/init.hex could not be opened
+WARNING: file tests/t0402/init.hex could not be opened
+WARNING: file tests/t0403/init.hex could not be opened
+WARNING: file tests/t0404/init.hex could not be opened
+WARNING: file tests/t0405/init.hex could not be opened
+WARNING: file tests/t0406/init.hex could not be opened
+WARNING: file tests/t0407/init.hex could not be opened
+WARNING: file tests/t0408/init.hex could not be opened
+WARNING: file tests/t0409/init.hex could not be opened
+WARNING: file tests/t0410/init.hex could not be opened
+WARNING: file tests/t0411/init.hex could not be opened
+WARNING: file tests/t0412/init.hex could not be opened
+WARNING: file tests/t0413/init.hex could not be opened
+WARNING: file tests/t0414/init.hex could not be opened
+WARNING: file tests/t0415/init.hex could not be opened
+WARNING: file tests/t0416/init.hex could not be opened
+WARNING: file tests/t0417/init.hex could not be opened
+WARNING: file tests/t0418/init.hex could not be opened
+WARNING: file tests/t0419/init.hex could not be opened
+WARNING: file tests/t0420/init.hex could not be opened
+WARNING: file tests/t0421/init.hex could not be opened
+WARNING: file tests/t0422/init.hex could not be opened
+WARNING: file tests/t0423/init.hex could not be opened
+WARNING: file tests/t0424/init.hex could not be opened
+WARNING: file tests/t0425/init.hex could not be opened
+WARNING: file tests/t0426/init.hex could not be opened
+WARNING: file tests/t0427/init.hex could not be opened
+WARNING: file tests/t0428/init.hex could not be opened
+WARNING: file tests/t0429/init.hex could not be opened
+WARNING: file tests/t0430/init.hex could not be opened
+WARNING: file tests/t0431/init.hex could not be opened
+WARNING: file tests/t0432/init.hex could not be opened
+WARNING: file tests/t0433/init.hex could not be opened
+WARNING: file tests/t0434/init.hex could not be opened
+WARNING: file tests/t0435/init.hex could not be opened
+WARNING: file tests/t0436/init.hex could not be opened
+WARNING: file tests/t0437/init.hex could not be opened
+WARNING: file tests/t0438/init.hex could not be opened
+WARNING: file tests/t0439/init.hex could not be opened
+WARNING: file tests/t0440/init.hex could not be opened
+WARNING: file tests/t0441/init.hex could not be opened
+WARNING: file tests/t0442/init.hex could not be opened
+WARNING: file tests/t0443/init.hex could not be opened
+WARNING: file tests/t0444/init.hex could not be opened
+WARNING: file tests/t0445/init.hex could not be opened
+WARNING: file tests/t0446/init.hex could not be opened
+WARNING: file tests/t0447/init.hex could not be opened
+WARNING: file tests/t0448/init.hex could not be opened
+WARNING: file tests/t0449/init.hex could not be opened
+WARNING: file tests/t0450/init.hex could not be opened
+WARNING: file tests/t0451/init.hex could not be opened
+WARNING: file tests/t0452/init.hex could not be opened
+WARNING: file tests/t0453/init.hex could not be opened
+WARNING: file tests/t0454/init.hex could not be opened
+WARNING: file tests/t0455/init.hex could not be opened
+WARNING: file tests/t0456/init.hex could not be opened
+WARNING: file tests/t0457/init.hex could not be opened
+WARNING: file tests/t0458/init.hex could not be opened
+WARNING: file tests/t0459/init.hex could not be opened
+WARNING: file tests/t0460/init.hex could not be opened
+WARNING: file tests/t0461/init.hex could not be opened
+WARNING: file tests/t0462/init.hex could not be opened
+WARNING: file tests/t0463/init.hex could not be opened
+WARNING: file tests/t0464/init.hex could not be opened
+WARNING: file tests/t0465/init.hex could not be opened
+WARNING: file tests/t0466/init.hex could not be opened
+WARNING: file tests/t0467/init.hex could not be opened
+WARNING: file tests/t0468/init.hex could not be opened
+WARNING: file tests/t0469/init.hex could not be opened
+WARNING: file tests/t0470/init.hex could not be opened
+WARNING: file tests/t0471/init.hex could not be opened
+WARNING: file tests/t0472/init.hex could not be opened
+WARNING: file tests/t0473/init.hex could not be opened
+WARNING: file tests/t0474/init.hex could not be opened
+WARNING: file tests/t0475/init.hex could not be opened
+WARNING: file tests/t0476/init.hex could not be opened
+WARNING: file tests/t0477/init.hex could not be opened
+WARNING: file tests/t0478/init.hex could not be opened
+WARNING: file tests/t0479/init.hex could not be opened
+WARNING: file tests/t0480/init.hex could not be opened
+WARNING: file tests/t0481/init.hex could not be opened
+WARNING: file tests/t0482/init.hex could not be opened
+WARNING: file tests/t0483/init.hex could not be opened
+WARNING: file tests/t0484/init.hex could not be opened
+WARNING: file tests/t0485/init.hex could not be opened
+WARNING: file tests/t0486/init.hex could not be opened
+WARNING: file tests/t0487/init.hex could not be opened
+WARNING: file tests/t0488/init.hex could not be opened
+WARNING: file tests/t0489/init.hex could not be opened
+WARNING: file tests/t0490/init.hex could not be opened
+WARNING: file tests/t0491/init.hex could not be opened
+WARNING: file tests/t0492/init.hex could not be opened
+WARNING: file tests/t0493/init.hex could not be opened
+WARNING: file tests/t0494/init.hex could not be opened
+WARNING: file tests/t0495/init.hex could not be opened
+WARNING: file tests/t0496/init.hex could not be opened
+WARNING: file tests/t0497/init.hex could not be opened
+WARNING: file tests/t0498/init.hex could not be opened
+WARNING: file tests/t0499/init.hex could not be opened
+WARNING: file tests/t0500/init.hex could not be opened
+WARNING: file tests/t0501/init.hex could not be opened
+WARNING: file tests/t0502/init.hex could not be opened
+WARNING: file tests/t0503/init.hex could not be opened
+WARNING: file tests/t0504/init.hex could not be opened
+WARNING: file tests/t0505/init.hex could not be opened
+WARNING: file tests/t0506/init.hex could not be opened
+WARNING: file tests/t0507/init.hex could not be opened
+WARNING: file tests/t0508/init.hex could not be opened
+WARNING: file tests/t0509/init.hex could not be opened
+WARNING: file tests/t0510/init.hex could not be opened
+WARNING: file tests/t0511/init.hex could not be opened
+WARNING: file tests/t0512/init.hex could not be opened
+WARNING: file tests/t0513/init.hex could not be opened
+WARNING: file tests/t0514/init.hex could not be opened
+WARNING: file tests/t0515/init.hex could not be opened
+WARNING: file tests/t0516/init.hex could not be opened
+WARNING: file tests/t0517/init.hex could not be opened
+WARNING: file tests/t0518/init.hex could not be opened
+WARNING: file tests/t0519/init.hex could not be opened
+WARNING: file tests/t0520/init.hex could not be opened
+WARNING: file tests/t0521/init.hex could not be opened
+WARNING: file tests/t0522/init.hex could not be opened
+WARNING: file tests/t0523/init.hex could not be opened
+WARNING: file tests/t0524/init.hex could not be opened
+WARNING: file tests/t0525/init.hex could not be opened
+WARNING: file tests/t0526/init.hex could not be opened
+WARNING: file tests/t0527/init.hex could not be opened
+WARNING: file tests/t0528/init.hex could not be opened
+WARNING: file tests/t0529/init.hex could not be opened
+WARNING: file tests/t0530/init.hex could not be opened
+WARNING: file tests/t0531/init.hex could not be opened
+WARNING: file tests/t0532/init.hex could not be opened
+WARNING: file tests/t0533/init.hex could not be opened
+WARNING: file tests/t0534/init.hex could not be opened
+WARNING: file tests/t0535/init.hex could not be opened
+WARNING: file tests/t0536/init.hex could not be opened
+WARNING: file tests/t0537/init.hex could not be opened
+WARNING: file tests/t0538/init.hex could not be opened
+WARNING: file tests/t0539/init.hex could not be opened
+WARNING: file tests/t0540/init.hex could not be opened
+WARNING: file tests/t0541/init.hex could not be opened
+WARNING: file tests/t0542/init.hex could not be opened
+WARNING: file tests/t0543/init.hex could not be opened
+WARNING: file tests/t0544/init.hex could not be opened
+WARNING: file tests/t0545/init.hex could not be opened
+WARNING: file tests/t0546/init.hex could not be opened
+WARNING: file tests/t0547/init.hex could not be opened
+WARNING: file tests/t0548/init.hex could not be opened
+WARNING: file tests/t0549/init.hex could not be opened
+WARNING: file tests/t0550/init.hex could not be opened
+================ FUNCTIONAL COVERAGE ================
+                        cmd COPY     152         
+                        cmd FILL      96         
+               cmd COLORKEY_COPY      85         
+                         cmd ROP     218         
+                        rop COPY      20         
+                         rop AND      26         
+                          rop OR      31         
+                         rop XOR      25         
+                     rop NOT_SRC      26         
+                     rop NOT_DST      27         
+                       rop CLEAR      21         
+                         rop SET      17         
+                        rop NOOP      25         
+                  colorkey match      39         
+              colorkey non-match      76         
+              colorkey all-match       2         
+                        rect 1x1       9         
+                  rect multi-row     479         
+                  rect multi-col     463         
+                   rect zero w/h      37         
+             rect bigger than FB     104         
+                       clip left      61         
+                      clip right     206         
+                        clip top      64         
+                     clip bottom     210         
+                     no clipping     146         
+                    overlap none     105         
+              overlap horizontal      21         
+                overlap vertical      21         
+                      overlap 2D      33         
+           overlap dst after src      40         
+          overlap dst before src      35         
+               stride src == dst     349         
+               stride src != dst     202         
+        START while BUSY (ERROR)       1         
+COVERAGE: 35 / 35 bins hit (100%)
+=====================================================
+------------------------------------------------------------
+TESTS: 551  PASS: 551  FAIL: 0  SVA violations: 0
+ALL TESTS PASSED
+$finish called at time : 1235885 ns : File "C:/Users/ngoth/Documents/Doan2/code/bitblt/tb/tb_bitblt.sv" Line 323
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:06 . Memory (MB): peak = 235.953 ; gain = 0.000
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Nov 18 15:25:35 2026...

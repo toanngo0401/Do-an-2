@@ -1,0 +1,1397 @@
+\documentclass[12pt, a4paper]{report}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage[vietnamese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{vietnamese}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Serif}
+\babelfont{sf}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!65!black,
+    urlcolor=blue!65!black,
+    citecolor=blue!65!black,
+    pdftitle={Thiet ke, kiem chung va danh gia loi tang toc do hoa 2D BitBLT o muc RTL bang SystemVerilog},
+    pdfauthor={Ngo Thien Toan - 23119114}
+}
+
+\setlist[itemize]{label=-}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.45em}
+\renewcommand{\baselinestretch}{1.15}
+
+\newtheorem{proposition}{Mệnh đề}[chapter]
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Đồ án Môn học 2 -- Thiết kế lõi tăng tốc đồ họa 2D BitBLT}}
+\fancyhead[R]{\small\textit{Ngô Thiện Toàn -- 23119114}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{14pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\begin{document}
+
+% ============================================================================
+% TRANG BÌA
+% ============================================================================
+\begin{titlepage}
+    \centering
+    {\large\textbf{BỘ GIÁO DỤC VÀ ĐÀO TẠO}\par}
+    {\large\textbf{TRƯỜNG ĐẠI HỌC SƯ PHẠM KỸ THUẬT TP. HỒ CHÍ MINH}\par}
+    {\normalsize\textbf{KHOA ĐIỆN -- ĐIỆN TỬ}\par}
+    {\normalsize\textbf{BỘ MÔN KỸ THUẬT MÁY TÍNH -- VIỄN THÔNG}\par}
+    \vspace{0.6cm}
+    \rule{0.45\linewidth}{0.8pt}\\[0.2cm]
+    {\Large\textbf{HCMUTE}}\\[0.1cm]
+    \rule{0.45\linewidth}{0.8pt}
+
+    \vspace{1.4cm}
+    {\Large\textbf{BÁO CÁO ĐỒ ÁN MÔN HỌC 2}\par}
+    \vspace{0.2cm}
+    {\normalsize\textit{(CAPSTONE PROJECT II -- NGÀNH KỸ THUẬT MÁY TÍNH)}\par}
+
+    \vspace{1.2cm}
+    \rule{\linewidth}{1.0pt}\\[0.5cm]
+    {\LARGE\textbf{THIẾT KẾ, KIỂM CHỨNG VÀ ĐÁNH GIÁ LÕI TĂNG TỐC ĐỒ HỌA 2D BITBLT Ở MỨC RTL BẰNG SYSTEMVERILOG}\par}
+    \vspace{0.3cm}
+    \rule{\linewidth}{1.0pt}
+
+    \vspace{1.5cm}
+    \begin{tabular}{p{5.5cm} p{8.5cm}}
+        \textbf{Sinh viên thực hiện:} & Ngô Thiện Toàn \\
+        \textbf{Mã số sinh viên:} & 23119114 \\
+        \textbf{Lớp:} & [Điền mã lớp] \\
+        \textbf{Giảng viên hướng dẫn:} & [Điền học hàm, học vị, họ tên GVHD] \\
+        \textbf{Học kỳ / Năm học:} & [Điền học kỳ -- năm học] \\
+        \textbf{Nền tảng mục tiêu:} & AMD/Xilinx Zynq-7000 SoC (\texttt{xc7z020clg484-1}) \\
+        \textbf{Công cụ thực hiện:} & Vivado Design Suite v2026.1, Python 3 \\
+    \end{tabular}
+
+    \vfill
+    {\large\textbf{TP. Hồ Chí Minh, Tháng 12 năm 2026}\par}
+\end{titlepage}
+
+% ============================================================================
+% LỜI CAM ĐOAN
+% ============================================================================
+\chapter*{LỜI CAM ĐOAN}
+\addcontentsline{toc}{chapter}{Lời cam đoan}
+
+Tôi xin cam đoan toàn bộ mã nguồn thiết kế RTL bằng ngôn ngữ SystemVerilog, mô hình tham chiếu chuẩn bằng Python, môi trường kiểm chứng tự động (Testbench, SystemVerilog Assertions, Functional Coverage, Visual Verification) và toàn bộ số liệu thực nghiệm trong báo cáo này đều do chính tôi trực tiếp nghiên cứu, xây dựng và thu thập. Mọi thông số về tài nguyên phần cứng, tần số hoạt động tối đa và công suất tiêu thụ đều được trích xuất trung thực từ báo cáo mô phỏng và tổng hợp/thực thi (Synthesis/Implementation) của công cụ Vivado Design Suite. Các tài liệu tham khảo liên quan đều được trích dẫn đầy đủ và rõ ràng ở phần cuối báo cáo.
+
+Tôi xin chịu hoàn toàn trách nhiệm về tính chính xác và trung thực của nội dung báo cáo này.
+
+\vspace{1.5cm}
+\begin{flushright}
+    \begin{tabular}{c}
+        \textit{TP. Hồ Chí Minh, ngày ...... tháng ...... năm 2026} \\
+        \textbf{Sinh viên thực hiện} \\[1.8cm]
+        \textbf{Ngô Thiện Toàn}
+    \end{tabular}
+\end{flushright}
+
+% ============================================================================
+% LỜI CẢM ƠN
+% ============================================================================
+\chapter*{LỜI CẢM ƠN}
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
+
+Trước tiên, tôi xin bày tỏ lòng biết ơn chân thành và sâu sắc đến [Học hàm, học vị, họ tên Giảng viên hướng dẫn] đã tận tình định hướng đề tài, theo dõi sát sao tiến độ và đóng góp nhiều ý kiến chuyên môn quý báu giúp tôi hoàn thiện kiến trúc thiết kế cũng như phương pháp kiểm chứng trong suốt quá trình thực hiện Đồ án Môn học 2.
+
+Tôi cũng xin gửi lời cảm ơn đến quý Thầy, Cô Khoa Điện -- Điện tử và Bộ môn Kỹ thuật Máy tính -- Viễn thông, Trường Đại học Sư phạm Kỹ thuật TP. Hồ Chí Minh đã trang bị nền tảng kiến thức vững chắc về thiết kế vi mạch số, kiến trúc máy tính và hệ thống nhúng, tạo tiền đề quan trọng để tôi triển khai thành công đề tài này.
+
+Cuối cùng, tôi xin cảm ơn gia đình và bạn bè đã luôn động viên, hỗ trợ và chia sẻ kinh nghiệm kỹ thuật trong suốt thời gian nghiên cứu và hoàn thiện báo cáo.
+
+% ============================================================================
+% TÓM TẮT ĐỀ TÀI
+% ============================================================================
+\chapter*{TÓM TẮT ĐỀ TÀI}
+\addcontentsline{toc}{chapter}{Tóm tắt đề tài}
+
+Trong các hệ thống nhúng tích hợp màn hình hiển thị, các thao tác xử lý đồ họa 2D như sao chép vùng ảnh (sprite), tô nền, cuộn khung hình hay hòa trộn bằng phép toán logic chiếm phần lớn băng thông truy cập bộ nhớ. Nếu vi xử lý trung tâm (CPU) trực tiếp đảm nhiệm các vòng lặp tính toán địa chỉ và truyền từng điểm ảnh (pixel) qua bus hệ thống, hiệu năng toàn hệ thống sẽ suy giảm đáng kể. Để giải quyết bài toán này, đồ án thực hiện thiết kế, kiểm chứng và đánh giá một lõi sở hữu trí tuệ (IP Core) tăng tốc phần cứng 2D Bit Block Transfer (BitBLT) ở mức chuyển thanh ghi (RTL) bằng ngôn ngữ SystemVerilog.
+
+Lõi tăng tốc giao tiếp với CPU thông qua tập thanh ghi lập trình (Memory-Mapped Register Interface). Sau khi nhận cấu hình và xung khởi động \texttt{START}, lõi tự động thực thi các tác vụ đồ họa 2D cốt lõi bao gồm: sao chép khối ảnh (\texttt{COPY}), tô màu hình chữ nhật (\texttt{FILL}), sao chép xuyên thấu theo khóa màu (\texttt{COLORKEY\_COPY}), 9 phép toán logic mức bit (\texttt{ROP ALU}: \texttt{COPY}, \texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_SRC}, \texttt{NOT\_DST}, \texttt{CLEAR}, \texttt{SET}, \texttt{NOOP}), tự động cắt biên bảo vệ bộ nhớ (Clipping), xử lý chính xác trường hợp vùng nguồn và đích chồng lấn (Overlapping Rectangle Handling) dựa trên nguyên lý hàm \texttt{memmove} kèm cơ chế phát hiện lỗi chồng lấn khác vùng đệm (\texttt{ERR\_OVL\_UNSUP}), cùng hệ thống 7 bộ đếm giám sát hiệu năng thời gian thực.
+
+Trọng tâm kỹ thuật của đồ án là phân tích định lượng mối liên hệ giữa kiến trúc bộ nhớ đệm khung hình (Framebuffer) và thông lượng xử lý. Thiết kế sử dụng kiến trúc True Dual-Port BRAM có thanh ghi pipeline ngõ ra (\texttt{DOA\_REG}/\texttt{DOB\_REG}, độ trễ đọc 2 chu kỳ) kết hợp đường ống xử lý điểm ảnh 3 tầng đồng bộ và sự phân công chuyên biệt giữa Port A (đọc nguồn) và Port B (đọc/ghi đích). Kết quả đo đạc thực nghiệm trên vùng ảnh $60 \times 40 = 2.400$ pixels chứng minh: các lệnh không phụ thuộc dữ liệu đích (\texttt{FILL}, \texttt{COPY}, \texttt{COLORKEY\_COPY}, \texttt{NOT\_SRC}) đạt 1 pixel/chu kỳ ở trạng thái ống dẫn ổn định ($\text{CPP} = 1{,}003$), trong khi các lệnh Read-Modify-Write phụ thuộc dữ liệu đích (\texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_DST}) đạt $0{,}5$ pixel/chu kỳ ($\text{CPP} = 2{,}003$) do giới hạn băng thông cổng đọc/ghi đích.
+
+Thiết kế được kiểm chứng tự động bằng môi trường xác minh kết hợp giữa mô hình tham chiếu chuẩn Python (\texttt{bitblt\_ref.py}), 12 thuộc tính kiểm tra thời gian thực SystemVerilog Assertions (SVA), 60 điểm đo bao phủ chức năng và tổ hợp chéo (Functional Coverage) và đối chiếu ảnh trực quan (Visual Verification). Kết quả chạy hồi quy đạt \textbf{358/358 kịch bản PASS} (1 kiểm tra cổng Host, 57 Directed Tests và 300 Randomized Tests), \textbf{0 vi phạm SVA} và \textbf{100\% Functional Coverage (60/60 bins)}. Sau khi tổng hợp và thực thi vật lý (Implementation) trên vi mạch \textbf{AMD/Xilinx Zynq-7000 (\texttt{xc7z020clg484-1})} bằng Vivado Design Suite v2026.1, mạch sử dụng \textbf{1.861 Slice LUTs (3,50\%)}, \textbf{1.245 Flip-Flops (1,17\%)}, \textbf{48 khối BRAM 36Kb (34,29\%)} và \textbf{4 khối DSP48E1 (1,82\%)}, khép kín hoàn toàn ràng buộc thời gian ở xung nhịp 100 MHz ($\text{WNS} = +0{,}209\text{ ns}$), đạt tần số hoạt động tối đa $F_{\max} = 102{,}13\text{ MHz}$, thông lượng đỉnh $101{,}79\text{ Mpixel/s}$ ($99{,}67\text{ Mpixel/s}$ tại xung nhịp chuẩn 100 MHz) với tổng công suất tiêu thụ toàn chip chỉ \textbf{0,151 W}.
+
+\noindent\textbf{Từ khóa:} 2D BitBLT, Hardware Graphics Accelerator, Raster Operation (ROP), Transparent Color Keying, True Dual-Port BRAM, SystemVerilog Assertions (SVA), Functional Coverage, Zynq-7000 FPGA.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ============================================================================
+% DANH MỤC TỪ VIẾT TẮT
+% ============================================================================
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Từ viết tắt} & \textbf{Thuật ngữ tiếng Anh và giải nghĩa} \\
+        \midrule
+        ALU & Arithmetic Logic Unit -- Khối tính toán số học và logic \\
+        BitBLT & Bit Block Transfer -- Truyền và biến đổi khối dữ liệu điểm ảnh \\
+        BRAM & Block Random Access Memory -- Bộ nhớ RAM khối tích hợp trong FPGA \\
+        CPP & Cycles Per Pixel -- Số chu kỳ xung nhịp trung bình để xử lý một điểm ảnh \\
+        CPU & Central Processing Unit -- Bộ vi xử lý trung tâm \\
+        DSP & Digital Signal Processing -- Khối xử lý tín hiệu số phần cứng (DSP48E1) \\
+        FF & Flip-Flop -- Phần tử nhớ thanh ghi đồng bộ \\
+        FPGA & Field-Programmable Gate Array -- Mảng phần tử logic lập trình được \\
+        FSM & Finite State Machine -- Máy trạng thái hữu hạn \\
+        GUI & Graphical User Interface -- Giao diện đồ họa người dùng \\
+        II & Initiation Interval -- Khoảng cách chu kỳ giữa hai điểm ảnh phát vào pipeline \\
+        IP & Intellectual Property -- Lõi sở hữu trí tuệ thiết kế vi mạch \\
+        LCG & Linear Congruential Generator -- Bộ sinh số giả ngẫu nhiên tuyến tính \\
+        LUT & Look-Up Table -- Bảng tra cứu logic trong kiến trúc FPGA \\
+        RGB565 & Định dạng màu 16-bit gồm 5 bit Red, 6 bit Green và 5 bit Blue \\
+        RMW & Read-Modify-Write -- Chu trình đọc dữ liệu cũ, biến đổi và ghi đè lại \\
+        ROP & Raster Operation -- Phép toán logic mức bit giữa điểm ảnh nguồn và đích \\
+        RTL & Register Transfer Level -- Mức chuyển thanh ghi trong thiết kế phần cứng \\
+        SVA & SystemVerilog Assertion -- Thuộc tính kiểm tra khẳng định thời gian thực \\
+        TDP & True Dual-Port -- Kiến trúc bộ nhớ hai cổng độc lập hoàn toàn \\
+        WHS & Worst Hold Slack -- Độ dự trữ thời gian giữ dữ liệu xấu nhất \\
+        WNS & Worst Negative Slack -- Độ dự trữ thời gian thiết lập dữ liệu xấu nhất \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHƯƠNG 1: GIỚI THIỆU
+% ============================================================================
+\chapter{GIỚI THIỆU}
+
+\section{Bối cảnh và động cơ nghiên cứu}
+Trong kiến trúc các hệ thống nhúng hiện đại có tích hợp màn hình hiển thị (như thiết bị điều khiển công nghiệp HMI, thiết bị y tế cầm tay, bảng đồng hồ điện tử ô tô hay máy chơi game cầm tay), việc kết xuất giao diện đồ họa 2D dựa trên bộ nhớ đệm khung hình (Framebuffer) là tác vụ diễn ra liên tục. Các thao tác cơ bản bao gồm sao chép biểu tượng (sprite), tô màu nền cửa sổ, cuộn nội dung văn bản/hình ảnh và hòa trộn các lớp đồ họa bằng phép toán logic.
+
+Nếu các thao tác này được thực thi hoàn toàn bằng phần mềm trên bộ vi xử lý trung tâm (CPU), với mỗi điểm ảnh (pixel), CPU phải thực hiện chuỗi lệnh tính toán địa chỉ tuyến tính từ tọa độ hai chiều $(x, y)$, kiểm tra điều kiện vượt biên màn hình, đọc dữ liệu từ bộ nhớ nguồn, thực hiện phép toán logic và ghi ngược lại bộ nhớ đích. Quá trình lặp tuần tự này tiêu tốn hàng chục chu kỳ xung nhịp cho mỗi pixel, gây nghẽn băng thông bus hệ thống và chiếm dụng tài nguyên tính toán của CPU.
+
+Bộ tăng tốc phần cứng 2D Bit Block Transfer (BitBLT) ra đời nhằm giải phóng CPU khỏi gánh nặng xử lý mức điểm ảnh. Khái niệm BitBLT bắt nguồn từ các hệ thống đồ họa bitmap kinh điển thập niên 1980 \cite{pike1985} và cho đến nay vẫn là khối chức năng nền tảng trong mọi bộ xử lý đồ họa 2D \cite{foley1990}. Theo cơ chế này, CPU chỉ cần ghi các tham số mô tả vùng ảnh nguồn, vùng ảnh đích, kích thước và chế độ phép toán vào các thanh ghi điều khiển của lõi BitBLT rồi phát xung khởi động \texttt{START}; toàn bộ quá trình sinh địa chỉ, cắt biên, truy xuất bộ nhớ và xử lý dữ liệu được phần cứng thực thi tự động với tốc độ cao.
+
+\section{Bài toán đặt ra}
+Đồ án đặt ra bài toán thiết kế, kiểm chứng và đánh giá một lõi IP tăng tốc đồ họa 2D BitBLT có khả năng tổng hợp được (synthesizable) ở mức chuyển thanh ghi (RTL) bằng ngôn ngữ SystemVerilog. Hệ thống cần đáp ứng đầy đủ các yêu cầu kỹ thuật cốt lõi sau:
+\begin{enumerate}
+    \item Tự động xử lý các vùng ảnh hình chữ nhật trong Framebuffer sau khi được CPU cấu hình qua giao diện thanh ghi, không yêu cầu CPU can thiệp trên từng pixel.
+    \item Hỗ trợ đầy đủ các phép toán đồ họa 2D: sao chép khối ảnh (\texttt{COPY}), di chuyển khối ảnh có vùng nguồn và vùng đích chồng lấn (Overlapping Rectangle Handling), tô màu hình chữ nhật (\texttt{FILL}), sao chép xuyên thấu theo khóa màu (Transparent Color Keying), và các phép toán logic mức bit (Raster Operations -- \texttt{ROP}).
+    \item Tích hợp cơ chế cắt biên phần cứng (Clipping) theo kích thước Framebuffer nhằm ngăn chặn tuyệt đối mọi truy cập đọc/ghi ngoài phạm vi bộ nhớ hợp lệ.
+    \item Tích hợp bộ tạo địa chỉ 2D tự động, hỗ trợ bước nhảy hàng (Stride/Pitch) độc lập giữa vùng nguồn và vùng đích.
+    \item Tích hợp thanh ghi trạng thái (\texttt{STATUS}) và hệ thống bộ đếm hiệu năng phần cứng (Performance Counters) để đo đạc chính xác số chu kỳ, số pixel và số giao dịch bộ nhớ.
+    \item Ràng buộc phân tích băng thông: Không mặc định giả sử mọi phép toán đều đạt thông lượng 1 pixel/chu kỳ; thiết kế phải phân tích định lượng ảnh hưởng của kiến trúc bộ nhớ BRAM (số cổng, độ trễ đọc) tới số chu kỳ trên mỗi pixel (CPP) của từng loại lệnh.
+    \item Xây dựng môi trường kiểm chứng tự động kết hợp mô hình tham chiếu chuẩn Python, SystemVerilog Assertions (SVA), Functional Coverage và đối chiếu hình ảnh trực quan (Visual Verification), sau đó tổng hợp và triển khai trên nền tảng FPGA mục tiêu để đánh giá tài nguyên, đường găng (critical path), tần số tối đa ($F_{\max}$) và công suất tiêu thụ.
+\end{enumerate}
+
+\section{Mục tiêu của đồ án}
+Từ bài toán trên, các mục tiêu cụ thể của đồ án được xác định gồm:
+\begin{itemize}
+    \item \textbf{Mục tiêu 1 (Thiết kế kiến trúc và mã nguồn RTL):} Xây dựng hoàn chỉnh các khối \texttt{bitblt\_regs}, \texttt{bitblt\_ctrl}, \texttt{bitblt\_rop\_alu}, \texttt{bitblt\_perf}, \texttt{fb\_ram\_tdp} và mô-đun đỉnh \texttt{bitblt\_top} bằng SystemVerilog chuẩn tổng hợp, tối ưu đường ống 3 tầng với thanh ghi ngõ ra BRAM để đạt tần số hoạt động chuẩn 100 MHz.
+    \item \textbf{Mục tiêu 2 (Xây dựng môi trường kiểm chứng toàn diện):} Phát triển mô hình tham chiếu Python (\texttt{bitblt\_ref.py}) theo ngữ nghĩa chụp nhanh (snapshot), bộ sinh kịch bản kiểm thử tự động (57 Directed Tests, 1 kiểm tra cổng Host và 300 Randomized Tests), Testbench tự kiểm tra (\texttt{tb\_bitblt.sv}), 12 thuộc tính SVA, 60 điểm đo Functional Coverage (36 điểm đo đơn và 24 tổ hợp chéo) và công cụ xuất ảnh kiểm chứng trực quan.
+    \item \textbf{Mục tiêu 3 (Đo lường và phân tích hiệu năng):} Đo đạc thực nghiệm chỉ số CPP và thông lượng (Mpixel/s) cho toàn bộ tập lệnh (\texttt{FILL}, \texttt{COPY}, \texttt{COLORKEY\_COPY}, \texttt{NOT\_SRC}, \texttt{NOT\_DST}, \texttt{AND}, \texttt{OR}, \texttt{XOR}), giải thích tường minh sự chênh lệch thông lượng dựa trên số lần truy cập bộ nhớ và băng thông của True Dual-Port BRAM.
+    \item \textbf{Mục tiêu 4 (Tổng hợp và đánh giá trên FPGA):} Chạy trọn vẹn quy trình Synthesis và Implementation trên nền tảng \textbf{AMD/Xilinx Zynq-7000 (\texttt{xc7z020clg484-1})} bằng công cụ Vivado Design Suite v2026.1, trích xuất báo cáo chi tiết về tài nguyên (LUT, FF, BRAM, DSP48E1, Bonded IOB), độ trễ đường găng, tần số $F_{\max}$ và công suất tiêu thụ.
+\end{itemize}
+
+\section{Phạm vi và giới hạn thiết kế}
+Để đảm bảo tính chặt chẽ và tập trung vào kiến trúc xử lý đồ họa cốt lõi, đồ án xác định rõ phạm vi và các giới hạn kỹ thuật như sau:
+\begin{itemize}
+    \item \textbf{Định dạng điểm ảnh:} Sử dụng tham số độ rộng $P_W = 16$ bit theo chuẩn màu RGB565 (5 bit Red, 6 bit Green, 5 bit Blue). Tất cả các phép toán ROP và so sánh Color Key được thực hiện trực tiếp trên toàn bộ từ dữ liệu 16-bit (pixel word), không tách riêng từng kênh màu.
+    \item \textbf{Kiến trúc bộ nhớ và xung nhịp:} Hệ thống hoạt động đồng bộ trên một miền xung nhịp duy nhất (\texttt{clk}). Giao tiếp với CPU sử dụng bus đọc/ghi thanh ghi đơn giản (Memory-Mapped Register Interface) và cổng truy cập bộ nhớ host trực tiếp khi lõi rảnh, chưa tích hợp giao thức bus chuẩn AXI4 hoặc bộ điều khiển DMA.
+    \item \textbf{Phạm vi xử lý chồng lấn:} Cơ chế tự động đảo chiều quét chống ghi đè khi vùng nguồn và vùng đích chồng lấn được bảo đảm chính xác tuyệt đối khi hai vùng nằm trong cùng một bộ đệm khung hình (\texttt{SRC\_BASE == DST\_BASE} và \texttt{SRC\_STRIDE == DST\_STRIDE}). Khi địa chỉ cơ sở hoặc stride khác nhau nhưng vùng địa chỉ tuyến tính vẫn chồng lấn lên nhau, phần cứng tự động phát hiện và báo lỗi \texttt{ERR\_OVL\_UNSUP} thay vì ghi đè sai dữ liệu.
+    \item \textbf{Mức độ triển khai:} Đồ án hoàn thiện trọn vẹn quy trình thiết kế RTL, kiểm chứng mô phỏng chức năng, tổng hợp (Synthesis) và đặt tuyến vật lý (Implementation) trên Vivado; chưa triển khai xuất tín hiệu video ra màn hình vật lý trên bo mạch thực tế.
+\end{itemize}
+
+\section{Đóng góp chính của đồ án}
+Qua quá trình nghiên cứu và hiện thực, đồ án đạt được bốn đóng góp kỹ thuật nổi bật:
+\begin{enumerate}
+    \item \textbf{Đặc tả hành vi biên và bảo vệ bộ nhớ chặt chẽ:} Định nghĩa rõ ràng và nhất quán cách xử lý toàn bộ các tình huống biên của phần cứng như nhận lệnh \texttt{START} khi đang \texttt{BUSY}, kích thước vùng xử lý bằng 0, vùng ảnh bị cắt biên hoàn toàn, mã lệnh/chế độ ROP không hợp lệ, cũng như phát hiện vùng chồng lấn không hỗ trợ (\texttt{ERR\_OVL\_UNSUP}).
+    \item \textbf{Thuật toán chọn hướng quét chống chồng lấn kèm chứng minh toán học:} Xây dựng quy tắc lựa chọn hướng quét ngang/dọc đơn giản dựa trên tọa độ góc trên bên trái $(x_s, y_s)$ và $(x_d, y_d)$, đồng thời chứng minh chặt chẽ tính đúng đắn tương đương ngữ nghĩa \texttt{memmove} (Mệnh đề~\ref{prop:overlap}).
+    \item \textbf{Phân tích định lượng thông lượng và tối ưu đường ống 100 MHz:} Thiết lập công thức tính khoảng cách khởi tạo tối thiểu $II_{\min}$ dựa trên số cổng RAM và số giao dịch bộ nhớ thực tế $N_{\text{acc}}$, đồng thời tối ưu kiến trúc đường ống 3 tầng kết hợp thanh ghi ngõ ra BRAM (\texttt{DOA\_REG}/\texttt{DOB\_REG}) để khép kín timing ở xung nhịp 100 MHz với 126 chân I/O thực tế.
+    \item \textbf{Môi trường kiểm chứng đa lớp khép kín:} Kết hợp kiểm tra số học toàn bộ không gian Framebuffer với mô hình tham chiếu Python, 12 SVA (đã kiểm chứng bằng kỹ thuật chèn lỗi Fault Injection), 100\% Functional Coverage (60/60 bins gồm 36 điểm đo đơn và 24 tổ hợp chéo) và kiểm tra ảnh trực quan từng điểm ảnh.
+\end{enumerate}
+
+\section{Bố cục báo cáo}
+Nội dung báo cáo được tổ chức thành 10 chương và 4 phụ lục:
+\begin{itemize}
+    \item \textbf{Chương 1 -- Giới thiệu:} Trình bày bối cảnh, bài toán đặt ra, mục tiêu, phạm vi và đóng góp chính.
+    \item \textbf{Chương 2 -- Cơ sở lý thuyết:} Trình bày mô hình địa chỉ 2D, các phép toán BitBLT, phân tích Read-Modify-Write, băng thông True Dual-Port BRAM, nguyên lý xử lý chồng lấn và cắt biên.
+    \item \textbf{Chương 3 -- Đặc tả hệ thống:} Quy định tham số thiết kế, giao diện thanh ghi CPU, tập lệnh và đặc tả chi tiết các hành vi biên.
+    \item \textbf{Chương 4 -- Thiết kế kiến trúc:} Phân tích sơ đồ khối toàn hệ thống, phân công cổng BRAM, FSM điều khiển, bộ tạo địa chỉ 2D, khối Clipping, chứng minh quy tắc hướng quét chồng lấn và đường ống xử lý điểm ảnh 3 tầng.
+    \item \textbf{Chương 5 -- Hiện thực RTL:} Trình bày cấu trúc phân cấp mã nguồn SystemVerilog, cơ chế đồng bộ xung \texttt{START} và các đoạn mã RTL tiêu biểu.
+    \item \textbf{Chương 6 -- Kiểm chứng thiết kế:} Trình bày chiến lược xác minh, mô hình tham chiếu Python, Testbench tự kiểm tra, SVA, Functional Coverage, Visual Verification và tổng kết kết quả chạy hồi quy 358 kịch bản.
+    \item \textbf{Chương 7 -- Đánh giá hiệu năng:} Trình bày phương pháp đo, bảng kết quả thực nghiệm CPP cho 8 chế độ hoạt động, giải thích sự khác biệt thông lượng và khảo sát ảnh hưởng của kích thước hình chữ nhật.
+    \item \textbf{Chương 8 -- Tổng hợp và đánh giá trên FPGA:} Báo cáo kết quả sử dụng tài nguyên, phân tích timing ($F_{\max}$), công suất tiêu thụ trên Vivado v2026.1 đối với vi mạch Zynq-7000 \texttt{xc7z020clg484-1}.
+    \item \textbf{Chương 9 -- Thảo luận:} Đánh giá mức độ đáp ứng yêu cầu, phân tích đánh đổi kỹ thuật (trade-offs), hạn chế và hướng phát triển.
+    \item \textbf{Chương 10 -- Kết luận:} Tổng kết các kết quả đạt được của đồ án.
+    \item \textbf{Các Phụ lục (A, B, C, D):} Cung cấp hướng dẫn tái lập thực nghiệm, trình tự lập trình thanh ghi, phân tích trình tự chu kỳ xung nhịp và ma trận đối chiếu đầy đủ 100\% yêu cầu đề cương.
+\end{itemize}
+
+% ============================================================================
+% CHƯƠNG 2: CƠ SỞ LÝ THUYẾT
+% ============================================================================
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Framebuffer, định dạng điểm ảnh và ánh xạ địa chỉ 2D}
+Trong đồ họa máy tính raster, bộ nhớ đệm khung hình (Framebuffer) là một vùng bộ nhớ lưu trữ giá trị màu của toàn bộ các điểm ảnh trên màn hình hiển thị hai chiều có kích thước $W_{\text{FB}} \times H_{\text{FB}}$. Về mặt vật lý, bộ nhớ RAM được tổ chức dưới dạng mảng tuyến tính một chiều. Khoảng cách địa chỉ giữa hai hàng điểm ảnh liên tiếp được gọi là bước nhảy hàng (Stride hoặc Pitch), ký hiệu là $S_{\text{FB}}$.
+
+Trong thực tế thiết kế hệ thống đồ họa, chiều rộng vùng ảnh đang thao tác không nhất thiết phải bằng chiều rộng bộ nhớ đệm $S_{\text{FB}}$ (luôn thỏa mãn $S_{\text{FB}} \ge W_{\text{FB}} \ge W$). Việc tách biệt tham số $S_{\text{FB}}$ cho phép lõi BitBLT cắt một vùng ảnh con từ một bản đồ kết cấu lớn (texture atlas) hoặc ghi dữ liệu vào một cửa sổ con nằm giữa màn hình.
+
+Đối với bộ nhớ định địa chỉ theo từng byte (byte-addressed memory), với độ rộng điểm ảnh $P_W$ (tính bằng bit), số byte trên mỗi điểm ảnh là $B_{\text{pp}} = P_W / 8$ và địa chỉ tuyến tính của điểm ảnh tại tọa độ $(x, y)$ được xác định bởi:
+\begin{equation}
+    A(x, y) = A_{\text{base}} + y \cdot S_{\text{FB}} + x \cdot B_{\text{pp}}, \quad B_{\text{pp}} = \frac{P_W}{8}
+\end{equation}
+Đối với bộ nhớ định địa chỉ theo từng từ điểm ảnh (pixel-addressed memory) như khối BRAM cấu hình độ rộng 16-bit trong thiết kế này, mỗi ô nhớ lưu trữ trọn vẹn một pixel ($B_{\text{pp}} = 1$ đơn vị địa chỉ) và $S_{\text{FB}}$ được tính trực tiếp theo số pixel. Khi đó, phương trình ánh xạ địa chỉ tuyến tính rút gọn thành:
+\begin{equation}
+    A(x, y) = A_{\text{base}} + y \cdot S_{\text{FB}} + x
+    \label{eq:addr_2d}
+\end{equation}
+Hai biểu thức trên hoàn toàn tương đương nhau thông qua phép chuẩn hóa đơn vị địa chỉ theo kích thước từ dữ liệu pixel.
+
+Về định dạng màu, thiết kế sử dụng chuẩn RGB565 ($P_W = 16$ bit), trong đó 5 bit cao nhất \texttt{[15:11]} biểu diễn kênh màu Đỏ (Red), 6 bit giữa \texttt{[10:5]} biểu diễn kênh màu Xanh lá (Green) và 5 bit thấp nhất \texttt{[4:0]} biểu diễn kênh màu Xanh dương (Blue). Vì tất cả các phép toán logic ROP và phép so sánh khóa màu Color Key đều tác động đồng đều trên toàn bộ từ dữ liệu 16-bit, phần cứng không cần thực hiện giải mã tách kênh màu, giúp tiết kiệm đáng kể tài nguyên logic và giảm độ trễ tổ hợp.
+
+\section{Các phép toán đồ họa 2D BitBLT}
+Lõi tăng tốc BitBLT thực hiện biến đổi dữ liệu trên một vùng hình chữ nhật kích thước $W \times H$ dựa trên bốn nhóm thao tác cơ bản:
+\begin{enumerate}
+    \item \textbf{Sao chép khối ảnh (\texttt{COPY}):} Chuyển nguyên vẹn từng điểm ảnh từ vùng nguồn sang vùng đích:
+    \begin{equation}
+        \text{Dst}(x_d + i, y_d + j) \leftarrow \text{Src}(x_s + i, y_s + j)
+    \end{equation}
+    với mọi chỉ số $(i, j)$ nằm trong vùng giao hợp lệ. Thao tác này không cần đọc dữ liệu cũ tại vùng đích.
+    \item \textbf{Tô màu hình chữ nhật (\texttt{FILL}):} Ghi một hằng số màu cố định $C_{\text{fill}}$ vào toàn bộ vùng đích:
+    \begin{equation}
+        \text{Dst}(x_d + i, y_d + j) \leftarrow C_{\text{fill}}
+    \end{equation}
+    Do không phát sinh bất kỳ giao dịch đọc bộ nhớ nguồn nào, \texttt{FILL} là phép toán nhẹ nhất về mặt băng thông bộ nhớ và được dùng làm chuẩn để đánh giá thông lượng tối đa của đường ghi dữ liệu (write datapath).
+    \item \textbf{Sao chép xuyên thấu theo khóa màu (Transparent Color Keying):} Cho phép vẽ các vật thể có hình dạng bất kỳ (như nhân vật, con trỏ chuột, biểu tượng) lên nền có sẵn mà không làm mất phần nền xung quanh. Với điểm ảnh nguồn $S$ và giá trị màu khóa trong suốt $C_{\text{key}}$, điểm ảnh đích mới $D'$ được xác định theo hàm điều kiện:
+    \begin{equation}
+        D' = \begin{cases} D, & \text{nếu } S = C_{\text{key}} \\ S, & \text{nếu } S \neq C_{\text{key}} \end{cases}
+    \end{equation}
+    Khi $S = C_{\text{key}}$, bộ điều khiển ngắt tín hiệu cho phép ghi (\texttt{write enable}) vào bộ nhớ đích thay vì đọc rồi ghi lại giá trị cũ, giúp bảo toàn nền đích và tránh phát sinh giao dịch ghi dư thừa.
+    \item \textbf{Các phép toán logic mức bit (Raster Operations -- \texttt{ROP}):} Khối ROP ALU nhận đầu vào là điểm ảnh nguồn $S$ và điểm ảnh đích hiện tại $D$ để tính toán kết quả $R$ theo 9 chế độ tiêu chuẩn được liệt kê trong Bảng~\ref{tab:rop_modes}.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Danh sách các phép toán Raster Operation (ROP) và nhu cầu truy cập bộ nhớ trên mỗi pixel}
+    \label{tab:rop_modes}
+    \begin{tabularx}{\textwidth}{c l c c c c X}
+        \toprule
+        \textbf{Mã} & \textbf{Tên chế độ} & \textbf{Biểu thức logic} & $r_s$ & $r_d$ & $w$ & \textbf{Tổng truy cập ($N_{\text{acc}}$)} \\
+        \midrule
+        0 & \texttt{ROP\_COPY} & $R = S$ & 1 & 0 & 1 & 2 (Đọc Src + Ghi Dst) \\
+        1 & \texttt{ROP\_AND} & $R = S \wedge D$ & 1 & 1 & 1 & 3 (Đọc Src + Đọc Dst + Ghi Dst) \\
+        2 & \texttt{ROP\_OR} & $R = S \vee D$ & 1 & 1 & 1 & 3 (Đọc Src + Đọc Dst + Ghi Dst) \\
+        3 & \texttt{ROP\_XOR} & $R = S \oplus D$ & 1 & 1 & 1 & 3 (Đọc Src + Đọc Dst + Ghi Dst) \\
+        4 & \texttt{ROP\_NOT\_SRC} & $R = \neg S$ & 1 & 0 & 1 & 2 (Đọc Src + Ghi Dst) \\
+        5 & \texttt{ROP\_NOT\_DST} & $R = \neg D$ & 0 & 1 & 1 & 2 (Đọc Dst + Ghi Dst) \\
+        6 & \texttt{ROP\_CLEAR} & $R = \texttt{16'h0000}$ & 0 & 0 & 1 & 1 (Chỉ Ghi Dst) \\
+        7 & \texttt{ROP\_SET} & $R = \texttt{16'hFFFF}$ & 0 & 0 & 1 & 1 (Chỉ Ghi Dst) \\
+        8 & \texttt{ROP\_NOOP} & $R = D$ (bỏ qua ghi) & 0 & 0 & 0 & 0 (Không truy cập bộ nhớ) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Read-Modify-Write và phân tích băng thông kiến trúc RAM}
+Một nguyên tắc cốt lõi trong thiết kế bộ tăng tốc đồ họa là thông lượng xử lý bị giới hạn trực tiếp bởi băng thông giao tiếp bộ nhớ. Gọi $r_s$ là số lần đọc nguồn, $r_d$ là số lần đọc đích và $w$ là số lần ghi đích cần thiết cho một điểm ảnh; tổng số giao dịch bộ nhớ trên mỗi pixel là:
+\begin{equation}
+    N_{\text{acc}} = r_s + r_d + w
+\end{equation}
+Các phép toán phụ thuộc dữ liệu đích như \texttt{AND}, \texttt{OR}, \texttt{XOR} và \texttt{NOT\_DST} bắt buộc phải thực hiện chu trình Read-Modify-Write (RMW): đọc giá trị hiện tại của điểm ảnh đích $D$ từ RAM trước khi tính toán và ghi kết quả mới $R$ vào chính địa chỉ đó.
+
+Trong kiến trúc FPGA Xilinx 7-Series, các khối Block RAM (BRAM) hỗ trợ ba chế độ hoạt động vật lý: Single-Port ($P = 1$ cổng), Simple Dual-Port (1 cổng đọc chuyên biệt, 1 cổng ghi chuyên biệt) và True Dual-Port ($P = 2$ cổng độc lập hoàn toàn, mỗi cổng đều có khả năng đọc và ghi) \cite{ug473}. Với kiến trúc có $P$ cổng truy cập độc lập và mỗi cổng thực hiện tối đa 1 giao dịch trong 1 chu kỳ xung nhịp, khoảng cách khởi tạo tối thiểu (Minimum Initiation Interval -- $II_{\min}$, tính bằng số chu kỳ giữa hai pixel liên tiếp đi vào đường ống xử lý) bị chặn dưới bởi công thức:
+\begin{equation}
+    II_{\min} = \left\lceil \frac{N_{\text{acc}}}{P} \right\rceil = \left\lceil \frac{r_s + r_d + w}{P} \right\rceil
+    \label{eq:ii_min}
+\end{equation}
+Bảng~\ref{tab:ii_min} đối chiếu giá trị $II_{\min}$ lý thuyết giữa kiến trúc Single-Port ($P = 1$) và True Dual-Port ($P = 2$) cho các nhóm lệnh của BitBLT.
+
+\begin{table}[H]
+    \centering
+    \caption{Khoảng cách khởi tạo tối thiểu $II_{\min}$ lý thuyết theo số giao dịch bộ nhớ và kiến trúc RAM}
+    \label{tab:ii_min}
+    \begin{tabularx}{\textwidth}{X c c c c}
+        \toprule
+        \textbf{Nhóm phép toán} & \textbf{Tổng truy cập ($N_{\text{acc}}$)} & $II_{\min}$ ($P=1$) & $II_{\min}$ ($P=2$) & \textbf{Thông lượng tối đa ($P=2$)} \\
+        \midrule
+        \texttt{FILL}, \texttt{CLEAR}, \texttt{SET} & 1 & 1 & 1 & $1{,}00$ pixel/chu kỳ \\
+        \texttt{COPY}, \texttt{COLORKEY\_COPY}, \texttt{NOT\_SRC} & 2 & 2 & 1 & $1{,}00$ pixel/chu kỳ \\
+        \texttt{NOT\_DST} (chỉ dùng Port B đích) & 2 & 2 & 1 (hoặc 2*) & $0{,}50$ pixel/chu kỳ \\
+        \texttt{AND}, \texttt{OR}, \texttt{XOR} (RMW 3 truy cập) & 3 & 3 & 2 & $0{,}50$ pixel/chu kỳ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\noindent\textit{*Ghi chú kiến trúc:} Đối với \texttt{AND}, \texttt{OR}, \texttt{XOR}, vì $N_{\text{acc}} = 3$ trên $P = 2$ cổng, theo~\eqref{eq:ii_min} ta có $II_{\min} = \lceil 3/2 \rceil = 2\text{ cycles/pixel}$ (tức tối đa $0{,}5\text{ pixel/chu kỳ}$). Ngoài ra, khi thiết kế phân công cố định Port A chỉ đọc nguồn và Port B phụ trách đọc/ghi đích, phép toán \texttt{NOT\_DST} (vốn cần 1 lần đọc đích và 1 lần ghi đích đều trên Port B) cũng cần 2 chu kỳ cho mỗi pixel ($II = 2$). Phân tích này lý giải một cách khoa học lý do không thể tuyên bố thông lượng 1 pixel/chu kỳ cho mọi phép toán trên một khối BRAM 2 cổng.
+
+\section{Xử lý vùng chồng lấn theo nguyên lý memmove}
+Khi thực hiện thao tác sao chép hoặc biến đổi trong cùng một bộ nhớ đệm khung hình (\texttt{SRC\_BASE == DST\_BASE} và \texttt{SRC\_STRIDE == DST\_STRIDE}), nếu vùng hình chữ nhật nguồn $R_{\text{src}}$ và vùng hình chữ nhật đích $R_{\text{dst}}$ giao nhau ($|x_d - x_s| < W$ và $|y_d - y_s| < H$), việc quét điểm ảnh theo thứ tự cố định từ trên xuống dưới, trái sang phải sẽ gây ra lỗi nghiêm trọng: các điểm ảnh nguồn nằm trong phần giao nhau sẽ bị ghi đè bởi dữ liệu đích mới trước khi chúng kịp được đọc để sao chép sang vị trí mới.
+
+Tương tự nguyên lý của hàm chuẩn \texttt{memmove} trong ngôn ngữ C, kết quả cuối cùng của phần cứng phải hoàn toàn tương đương với việc chụp lại một bản sao tĩnh (snapshot) của vùng nguồn ban đầu rồi mới ghi vào vùng đích. Để đạt được điều này mà không tốn thêm bộ nhớ đệm trung gian, bộ điều khiển phải lựa chọn hướng tăng hoặc giảm của chỉ số cột $i$ và chỉ số hàng $j$ sao cho mọi điểm ảnh nguồn luôn được đọc trước khi địa chỉ vật lý của nó bị ghi đè. Chi tiết quy tắc và chứng minh toán học được trình bày ở Mục~\ref{sec:overlap_proof}.
+
+\section{Cắt biên bảo vệ bộ nhớ (Boundary Clipping)}
+Trong các ứng dụng đồ họa động, một đối tượng hình chữ nhật có tọa độ góc $(x_s, y_s)$ hoặc $(x_d, y_d)$ có thể mang giá trị âm (tràn ra mép trái/trên) hoặc vượt quá kích thước màn hình $[0, W_{\text{FB}}-1] \times [0, H_{\text{FB}}-1]$ (tràn ra mép phải/dưới). Nếu bộ tạo địa chỉ không kiểm soát biên, các tọa độ ngoài khung hình sẽ tạo ra địa chỉ tuyến tính sai lệch, gây hiện tượng quấn dòng (wrap-around) sang hàng kế tiếp hoặc ghi đè trái phép lên các vùng dữ liệu khác trong RAM.
+
+Cơ chế cắt biên phần cứng thực hiện phép giao hình học giữa vùng yêu cầu $R_{\text{req}}$ và khung hình hợp lệ $R_{\text{fb}}$:
+\begin{equation}
+    R_{\text{eff}} = R_{\text{req}} \cap R_{\text{fb}}
+\end{equation}
+Đối với các lệnh có sử dụng vùng nguồn (\texttt{COPY}, \texttt{COLORKEY\_COPY}, và các chế độ \texttt{ROP} đọc nguồn), phép giao phải được áp dụng đồng thời cho cả tọa độ nguồn và tọa độ đích với cùng một khoảng dịch chuyển offset $(i, j)$ nhằm bảo toàn sự tương ứng 1-1 giữa từng điểm ảnh nguồn và đích.
+
+\section{Các chỉ số đánh giá hiệu năng}
+Hiệu năng thực thi của lõi tăng tốc BitBLT được định lượng thông qua hai chỉ số chuẩn:
+\begin{equation}
+    \text{CPP} = \frac{N_{\text{cycle}}}{N_{\text{pixel}}} \quad [\text{cycles/pixel}], \qquad \text{Throughput} = \frac{f_{\text{clk}}}{\text{CPP}} \quad [\text{pixel/s}]
+\end{equation}
+Trong đó $N_{\text{cycle}}$ là tổng số chu kỳ xung nhịp kể từ lúc lõi chuyển sang trạng thái bận (\texttt{BUSY}) cho đến khi bật cờ hoàn tất (\texttt{DONE}), $N_{\text{pixel}}$ là tổng số điểm ảnh thuộc vùng hiệu dụng $R_{\text{eff}}$ đã được duyệt qua (bao gồm cả các pixel bị bỏ qua ghi do khớp Color Key), và $f_{\text{clk}}$ là tần số xung nhịp hệ thống.
+
+Với một vùng ảnh đủ lớn, tổng số chu kỳ tuân theo mô hình tuyến tính:
+\begin{equation}
+    N_{\text{cycle}} \approx N_{\text{setup}} + II \cdot N_{\text{pixel}} + L_{\text{pipe}} \implies \text{CPP} = II + \frac{N_{\text{setup}} + L_{\text{pipe}}}{N_{\text{pixel}}}
+    \label{eq:cpp_model}
+\end{equation}
+Khi $N_{\text{pixel}} \to \infty$, thành phần chi phí khởi tạo và làm đầy/xả ống dẫn $(N_{\text{setup}} + L_{\text{pipe}})/N_{\text{pixel}} \to 0$, do đó giá trị CPP đo được hội tụ trực tiếp về khoảng cách khởi tạo $II$ của datapath.
+
+% ============================================================================
+% CHƯƠNG 3: ĐẶC TẢ HỆ THỐNG
+% ============================================================================
+\chapter{ĐẶC TẢ HỆ THỐNG}
+
+\section{Tham số cấu hình thiết kế}
+Lõi IP 2D BitBLT được tham số hóa hoàn toàn trong gói \texttt{bitblt\_pkg.sv} và mô-đun đỉnh \texttt{bitblt\_top.sv} để dễ dàng thích ứng giữa môi trường mô phỏng kiểm thử nhanh và môi trường tổng hợp trên FPGA. Bảng~\ref{tab:design_params} tổng hợp các tham số chính của hệ thống.
+
+\begin{table}[H]
+    \centering
+    \caption{Các tham số cấu hình của lõi IP 2D BitBLT}
+    \label{tab:design_params}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Tham số} & \textbf{Giá trị cấu hình} & \textbf{Ý nghĩa và phạm vi áp dụng} \\
+        \midrule
+        \texttt{PW} & 16 & Độ rộng một từ dữ liệu điểm ảnh (chuẩn màu RGB565). \\
+        \texttt{WFB}, \texttt{HFB} (Random Sim) & $64 \times 48$ & Kích thước khung hình thu gọn dùng cho bộ kiểm thử hồi quy hàng trăm kịch bản ngẫu nhiên nhằm tối ưu thời gian mô phỏng. \\
+        \texttt{WFB}, \texttt{HFB} (Visual/Synth) & $320 \times 240$ & Kích thước khung hình chuẩn QVGA (76.800 pixels) dùng cho kiểm chứng trực quan và tổng hợp trên FPGA. \\
+        \texttt{MEM\_DEPTH} (Sim/Synth) & $4 \times W_{\text{FB}} \times H_{\text{FB}}$ & Độ sâu bộ nhớ RAM nội bộ (12.288 từ với $64 \times 48$; 307.200 từ với $320 \times 240$, tương đương 4 trang khung hình) cho phép cấp phát nhiều vùng đệm nguồn/đích độc lập trên chip. \\
+        \texttt{ADDR\_W} & 19 & Độ rộng bus địa chỉ tuyến tính (đủ định địa chỉ tới 524.288 từ nhớ). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Giao diện lập trình CPU và bản đồ thanh ghi}
+CPU hoặc Testbench điều khiển lõi tăng tốc thông qua bus thanh ghi đồng bộ gồm các tín hiệu: xung nhịp \texttt{clk}, tín hiệu đặt lại tích cực thấp \texttt{rst\_n}, cho phép ghi \texttt{wr\_en}, cho phép đọc \texttt{rd\_en}, địa chỉ byte \texttt{addr[7:0]}, dữ liệu ghi \texttt{wdata[31:0]} và dữ liệu đọc tổ hợp \texttt{rdata[31:0]}. Hệ thống cung cấp đầy đủ 15 thanh ghi cấu hình/trạng thái và 7 thanh ghi đếm hiệu năng chỉ đọc như mô tả trong Bảng~\ref{tab:reg_map} và Bảng~\ref{tab:cmd_encoding}.
+
+\begin{table}[H]
+    \centering
+    \caption{Bản đồ thanh ghi điều khiển, trạng thái và bộ đếm hiệu năng}
+    \label{tab:reg_map}
+    \begin{tabularx}{\textwidth}{c l c X}
+        \toprule
+        \textbf{Offset} & \textbf{Tên thanh ghi} & \textbf{Truy cập} & \textbf{Mô tả chức năng và cấu trúc trường bit} \\
+        \midrule
+        \texttt{0x00} & \texttt{CONTROL} & R/W & \texttt{[0]}: \texttt{START} (ghi 1 để kích hoạt, tự động xóa về 0); \texttt{[1]}: \texttt{SOFT\_RESET}; \texttt{[4:2]}: mã lệnh \texttt{CMD}; \texttt{[5]}: \texttt{CK\_EN} (bật lọc Color Key). \\
+        \texttt{0x04} & \texttt{STATUS} & RO & \texttt{[0]}: \texttt{BUSY}; \texttt{[1]}: \texttt{DONE} (sticky, xóa khi nhận lệnh mới); \texttt{[2]}: \texttt{ERROR} (sticky); \texttt{[3]}: \texttt{CLIPPED}; \texttt{[7:4]}: mã lỗi \texttt{ERR\_CODE}. \\
+        \texttt{0x08} & \texttt{SRC\_BASE} & R/W & Địa chỉ cơ sở (tính theo từ pixel) của vùng nhớ nguồn. \\
+        \texttt{0x0C} & \texttt{DST\_BASE} & R/W & Địa chỉ cơ sở (tính theo từ pixel) của vùng nhớ đích. \\
+        \texttt{0x10} & \texttt{SRC\_X} & R/W & Tọa độ ngang $x_s$ góc trên trái vùng nguồn (16-bit có dấu). \\
+        \texttt{0x14} & \texttt{SRC\_Y} & R/W & Tọa độ dọc $y_s$ góc trên trái vùng nguồn (16-bit có dấu). \\
+        \texttt{0x18} & \texttt{DST\_X} & R/W & Tọa độ ngang $x_d$ góc trên trái vùng đích (16-bit có dấu). \\
+        \texttt{0x1C} & \texttt{DST\_Y} & R/W & Tọa độ dọc $y_d$ góc trên trái vùng đích (16-bit có dấu). \\
+        \texttt{0x20} & \texttt{WIDTH} & R/W & Chiều rộng $W$ của vùng ảnh yêu cầu (16-bit không dấu). \\
+        \texttt{0x24} & \texttt{HEIGHT} & R/W & Chiều cao $H$ của vùng ảnh yêu cầu (16-bit không dấu). \\
+        \texttt{0x28} & \texttt{SRC\_STRIDE} & R/W & Bước nhảy hàng $S_s$ của vùng nguồn (tính theo số pixel). \\
+        \texttt{0x2C} & \texttt{DST\_STRIDE} & R/W & Bước nhảy hàng $S_d$ của vùng đích (tính theo số pixel). \\
+        \texttt{0x30} & \texttt{COLOR\_KEY} & R/W & Giá trị màu khóa trong suốt $C_{\text{key}}$ (16-bit RGB565). \\
+        \texttt{0x34} & \texttt{FILL\_COLOR} & R/W & Giá trị màu tô cố định $C_{\text{fill}}$ (16-bit RGB565). \\
+        \texttt{0x38} & \texttt{ROP\_MODE} & R/W & Mã chọn phép toán logic trong ROP ALU (giá trị 0 đến 8). \\
+        \texttt{0x40} & \texttt{CNT\_CYCLE} & RO & Bộ đếm 32-bit tổng số chu kỳ ở trạng thái \texttt{BUSY} của lệnh. \\
+        \texttt{0x44} & \texttt{CNT\_PIXEL} & RO & Bộ đếm 32-bit tổng số pixel trong vùng hiệu dụng $R_{\text{eff}}$. \\
+        \texttt{0x48} & \texttt{CNT\_SRC\_RD} & RO & Bộ đếm 32-bit tổng số giao dịch đọc bộ nhớ nguồn. \\
+        \texttt{0x4C} & \texttt{CNT\_DST\_RD} & RO & Bộ đếm 32-bit tổng số giao dịch đọc bộ nhớ đích (RMW). \\
+        \texttt{0x50} & \texttt{CNT\_DST\_WR} & RO & Bộ đếm 32-bit tổng số giao dịch ghi bộ nhớ đích thành công. \\
+        \texttt{0x54} & \texttt{CNT\_SKIP} & RO & Bộ đếm 32-bit số điểm ảnh bị hủy ghi do khớp Color Key. \\
+        \texttt{0x58} & \texttt{CNT\_STALL} & RO & Bộ đếm 32-bit số chu kỳ chờ dữ liệu trong ống dẫn xử lý. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng mã hóa trường lệnh \texttt{CMD}, chế độ \texttt{ROP\_MODE} và mã lỗi \texttt{ERR\_CODE}}
+    \label{tab:cmd_encoding}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Trường thanh ghi} & \textbf{Giá trị mã} & \textbf{Ý nghĩa hoạt động} \\
+        \midrule
+        \texttt{CMD[4:2]} & \texttt{0 (CMD\_COPY)} & Sao chép khối ảnh từ nguồn sang đích ($\text{Dst} \leftarrow \text{Src}$). \\
+        \texttt{CMD[4:2]} & \texttt{1 (CMD\_FILL)} & Tô màu đồng nhất vùng đích ($\text{Dst} \leftarrow C_{\text{fill}}$), không đọc nguồn. \\
+        \texttt{CMD[4:2]} & \texttt{2 (CMD\_COLORKEY\_COPY)} & Sao chép khối ảnh và bỏ qua ghi tại các pixel có $S = C_{\text{key}}$. \\
+        \texttt{CMD[4:2]} & \texttt{3 (CMD\_ROP)} & Thực thi phép toán logic theo \texttt{ROP\_MODE}; cho phép kết hợp thêm \texttt{CK\_EN = 1} khi phép ROP có đọc nguồn. \\
+        \texttt{ROP\_MODE[3:0]} & \texttt{0 .. 8} & Lần lượt tương ứng: \texttt{COPY} (0), \texttt{AND} (1), \texttt{OR} (2), \texttt{XOR} (3), \texttt{NOT\_SRC} (4), \texttt{NOT\_DST} (5), \texttt{CLEAR} (6), \texttt{SET} (7), \texttt{NOOP} (8). \\
+        \texttt{ERR\_CODE[7:4]} & \texttt{0} & Không có lỗi (\texttt{ERROR = 0}). \\
+        \texttt{ERR\_CODE[7:4]} & \texttt{1 (ERR\_START\_BUSY)} & CPU phát xung \texttt{START} mới trong khi lõi đang thực thi (\texttt{BUSY = 1}). \\
+        \texttt{ERR\_CODE[7:4]} & \texttt{2 (ERR\_INVALID\_OP)} & Mã lệnh $\texttt{CMD} > 3$ hoặc mã $\texttt{ROP\_MODE} > 8$ không hợp lệ. \\
+        \texttt{ERR\_CODE[7:4]} & \texttt{3 (ERR\_OVL\_UNSUP)} & Vùng địa chỉ nguồn và đích chồng lấn nhưng khác địa chỉ cơ sở hoặc bước nhảy hàng (\texttt{!same\_buf}). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Đặc tả hành vi tại các trường hợp biên}
+Để loại bỏ hoàn toàn sự mơ hồ trong quá trình thiết kế RTL cũng như xây dựng mô hình tham chiếu chuẩn Python, hệ thống quy định chặt chẽ chín quy tắc xử lý tại các điều kiện biên:
+\begin{enumerate}
+    \item \textbf{Phát lệnh \texttt{START} khi đang \texttt{BUSY}:} Xung \texttt{START} thứ hai bị từ chối hoàn toàn và không làm gián đoạn hay sai lệch lệnh đang chạy (do toàn bộ tham số cấu hình của lệnh hiện tại đã được chốt vào các thanh ghi nội bộ riêng biệt). Thanh ghi \texttt{STATUS} bật cờ \texttt{ERROR = 1} và ghi mã lỗi \texttt{ERR\_CODE = 1}. Ngoài ra, tín hiệu \texttt{STATUS.BUSY} được phản ánh ngay lập tức ở chu kỳ kế tiếp sau khi phát \texttt{START} hợp lệ.
+    \item \textbf{Kích thước bằng 0 (\texttt{WIDTH == 0} hoặc \texttt{HEIGHT == 0}):} Lõi nhận diện vùng rỗng ngay tại pha thiết lập, kết thúc lệnh tức thì với \texttt{DONE = 1}, \texttt{ERROR = 0}, \texttt{CLIPPED = 0}, không phát sinh bất kỳ giao dịch bộ nhớ nào và giữ toàn bộ bộ đếm pixel bằng 0.
+    \item \textbf{Vùng ảnh nằm hoàn toàn ngoài Framebuffer:} Sau khi tính toán phép giao cắt biên, nếu vùng hiệu dụng $R_{\text{eff}}$ có kích thước bằng 0 ($W_e = 0$ hoặc $H_e = 0$) trong khi kích thước yêu cầu ban đầu thỏa $W > 0$ và $H > 0$, lõi kết thúc ngay với \texttt{DONE = 1}, \texttt{ERROR = 0}, bật cờ \texttt{CLIPPED = 1} và không truy cập bộ nhớ.
+    \item \textbf{Cắt biên một phần:} Khi $W > 0$, $H > 0$ và kích thước hiệu dụng sau cắt biên thỏa $(W_e > 0 \wedge H_e > 0)$ nhưng $(W_e \neq W \vee H_e \neq H)$, lõi thực thi bình thường trên vùng $R_{\text{eff}}$ và bật cờ \texttt{CLIPPED = 1}.
+    \item \textbf{Mã lệnh hoặc chế độ ROP không hợp lệ:} Nếu $\texttt{CMD} > 3$ hoặc ($\texttt{CMD == CMD\_ROP}$ và $\texttt{ROP\_MODE} > 8$), lõi từ chối thực thi, bật ngay \texttt{DONE = 1}, \texttt{ERROR = 1}, \texttt{ERR\_CODE = 2} và không thực hiện bất kỳ thao tác đọc/ghi bộ nhớ nào.
+    \item \textbf{Chồng lấn khác vùng đệm (\texttt{ERR\_OVL\_UNSUP}):} Tại trạng thái \texttt{ST\_ADDR}, nếu phát hiện hai vùng nhớ có địa chỉ cơ sở hoặc bước dòng khác nhau (\texttt{!same\_buf}) nhưng khoảng địa chỉ tuyến tính nguồn $[S_{\min}, S_{\max}]$ và đích $[D_{\min}, D_{\max}]$ giao nhau, lõi hủy thực thi, bật \texttt{DONE = 1}, \texttt{ERROR = 1}, \texttt{ERR\_CODE = 3} và không ghi bất kỳ ô nhớ nào.
+    \item \textbf{Chế độ \texttt{ROP\_NOOP}:} Các điểm ảnh trong vùng hiệu dụng vẫn được duyệt qua để cập nhật \texttt{CNT\_PIXEL}, nhưng tín hiệu cho phép ghi bộ nhớ đích luôn tắt (\texttt{CNT\_DST\_WR = 0}).
+    \item \textbf{Lọc Color Key:} Khi kích hoạt Color Key (\texttt{CMD == CMD\_COLORKEY\_COPY} hoặc \texttt{CMD == CMD\_ROP} có \texttt{CK\_EN = 1} và phép ROP có sử dụng nguồn), nếu pixel đọc từ nguồn thỏa $S = C_{\text{key}}$, giao dịch ghi đích bị hủy bỏ và bộ đếm \texttt{CNT\_SKIP} tăng thêm 1.
+    \item \textbf{Định nghĩa tập điểm ảnh xử lý:} Giá trị \texttt{CNT\_PIXEL} bằng đúng diện tích vùng hiệu dụng $W_e \times H_e$, bao gồm cả các pixel bị bỏ qua ghi do trùng khóa màu. Bộ đếm \texttt{CNT\_CYCLE} đếm chính xác tổng số chu kỳ tín hiệu \texttt{BUSY} ở mức cao của lệnh.
+\end{enumerate}
+
+\section{Giao diện truy cập bộ nhớ từ phía Host}
+Ngoài giao diện điều khiển thanh ghi, mô-đun đỉnh \texttt{bitblt\_top} cung cấp một cổng truy cập trực tiếp vào bộ nhớ đệm khung hình (\texttt{host\_en}, \texttt{host\_we}, \texttt{host\_addr}, \texttt{host\_wdata}, \texttt{host\_rdata}). Khi lõi ở trạng thái rảnh (\texttt{BUSY == 0}), CPU hoặc Testbench có thể sử dụng cổng này để nạp dữ liệu ảnh mẫu ban đầu hoặc đọc xuất toàn bộ nội dung Framebuffer sau khi xử lý (độ trễ đọc đồng bộ 2 chu kỳ khớp với tầng thanh ghi ngõ ra của BRAM). Khi lõi đang bận (\texttt{BUSY == 1}), mọi yêu cầu từ cổng host đều bị chặn để tránh xung đột băng thông với datapath đồ họa.
+
+% ============================================================================
+% CHƯƠNG 4: THIẾT KẾ KIẾN TRÚC
+% ============================================================================
+\chapter{THIẾT KẾ KIẾN TRÚC}
+
+\section{Kiến trúc tổng thể và phân cấp module (\texttt{bitblt\_top})}
+Kiến trúc phần cứng của lõi tăng tốc 2D BitBLT được thiết kế theo hướng module hóa chặt chẽ, tách biệt rõ ràng giữa khối giao tiếp thanh ghi, khối điều khiển luồng dữ liệu, khối tính toán logic và khối lưu trữ Framebuffer.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.3cm}
+        \textbf{Sơ đồ khối kiến trúc tổng thể lõi IP \texttt{bitblt\_top}}\\[0.15cm]
+        \small\textit{CPU/Testbench $\leftrightarrow$ \texttt{bitblt\_regs} $\rightarrow$ \texttt{bitblt\_ctrl} (Clipping, Scan Dir, 2D AddrGen, FSM 7 trạng thái, Pipeline 3 tầng) $\leftrightarrow$ \texttt{bitblt\_rop\_alu} \& \texttt{bitblt\_perf} $\leftrightarrow$ MUX Host/Ctrl $\leftrightarrow$ \texttt{fb\_ram\_tdp} (Port A / Port B, Latency = 2)}
+        \vspace{0.3cm}
+    }}
+    \caption{Sơ đồ khối kiến trúc tổng thể và luồng dữ liệu của lõi IP 2D BitBLT}
+    \label{fig:top_arch}
+\end{figure}
+
+Hệ thống bao gồm 5 khối chức năng con được kết nối bên trong mô-đun đỉnh \texttt{bitblt\_top}:
+\begin{itemize}
+    \item \texttt{bitblt\_regs}: Quản lý tập thanh ghi cấu hình từ CPU, giải mã xung \texttt{START}, quản lý cờ trạng thái \texttt{STATUS} và cơ chế chốt (latch) tham số cấu hình an toàn.
+    \item \texttt{bitblt\_ctrl}: Khối điều khiển trung tâm tích hợp máy trạng thái hữu hạn (FSM), mạch tính toán cắt biên (Clipping), mạch quyết định hướng quét chống chồng lấn, mạch kiểm tra chồng lấn khác vùng đệm, bộ đếm tọa độ offset 2D $(i, j)$ và bộ tạo địa chỉ tuyến tính ($A_s, A_d$).
+    \item \texttt{bitblt\_rop\_alu}: Khối mạch tổ hợp thực hiện đồng thời 9 phép toán logic mức bit trên từ dữ liệu 16-bit và bộ so sánh khóa màu \texttt{COLOR\_KEY}.
+    \item \texttt{bitblt\_perf}: Cụm 7 thanh ghi đếm sự kiện phần cứng 32-bit, tự động xóa về 0 khi nhận lệnh mới và giữ nguyên giá trị sau khi hoàn tất lệnh.
+    \item \texttt{fb\_ram\_tdp}: Khối bộ nhớ Framebuffer sử dụng kiến trúc True Dual-Port BRAM đồng bộ có thanh ghi ngõ ra (\texttt{DOA\_REG}/\texttt{DOB\_REG}, độ trễ đọc 2 chu kỳ).
+\end{itemize}
+
+\section{Kiến trúc bộ nhớ True Dual-Port BRAM và xử lý xung đột}
+Để tối đa hóa thông lượng truy xuất điểm ảnh trên FPGA đồng thời đạt tần số xung nhịp 100 MHz, bộ nhớ Framebuffer \texttt{fb\_ram\_tdp} được thiết kế theo mô hình True Dual-Port BRAM với hai cổng độc lập Port A và Port B hoạt động đồng bộ theo cạnh lên của xung nhịp \texttt{clk} (độ trễ đọc 2 chu kỳ nhờ tầng thanh ghi ngõ ra nội của \texttt{RAMB36E1}):
+\begin{itemize}
+    \item \textbf{Port A (Cổng đọc nguồn):} Khi lõi đang chạy, Port A chuyên trách việc đọc điểm ảnh từ vùng nguồn (\texttt{a\_en}, \texttt{a\_addr} $\rightarrow$ \texttt{a\_dout}). Khi lõi rảnh, cổng host sử dụng Port A để đọc kiểm tra dữ liệu Framebuffer.
+    \item \textbf{Port B (Cổng đọc/ghi đích):} Khi lõi đang chạy, Port B thực hiện ghi điểm ảnh kết quả vào vùng đích (\texttt{b\_en}, \texttt{b\_we}, \texttt{b\_addr}, \texttt{b\_din}), đồng thời đảm nhiệm việc đọc giá trị điểm ảnh đích cũ (\texttt{b\_dout}) trong các phép toán Read-Modify-Write (\texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_DST}). Khi lõi rảnh, cổng host sử dụng Port B để nạp dữ liệu ảnh mẫu ban đầu.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.25cm}
+        \textbf{Kiến trúc phân công cổng bộ nhớ \texttt{fb\_ram\_tdp} (True Dual-Port BRAM)}\\[0.15cm]
+        \small\textit{MUX (Host / Ctrl) $\rightarrow$ Port A (\texttt{a\_en}, \texttt{a\_addr} $\rightarrow$ \texttt{a\_ram\_dout} $\rightarrow$ \texttt{a\_dout}: Đọc Source) \& Port B (\texttt{b\_en}, \texttt{b\_we}, \texttt{b\_addr}, \texttt{b\_din} $\rightarrow$ \texttt{b\_ram\_dout} $\rightarrow$ \texttt{b\_dout}: Đọc/Ghi Destination)}
+        \vspace{0.25cm}
+    }}
+    \caption{Sơ đồ phân công chức năng hai cổng của bộ nhớ True Dual-Port BRAM}
+    \label{fig:bram_ports}
+\end{figure}
+
+\subsection{Giải quyết xung đột truy cập bộ nhớ (Memory Hazard Handling)}
+Trong kiến trúc True Dual-Port BRAM của Xilinx 7-Series, nếu cả hai cổng A và B cùng truy cập vào một địa chỉ vật lý trong cùng một chu kỳ xung nhịp trong khi một cổng đang thực hiện thao tác ghi, dữ liệu đọc ra tại cổng còn lại có thể rơi vào trạng thái không xác định \cite{ug473}. Thiết kế loại bỏ triệt để rủi ro xung đột này thông qua ba cơ chế phối hợp:
+\begin{enumerate}
+    \item \textbf{Phân tách thời gian cho các lệnh Read-Modify-Write:} Đối với các lệnh cần đọc và ghi trên cùng vùng đích (\texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_DST}), chu kỳ đọc điểm ảnh đích cũ (khi \texttt{toggle == 0}) và chu kỳ ghi kết quả mới (khi \texttt{toggle == 1}) được tách biệt trên Port B, không bao giờ đọc và ghi cùng lúc trên cùng một địa chỉ đích.
+    \item \textbf{Phân tách không gian địa chỉ nhờ hướng quét thông minh:} Khi vùng nguồn và vùng đích chồng lấn trong cùng một buffer, quy tắc đảo chiều quét (Mục~\ref{sec:overlap_proof}) bảo đảm địa chỉ đích đang được ghi ở Port B luôn thuộc vùng đã được Port A đọc xong trước đó, không bao giờ trùng với địa chỉ nguồn đang hoặc sắp được đọc.
+    \item \textbf{Giám sát liên tục bằng SystemVerilog Assertion:} Thuộc tính \texttt{a\_no\_rw\_collision} giám sát trực tiếp hai cổng của BRAM tại mọi cạnh lên xung nhịp và lập tức báo lỗi nếu phát hiện tình huống \texttt{a\_en \&\& b\_en \&\& b\_we \&\& (a\_addr == b\_addr)}.
+\end{enumerate}
+
+\section{Máy trạng thái điều khiển (Controller FSM)}
+Bộ điều khiển trung tâm trong \texttt{bitblt\_ctrl} được tổ chức thành máy trạng thái hữu hạn gồm 7 trạng thái chính nhằm điều phối nhịp nhàng quá trình giải mã lệnh, cắt biên, khởi tạo địa chỉ và thực thi ống dẫn điểm ảnh 3 tầng:
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.25cm}
+        \textbf{Biểu đồ chuyển trạng thái Controller FSM}\\[0.15cm]
+        \small\textit{\texttt{ST\_IDLE} $\xrightarrow{\text{start\_acc}}$ \texttt{ST\_CLIP} $\rightarrow$ \texttt{ST\_SETUP} $\xrightarrow{W_e, H_e > 0}$ \texttt{ST\_MUL} $\rightarrow$ \texttt{ST\_ADDR} $\xrightarrow{!\text{ovl\_unsup}}$ \texttt{ST\_PIPE} $\xrightarrow{\text{pipe\_empty}}$ \texttt{ST\_DONE} $\rightarrow$ \texttt{ST\_IDLE}}
+        \vspace{0.25cm}
+    }}
+    \caption{Sơ đồ chuyển trạng thái của máy trạng thái điều khiển trong \texttt{bitblt\_ctrl}}
+    \label{fig:fsm}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Chức năng chi tiết các trạng thái trong Controller FSM}
+    \label{tab:fsm_states}
+    \begin{tabularx}{\textwidth}{l c X}
+        \toprule
+        \textbf{Trạng thái} & \textbf{Mã hóa} & \textbf{Nhiệm vụ và điều kiện chuyển trạng thái} \\
+        \midrule
+        \texttt{ST\_IDLE} & \texttt{3'd0} & Chờ xung kích hoạt hợp lệ \texttt{start\_acc}. Chốt toàn bộ tham số cấu hình vào các thanh ghi nội bộ; kiểm tra tính hợp lệ của \texttt{CMD} và \texttt{ROP\_MODE} (nếu lỗi chuyển thẳng sang \texttt{DONE} và bật \texttt{ERROR}). \\
+        \texttt{ST\_CLIP} & \texttt{3'd1} & Tính toán các giới hạn cắt biên $i_{\min}, i_{\max}, j_{\min}, j_{\max}$ bằng mạch số học có dấu 20-bit. \\
+        \texttt{ST\_SETUP} & \texttt{3'd2} & Tính kích thước hiệu dụng $W_e, H_e$, cờ \texttt{CLIPPED}, hướng quét ngang/dọc (\texttt{rev\_x}, \texttt{rev\_y}) và tọa độ khởi đầu $(i_{\text{first}}, j_{\text{first}})$. Nếu $W_e = 0$ hoặc $H_e = 0$ (vùng rỗng), chuyển thẳng sang \texttt{ST\_DONE}. \\
+        \texttt{ST\_MUL} & \texttt{3'd3} & Sử dụng các khối DSP48E1 tính độ dời hàng ban đầu $p_s, p_d$, biên địa chỉ \texttt{span\_s}, \texttt{span\_d} và tổng số pixel $W_e \times H_e$ (thực hiện duy nhất một lần cho toàn bộ lệnh). \\
+        \texttt{ST\_ADDR} & \texttt{3'd4} & Kiểm tra điều kiện chồng lấn khác vùng đệm (\texttt{ovl\_unsup}); nếu hợp lệ, nạp địa chỉ đầu hàng $A_{s,\text{row}}, A_{d,\text{row}}$ và khởi động đường ống \texttt{ST\_PIPE}. \\
+        \texttt{ST\_PIPE} & \texttt{3'd5} & Thực thi đường ống 3 tầng (\texttt{S0 $\rightarrow$ S1 $\rightarrow$ S2}): phát địa chỉ đọc, đọc mảng BRAM, chốt dữ liệu ngõ ra, tính ROP/Color Key và phát xung ghi Port B; chuyển sang \texttt{ST\_DONE} khi xả hết ống dẫn. \\
+        \texttt{ST\_DONE} & \texttt{3'd6} & Kích hoạt cờ \texttt{STATUS.DONE = 1} trong một chu kỳ, giải phóng tín hiệu \texttt{BUSY} và quay về trạng thái \texttt{ST\_IDLE}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Bộ tạo địa chỉ 2D tối ưu phép nhân (2D Address Generator)}
+Để tránh đưa bộ nhân phần cứng lớn vào đường găng (critical path) của vòng lặp điểm ảnh, bộ tạo địa chỉ tách biệt quá trình tính toán thành hai giai đoạn:
+\begin{enumerate}
+    \item \textbf{Tính địa chỉ gốc một lần tại \texttt{ST\_MUL} và \texttt{ST\_ADDR}:} Sử dụng các khối nhân phần cứng (DSP48E1) để tính địa chỉ tuyến tính của điểm ảnh đầu tiên $(i_{\text{first}}, j_{\text{first}})$:
+    \begin{align}
+        A_s^{(0)} &= B_s + (y_s + j_{\text{first}}) \cdot S_s + (x_s + i_{\text{first}}) \\
+        A_d^{(0)} &= B_d + (y_d + j_{\text{first}}) \cdot S_d + (x_d + i_{\text{first}})
+    \end{align}
+    Đồng thời lưu giữ địa chỉ đầu hàng hiện tại $A_{s,\text{row}} = A_s^{(0)}$ và $A_{d,\text{row}} = A_d^{(0)}$.
+    \item \textbf{Cập nhật địa chỉ thuần phép cộng trong vòng lặp pixel:}
+    \begin{itemize}
+        \item Khi dịch chuyển sang cột kế tiếp trên cùng một hàng:
+        \begin{equation}
+            A_s \leftarrow A_s \pm 1, \qquad A_d \leftarrow A_d \pm 1
+        \end{equation}
+        (dấu $+$ khi quét thuận từ trái sang phải, dấu $-$ khi quét ngược từ phải sang trái).
+        \item Khi kết thúc một hàng và chuyển sang hàng kế tiếp:
+        \begin{equation}
+            A_{s,\text{row}} \leftarrow A_{s,\text{row}} \pm S_s, \quad A_s \leftarrow A_{s,\text{row}}; \qquad A_{d,\text{row}} \leftarrow A_{d,\text{row}} \pm S_d, \quad A_d \leftarrow A_{d,\text{row}}
+        \end{equation}
+        (dấu $+$ khi quét thuận từ trên xuống dưới, dấu $-$ khi quét ngược từ dưới lên trên).
+    \end{itemize}
+\end{enumerate}
+Cách tổ chức này giúp vòng lặp xử lý điểm ảnh chỉ sử dụng các bộ cộng đơn giản, rút ngắn đáng kể độ trễ tổ hợp và cho phép mạch dễ dàng khép kín ràng buộc thời gian ở xung nhịp 100 MHz.
+
+\section{Thuật toán cắt biên phần cứng (Hardware Clipping)}
+Gọi $(i, j)$ là chỉ số điểm ảnh tương đối so với góc trên bên trái của vùng hình chữ nhật yêu cầu kích thước $W \times H$, với $0 \le i < W$ và $0 \le j < H$. Để điểm ảnh này nằm trọn bên trong vùng hợp lệ $[0, W_{\text{FB}}-1] \times [0, H_{\text{FB}}-1]$ của cả vùng đích lẫn vùng nguồn, các điều kiện bất đẳng thức sau phải đồng thời thỏa mãn:
+\begin{align}
+    0 \le x_d + i < W_{\text{FB}} &\iff -x_d \le i < W_{\text{FB}} - x_d \\
+    0 \le x_s + i < W_{\text{FB}} &\iff -x_s \le i < W_{\text{FB}} - x_s \quad \text{(nếu lệnh dùng nguồn)} \\
+    0 \le y_d + j < H_{\text{FB}} &\iff -y_d \le j < H_{\text{FB}} - y_d \\
+    0 \le y_s + j < H_{\text{FB}} &\iff -y_s \le j < H_{\text{FB}} - y_s \quad \text{(nếu lệnh dùng nguồn)}
+\end{align}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.25cm}
+        \textbf{Minh họa phép giao hình học cắt biên $R_{\text{eff}} = R_{\text{req}} \cap R_{\text{fb}}$}\\[0.15cm]
+        \small\textit{Khung hình hợp lệ $W_{\text{FB}} \times H_{\text{FB}}$ giao với vùng yêu cầu tràn 4 biên $\rightarrow$ Vùng xử lý hiệu dụng $[i_{\min}, i_{\max}) \times [j_{\min}, j_{\max})$}
+        \vspace{0.25cm}
+    }}
+    \caption{Minh họa cơ chế cắt biên phần cứng xác định khoảng chỉ số hiệu dụng $[i_{\min}, i_{\max}) \times [j_{\min}, j_{\max})$}
+    \label{fig:clipping}
+\end{figure}
+
+Từ hệ bất đẳng thức trên, khoảng chỉ số lặp hiệu dụng $[i_{\min}, i_{\max}) \times [j_{\min}, j_{\max})$ được tính trực tiếp bằng mạch so sánh số học có dấu 20-bit:
+\begin{align}
+    i_{\min} &= \max(0, -x_d, \text{use\_src} ? (-x_s) : 0) \label{eq:imin}\\
+    i_{\max} &= \min(W, W_{\text{FB}} - x_d, \text{use\_src} ? (W_{\text{FB}} - x_s) : W) \label{eq:imax}\\
+    j_{\min} &= \max(0, -y_d, \text{use\_src} ? (-y_s) : 0) \label{eq:jmin}\\
+    j_{\max} &= \min(H, H_{\text{FB}} - y_d, \text{use\_src} ? (H_{\text{FB}} - y_s) : H) \label{eq:jmax}
+\end{align}
+Kích thước vùng hiệu dụng được xác định là $W_e = \max(0, i_{\max} - i_{\min})$ và $H_e = \max(0, j_{\max} - j_{\min})$. Cờ trạng thái cắt biên được cập nhật theo biểu thức logic:
+\begin{equation}
+    \texttt{CLIPPED} = (W > 0) \wedge (H > 0) \wedge ((W_e \neq W) \vee (H_e \neq H))
+\end{equation}
+Nhờ tính toán trên độ rộng 20-bit có dấu, phép trừ giữa tọa độ 16-bit có dấu và kích thước 16-bit không dấu không bao giờ xảy ra tràn số học.
+
+\section{Quy tắc chọn hướng quét chồng lấn và chứng minh tính đúng}
+\label{sec:overlap_proof}
+Khi vùng nguồn và vùng đích nằm trong cùng một bộ đệm khung hình (\texttt{same\_buf}: $B_s = B_d$ và $S_s = S_d = S \ge W_{\text{FB}}$) và lệnh có sử dụng dữ liệu nguồn (\texttt{use\_src = 1}), bộ điều khiển xác định hai cờ điều khiển hướng quét \texttt{rev\_y} và \texttt{rev\_x} theo quy tắc:
+\begin{itemize}
+    \item \textbf{Quét ngược theo chiều dọc (\texttt{rev\_y = 1}):} Kích hoạt khi $y_d > y_s$ (quét hàng $j$ giảm dần từ $j_{\max} - 1$ về $j_{\min}$); ngược lại quét thuận từ trên xuống dưới.
+    \item \textbf{Quét ngược theo chiều ngang (\texttt{rev\_x = 1}):} Kích hoạt khi $y_d = y_s$ và $x_d > x_s$ (quét cột $i$ giảm dần từ $i_{\max} - 1$ về $i_{\min}$); ngược lại quét thuận từ trái sang phải.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.25cm}
+        \textbf{Bốn trường hợp chồng lấn vùng nguồn và đích cùng hướng quét tương ứng}\\[0.15cm]
+        \small\textit{(a) Chồng lấn ngang $x_d > x_s$ (quét phải $\rightarrow$ trái); (b) Chồng lấn ngang $x_d < x_s$ (quét trái $\rightarrow$ phải); (c) Chồng lấn dọc $y_d > y_s$ (quét dưới $\rightarrow$ lên); (d) Chồng lấn 2D $x_d > x_s, y_d > y_s$ (quét dưới $\rightarrow$ lên)}
+        \vspace{0.25cm}
+    }}
+    \caption{Chiến lược lựa chọn hướng quét chống ghi đè cho các trường hợp chồng lấn ngang, dọc và hai chiều}
+    \label{fig:overlap}
+\end{figure}
+
+\begin{proposition}[Tính đúng đắn của quy tắc lựa chọn hướng quét]
+\label{prop:overlap}
+Giả sử hai vùng nguồn và đích nằm trên cùng một bộ đệm khung hình có bước nhảy hàng $S \ge W_{\text{FB}}$. Với quy tắc chọn hướng quét nêu trên, không có bất kỳ điểm ảnh nguồn nào bị ghi đè trước khi nó được đọc, và cũng không có điểm ảnh đích nào bị ghi đè trước khi được đọc phục vụ chu trình Read-Modify-Write. Do đó, kết quả cuối cùng luôn đồng nhất với việc sao chép từ bản chụp (snapshot) của vùng nguồn ban đầu.
+\end{proposition}
+
+\begin{proof}
+Xét hai điểm ảnh bất kỳ có chỉ số tương đối $(i, j)$ và $(i', j')$ thuộc vùng hiệu dụng $[i_{\min}, i_{\max}) \times [j_{\min}, j_{\max})$. Địa chỉ tuyến tính của điểm ảnh nguồn thứ nhất là $A_s(i, j) = B + (y_s + j)S + (x_s + i)$ và địa chỉ tuyến tính của điểm ảnh đích thứ hai là $A_d(i', j') = B + (y_d + j')S + (x_d + i')$.
+
+Do phép cắt biên bảo đảm $0 \le x_s + i < W_{\text{FB}} \le S$ và $0 \le x_d + i' < W_{\text{FB}} \le S$, biểu diễn tuyến tính $y \cdot S + x$ với $0 \le x < S$ là duy nhất theo thuật toán chia Euclid. Vì vậy, hai địa chỉ vật lý trùng nhau ($A_s(i, j) = A_d(i', j')$) khi và chỉ khi:
+\begin{equation}
+    y_s + j = y_d + j' \iff j' = j + (y_s - y_d), \qquad \text{và} \qquad x_s + i = x_d + i' \iff i' = i + (x_s - x_d)
+\end{equation}
+Một lỗi ghi đè dữ liệu nguồn chỉ xảy ra nếu điểm ảnh đích $(i', j')$ được ghi trước thời điểm điểm ảnh nguồn $(i, j)$ được đọc. Ta xét đầy đủ ba trường hợp có thể xảy ra:
+\begin{enumerate}
+    \item \textbf{Trường hợp $y_d > y_s$:} Ta có $j' = j - (y_d - y_s) < j$. Vì cờ \texttt{rev\_y = 1}, bộ điều khiển quét các hàng theo thứ tự $j$ giảm dần, do đó hàng $j$ luôn được xử lý hoàn tất trước hàng $j' < j$. Không xảy ra ghi đè.
+    \item \textbf{Trường hợp $y_d < y_s$:} Ta có $j' = j + (y_s - y_d) > j$. Vì cờ \texttt{rev\_y = 0}, bộ điều khiển quét các hàng theo thứ tự $j$ tăng dần, do đó hàng $j$ luôn được xử lý hoàn tất trước hàng $j' > j$. Không xảy ra ghi đè.
+    \item \textbf{Trường hợp $y_d = y_s$:} Khi đó $j' = j$ (hai điểm ảnh nằm trên cùng một hàng) và $i' = i + (x_s - x_d)$:
+    \begin{itemize}
+        \item Nếu $x_d > x_s$: ta có $i' < i$. Vì cờ \texttt{rev\_x = 1}, cột $i$ giảm dần nên cột $i$ được xử lý trước cột $i' < i$. Không xảy ra ghi đè.
+        \item Nếu $x_d < x_s$: ta có $i' > i$. Vì cờ \texttt{rev\_x = 0}, cột $i$ tăng dần nên cột $i$ được xử lý trước cột $i' > i$. Không xảy ra ghi đè.
+        \item Nếu $x_d = x_s$: ta có $i' = i$ và $j' = j$ (trùng tại chính một điểm ảnh). Trong cùng một pixel, pha đọc nguồn luôn diễn ra trước pha ghi đích nên dữ liệu nguồn luôn được đọc nguyên vẹn trước khi ghi đè.
+    \end{itemize}
+\end{enumerate}
+Ngoài ra, đối với các lệnh Read-Modify-Write, ánh xạ $(i', j') \mapsto A_d(i', j')$ là đơn ánh do $S \ge W_{\text{FB}}$, nghĩa là không có hai điểm ảnh đích phân biệt nào có cùng địa chỉ vật lý; do đó giá trị đích cũ được đọc lên luôn là dữ liệu gốc trước khi thực thi lệnh. Phép cắt biên dịch chuyển cả nguồn và đích cùng một khoảng $(i_{\min}, j_{\min})$ nên các quan hệ bất đẳng thức trên hoàn toàn bất biến.
+\end{proof}
+
+\section{Đường ống xử lý điểm ảnh 3 tầng (Pixel Processing Pipeline)}
+Luồng xử lý điểm ảnh trong \texttt{bitblt\_ctrl}, \texttt{fb\_ram\_tdp} và \texttt{bitblt\_rop\_alu} được tổ chức theo cấu trúc ống dẫn 3 tầng đồng bộ, khớp hoàn toàn với độ trễ đọc 2 chu kỳ của khối BRAM có thanh ghi ngõ ra:
+\begin{equation}
+    \text{Tầng S0: Phát địa chỉ} \longrightarrow \text{Tầng S1: Đọc mảng BRAM} \longrightarrow \text{Tầng S2: Chốt ngõ ra, ALU \& Ghi}
+\end{equation}
+Mỗi tầng ống dẫn đi kèm các tín hiệu hợp lệ (\texttt{s1\_valid}, \texttt{s2\_valid}) và địa chỉ đích tương ứng (\texttt{s1\_dst\_addr}, \texttt{s2\_dst\_addr}) để theo dõi chính xác từng giao dịch pixel:
+\begin{itemize}
+    \item \textbf{Đối với nhóm lệnh 1 truy cập đọc + 1 truy cập ghi (\texttt{COPY}, \texttt{COLORKEY\_COPY}, \texttt{NOT\_SRC}) và lệnh chỉ ghi (\texttt{FILL}):} Ở trạng thái ống dẫn ổn định, Tầng S0 phát địa chỉ đọc nguồn trên Port A cho pixel thứ $k+2$ đồng thời với việc Tầng S2 thực hiện ghi kết quả của pixel thứ $k$ qua Port B. Nhờ tận dụng đồng thời cả hai cổng của True Dual-Port BRAM, khoảng cách khởi tạo đạt $II = 1\text{ cycle/pixel}$ (1 pixel/chu kỳ).
+    \item \textbf{Đối với nhóm lệnh phụ thuộc dữ liệu đích (\texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_DST}):} Vì Port B phải đảm nhiệm cả hai vai trò là đọc giá trị đích cũ $D$ (với độ trễ 2 chu kỳ) và ghi giá trị kết quả mới $R$, bộ điều khiển sử dụng tín hiệu điều phối \texttt{toggle} trên Port B: khi \texttt{toggle == 0}, Port A và Port B thực hiện đọc đồng thời dữ liệu nguồn và đích; khi \texttt{toggle == 1}, khối ALU tính toán và ghi kết quả xuống Port B. Khoảng cách khởi tạo trung bình của nhóm lệnh này đạt mức tối ưu của kiến trúc 2 cổng là $II = 2\text{ cycles/pixel}$ ($0{,}5$ pixel/chu kỳ).
+\end{itemize}
+
+\section{Hệ thống bộ đếm hiệu năng phần cứng (\texttt{bitblt\_perf})}
+Khối \texttt{bitblt\_perf} tích hợp 7 thanh ghi đếm 32-bit độc lập, tự động đặt lại về 0 tại cạnh xung chấp nhận lệnh \texttt{start\_acc} và chốt giữ giá trị khi lệnh kết thúc (\texttt{DONE}):
+\begin{itemize}
+    \item \texttt{CNT\_CYCLE}: Tăng thêm 1 tại mọi chu kỳ tín hiệu \texttt{BUSY = 1}.
+    \item \texttt{CNT\_PIXEL}: Tăng thêm 1 cho mỗi điểm ảnh hợp lệ thuộc vùng $R_{\text{eff}}$ được duyệt qua tại tầng S2.
+    \item \texttt{CNT\_SRC\_RD}: Tăng thêm 1 mỗi khi kích hoạt tín hiệu cho phép đọc nguồn trên Port A (\texttt{a\_en = 1}).
+    \item \texttt{CNT\_DST\_RD}: Tăng thêm 1 mỗi khi kích hoạt tín hiệu đọc dữ liệu đích cũ trên Port B phục vụ RMW (\texttt{b\_en \&\& !b\_we}).
+    \item \texttt{CNT\_DST\_WR}: Tăng thêm 1 mỗi khi kích hoạt xung ghi \texttt{b\_we = 1} xuống Port B.
+    \item \texttt{CNT\_SKIP}: Tăng thêm 1 mỗi khi một điểm ảnh bị hủy thao tác ghi do trùng khóa màu \texttt{COLOR\_KEY}.
+    \item \texttt{CNT\_STALL}: Đếm số chu kỳ chờ dữ liệu bộ nhớ hoặc chu kỳ trống (bubble) phát sinh trong ống dẫn xử lý khi \texttt{s0\_active \&\& !issue\_ok}.
+\end{itemize}
+
+% ============================================================================
+% CHƯƠNG 5: HIỆN THỰC RTL
+% ============================================================================
+\chapter{HIỆN THỰC RTL}
+
+\section{Cấu trúc phân cấp mã nguồn SystemVerilog}
+Toàn bộ thiết kế phần cứng được hiện thực bằng SystemVerilog chuẩn IEEE 1800-2017 \cite{ieee1800}, phân chia thành 7 tệp mã nguồn có chức năng độc lập và giao tiếp tường minh như trình bày trong Bảng~\ref{tab:rtl_files}.
+
+\begin{table}[H]
+    \centering
+    \caption{Cấu trúc danh sách các tệp mã nguồn RTL SystemVerilog của thiết kế}
+    \label{tab:rtl_files}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Tên tệp nguồn} & \textbf{Tên module / package} & \textbf{Chức năng thiết kế chi tiết} \\
+        \midrule
+        \texttt{bitblt\_pkg.sv} & \texttt{bitblt\_pkg} & Định nghĩa các hằng số tham số (\texttt{localparam}) cho địa chỉ offset thanh ghi, mã lệnh \texttt{CMD}, mã chế độ \texttt{ROP\_MODE}, mã lỗi \texttt{ERR\_CODE} (\texttt{ERR\_START\_BUSY}, \texttt{ERR\_BAD\_CMD}, \texttt{ERR\_OVL\_UNSUP}) và các hàm tổ hợp \texttt{rop\_needs\_src()}, \texttt{rop\_needs\_dst()}. \\
+        \texttt{bitblt\_regs.sv} & \texttt{bitblt\_regs} & Hiện thực tập 15 thanh ghi điều khiển/cấu hình, thanh ghi trạng thái \texttt{STATUS}, logic đồng bộ xung \texttt{START} và phát hiện lỗi từ chối lệnh khi đang \texttt{BUSY}. \\
+        \texttt{bitblt\_ctrl.sv} & \texttt{bitblt\_ctrl} & Hiện thực bộ chốt cấu hình nội bộ, mạch tính toán cắt biên 20-bit có dấu, logic chọn hướng quét chồng lấn, mạch phát hiện chồng lấn khác vùng đệm, FSM 7 trạng thái, bộ tạo địa chỉ 2D và đường ống điều khiển 3 tầng. \\
+        \texttt{bitblt\_rop\_alu.sv} & \texttt{bitblt\_rop\_alu} & Hiện thực khối ALU tổ hợp 16-bit cho 9 chế độ ROP và bộ ghép kênh chọn màu tô \texttt{FILL\_COLOR}. \\
+        \texttt{bitblt\_perf.sv} & \texttt{bitblt\_perf} & Hiện thực 7 thanh ghi đếm hiệu năng 32-bit theo từng sự kiện giao dịch của datapath. \\
+        \texttt{fb\_ram\_tdp.sv} & \texttt{fb\_ram\_tdp} & Mô tả hành vi chuẩn tổng hợp của bộ nhớ True Dual-Port BRAM có thanh ghi ngõ ra (\texttt{DOA\_REG}/\texttt{DOB\_REG}, độ trễ 2 chu kỳ) sử dụng chỉ thị \texttt{(* ram\_style = "block" *)}. \\
+        \texttt{bitblt\_top.sv} & \texttt{bitblt\_top} & Mô-đun đỉnh ghép nối các khối con và bộ ghép kênh (MUX) phân quyền truy cập Port A / Port B của BRAM giữa \texttt{bitblt\_ctrl} và cổng host. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Cơ chế xử lý xung \texttt{START} và đồng bộ cấu hình}
+Trong giao tiếp bus đồng bộ một chu kỳ, khi CPU ghi giá trị mới vào thanh ghi \texttt{CONTROL} với bit \texttt{START = 1}, dữ liệu cấu hình mới và cờ kích hoạt xuất hiện đồng thời tại cùng một cạnh lên của xung nhịp \texttt{clk}. Để bảo đảm khối điều khiển \texttt{bitblt\_ctrl} luôn chốt được giá trị ổn định nhất của tất cả các thanh ghi cấu hình và tránh tình trạng tranh đua tín hiệu (race condition), khối \texttt{bitblt\_regs} sử dụng cơ chế trì hoãn kích hoạt một chu kỳ thông qua thanh ghi trung gian \texttt{start\_pend}:
+\begin{itemize}
+    \item Tại chu kỳ CPU ghi \texttt{CONTROL.START = 1} khi lõi đang rảnh, thanh ghi \texttt{start\_pend} được bật lên mức 1, đồng thời các cờ \texttt{DONE} và \texttt{ERROR} của lệnh trước được xóa về 0.
+    \item Tín hiệu bận hiệu dụng xuất ra thanh ghi trạng thái được định nghĩa là \texttt{busy\_eff = busy | start\_pend}. Nhờ vậy, ngay ở chu kỳ liền sau lệnh ghi \texttt{START}, CPU đọc thanh ghi \texttt{STATUS} sẽ thấy ngay \texttt{BUSY = 1} và \texttt{DONE = 0}, tuyệt đối không bao giờ rơi vào trạng thái mập mờ (\texttt{BUSY = 0, DONE = 0}).
+    \item Tại chu kỳ kế tiếp, xung \texttt{start\_acc} kích hoạt \texttt{bitblt\_ctrl} chốt toàn bộ 15 tham số cấu hình vào các thanh ghi nội bộ riêng biệt (\texttt{r\_cmd}, \texttt{r\_rop}, \texttt{r\_ck\_en}, \texttt{r\_sbase}, \texttt{r\_dbase}, \texttt{r\_sx}, \texttt{r\_sy}, \texttt{r\_dx}, \texttt{r\_dy}, \texttt{r\_w}, \texttt{r\_h}, \texttt{r\_sstride}, \texttt{r\_dstride}, \texttt{r\_key}, \texttt{r\_fill}).
+\end{itemize}
+Nhờ cơ chế chốt độc lập này, ngay cả khi CPU thay đổi giá trị các thanh ghi cấu hình trong lúc lõi đang chạy, quá trình thực thi lệnh hiện tại vẫn được bảo toàn hoàn toàn.
+
+\section{Trích đoạn mã nguồn RTL tiêu biểu}
+Dưới đây là ba trích đoạn mã nguồn SystemVerilog cốt lõi thể hiện cách hiện thực khối tính toán cắt biên, mạch chọn hướng quét chồng lấn và mô hình bộ nhớ True Dual-Port BRAM có thanh ghi pipeline ngõ ra đạt 100 MHz.
+
+{\small
+\begin{verbatim}
+// Listing 5.1: Mach to hop tinh toan cat bien 20-bit co dau (bitblt_ctrl.sv)
+always_comb begin
+  sx_e = use_src ? signed'(CW'(r_sx)) : '0;
+  sy_e = use_src ? signed'(CW'(r_sy)) : '0;
+  dx_e = signed'(CW'(r_dx));
+  dy_e = signed'(CW'(r_dy));
+  w_e  = signed'({1'b0, r_w[CW-2:0]});
+  h_e  = signed'({1'b0, r_h[CW-2:0]});
+
+  n_imin = '0;
+  if (-dx_e > n_imin) n_imin = -dx_e;
+  if (-sx_e > n_imin) n_imin = -sx_e;
+
+  n_imax = w_e;
+  if ((WFB_S - dx_e) < n_imax) n_imax = WFB_S - dx_e;
+  if ((WFB_S - sx_e) < n_imax) n_imax = WFB_S - sx_e;
+
+  n_jmin = '0;
+  if (-dy_e > n_jmin) n_jmin = -dy_e;
+  if (-sy_e > n_jmin) n_jmin = -sy_e;
+
+  n_jmax = h_e;
+  if ((HFB_S - dy_e) < n_jmax) n_jmax = HFB_S - dy_e;
+  if ((HFB_S - sy_e) < n_jmax) n_jmax = HFB_S - sy_e;
+end
+\end{verbatim}
+}
+
+{\small
+\begin{verbatim}
+// Listing 5.2: Mach chon huong quet chong ghi de memmove (bitblt_ctrl.sv)
+assign same_buf = (r_sbase == r_dbase) && (r_sstride == r_dstride);
+assign w_rev_y  = same_buf && use_src && (r_dy > r_sy);
+assign w_rev_x  = same_buf && use_src && (r_dy == r_sy) && (r_dx > r_sx);
+\end{verbatim}
+}
+
+{\small
+\begin{verbatim}
+// Listing 5.3: True Dual-Port BRAM co thanh ghi ngo ra (fb_ram_tdp.sv)
+(* ram_style = "block" *) logic [PW-1:0] mem [0:DEPTH-1];
+logic [PW-1:0] a_ram_dout = '0;
+logic [PW-1:0] b_ram_dout = '0;
+
+// Port A: Chuyen dung doc du lieu nguon (latency = 2 chu ky)
+always_ff @(posedge clk) begin
+  if (a_en) a_ram_dout <= mem[a_addr];
+  a_dout <= a_ram_dout;
+end
+
+// Port B: Doc du lieu dich cu (RMW) va ghi ket qua dich moi (latency = 2)
+always_ff @(posedge clk) begin
+  if (b_en) begin
+    if (b_we) mem[b_addr] <= b_din;
+    b_ram_dout <= mem[b_addr];
+  end
+  b_dout <= b_ram_dout;
+end
+\end{verbatim}
+}
+
+\section{Tổng hợp các quyết định thiết kế kỹ thuật}
+Bảng~\ref{tab:design_decisions} tóm tắt các quyết định kiến trúc quan trọng đã được áp dụng và lý do kỹ thuật đằng sau mỗi lựa chọn.
+
+\begin{table}[H]
+    \centering
+    \caption{Tổng hợp các quyết định thiết kế kiến trúc và cơ sở kỹ thuật}
+    \label{tab:design_decisions}
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Quyết định thiết kế} & \textbf{Cơ sở kỹ thuật và lợi ích mang lại} \\
+        \midrule
+        Sử dụng chỉ số tương đối $(i, j)$ & Đơn giản hóa đồng thời phép giao cắt biên 4 cạnh, quy tắc chọn hướng quét chồng lấn và các biểu thức kiểm tra assertion. \\
+        Chốt cấu hình khi nhận \texttt{START} & Bảo vệ tính toàn vẹn của lệnh đang chạy nếu CPU ghi đè thanh ghi khi \texttt{BUSY = 1}; đồng thời loại bỏ rủi ro tranh đua tín hiệu tại cạnh \texttt{START}. \\
+        Cô lập phép nhân tại \texttt{ST\_MUL} & Chỉ sử dụng 4 khối DSP48E1 một lần lúc bắt đầu lệnh (tính địa chỉ hàng đầu và kiểm tra khoảng chồng lấn); toàn bộ vòng lặp xử lý pixel chỉ dùng phép cộng $\pm 1$ và $\pm S$. \\
+        Thanh ghi ngõ ra BRAM (\texttt{DOA\_REG}) & Phân tách đường truyền tín hiệu từ mảng 48 khối \texttt{RAMB36E1} qua bộ so sánh Color Key và ROP ALU, giúp thiết kế đạt trọn vẹn xung nhịp 100 MHz. \\
+        Phân công cố định Port A và Port B & Khai thác băng thông song song của True Dual-Port BRAM để đạt 1 pixel/chu kỳ cho các lệnh không phụ thuộc đích mà không cần bộ phân xử trọng tài phức tạp. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHƯƠNG 6: KIỂM CHỨNG THIẾT KẾ VÀ KẾT QUẢ MÔ PHỎNG
+% ============================================================================
+\chapter{KIỂM CHỨNG THIẾT KẾ VÀ KẾT QUẢ MÔ PHỎNG}
+
+\section{Chiến lược kiểm chứng tự động đa lớp}
+Trong quy trình thiết kế vi mạch hiện đại, việc kiểm tra dạng sóng (waveform) bằng mắt thường chỉ phù hợp cho mục đích gỡ lỗi (debug), không đủ độ tin cậy để nghiệm thu một khối IP phức tạp. Đồ án xây dựng môi trường kiểm chứng tự động khép kín gồm 5 lớp bảo vệ độc lập:
+\begin{enumerate}
+    \item \textbf{Mô hình tham chiếu chuẩn Python (\texttt{bitblt\_ref.py}):} Mô phỏng chính xác hành vi phần cứng ở mức bit theo ngữ nghĩa chụp nhanh (snapshot).
+    \item \textbf{Testbench tự kiểm tra toàn diện (\texttt{tb\_bitblt.sv}):} Tự động đối chiếu toàn bộ không gian ô nhớ trong Framebuffer sau mỗi bài kiểm thử với kết quả chuẩn \texttt{golden.diff} và kiểm tra sai số của toàn bộ thanh ghi trạng thái cùng 7 bộ đếm hiệu năng.
+    \item \textbf{SystemVerilog Assertions (\texttt{bitblt\_sva.sv}):} 12 thuộc tính khẳng định giám sát liên tục các bất biến giao thức và an toàn bộ nhớ tại mọi chu kỳ xung nhịp.
+    \item \textbf{Functional Coverage (\texttt{bitblt\_cov.sv}):} Hệ thống 60 điểm đo chức năng (36 điểm đo đơn và 24 tổ hợp chéo) bảo đảm mọi tổ hợp lệnh, ROP, clipping, overlap, stride và ngoại lệ đều được kích hoạt thực tế.
+    \item \textbf{Kiểm chứng trực quan (Visual Verification):} Chuyển đổi kết xuất bộ nhớ \texttt{rtl\_fb.hex} thành hình ảnh PNG để kiểm tra trực quan từng điểm ảnh so với ảnh chuẩn.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.25cm}
+        \textbf{Kiến trúc luồng kiểm chứng tự động (Verification Flow)}\\[0.15cm]
+        \small\textit{\texttt{gen\_tests.py} + \texttt{add\_extra\_tests.py} $\rightarrow$ \texttt{tests/tNNNN} (\texttt{cmd.txt}, \texttt{expect.txt}, \texttt{golden.diff}) $\rightarrow$ Vivado XSim (\texttt{tb\_bitblt} + \texttt{bitblt\_sva} + \texttt{bitblt\_cov}) $\rightarrow$ \texttt{ALL TESTS PASSED} + \texttt{rtl\_fb.hex} $\rightarrow$ Visual PNG Comparison}
+        \vspace{0.25cm}
+    }}
+    \caption{Sơ đồ luồng kiểm chứng tự động kết hợp Python Reference Model và Vivado XSim}
+    \label{fig:verif_flow}
+\end{figure}
+
+\section{Mô hình tham chiếu Python và định dạng bộ kiểm thử}
+Mô hình tham chiếu \texttt{bitblt\_ref.py} thực hiện đầy đủ các chức năng \texttt{COPY}, \texttt{FILL}, \texttt{COLORKEY\_COPY}, 9 chế độ \texttt{ROP}, cắt biên 4 cạnh, phát hiện lỗi chồng lấn khác vùng đệm (\texttt{ERR\_OVL\_UNSUP}) và xử lý chồng lấn cùng vùng đệm theo nguyên lý sao chép từ bản sao chụp nhanh (snapshot) của bộ nhớ nguồn ban đầu. Đồng thời, mô hình tính toán chính xác các giá trị kỳ vọng của \texttt{STATUS} và các bộ đếm hiệu năng.
+
+Bản thân mô hình tham chiếu Python cũng được kiểm chứng chéo thông qua bộ kiểm thử đơn vị \texttt{pytest} gồm \textbf{9 bài kiểm thử (9/9 PASS)}:
+\begin{itemize}
+    \item Kiểm tra sự tương đồng 100\% giữa mô hình quét tuần tự từng bước (\texttt{bitblt\_hw\_scan}) và mô hình chụp nhanh (snapshot) trên \textbf{600 lệnh ngẫu nhiên} (bao gồm hàng trăm kịch bản chồng lấn đa hướng).
+    \item Thực hiện bài kiểm thử đối chứng cố tình quét sai hướng và chứng minh kết quả bị sai lệch, khẳng định bộ kiểm thử có đủ độ nhạy để phát hiện lỗi chồng lấn.
+    \item Kiểm tra tính an toàn biên địa chỉ ghi trên \textbf{200 lệnh ngẫu nhiên} có tọa độ tràn biên.
+\end{itemize}
+
+Mỗi kịch bản kiểm thử trong thư mục \texttt{tests/tNNNN} bao gồm bốn tệp chuẩn hóa: \texttt{cmd.txt} (18 trường tham số thập lục phân gồm cấu hình lệnh, hạt giống ngẫu nhiên \texttt{seed} và mặt nạ màu \texttt{imask}), \texttt{expect.txt} (các giá trị kỳ vọng của bộ đếm và cờ trạng thái), \texttt{golden.diff} (danh sách cặp địa chỉ và dữ liệu của các ô nhớ bị thay đổi so với ảnh gốc), và \texttt{name.txt} (tên định danh kịch bản). Dữ liệu ảnh khởi tạo của cả Python và Testbench được sinh đồng nhất bằng bộ sinh số giả ngẫu nhiên tuyến tính LCG 32-bit từ cặp tham số \texttt{(seed, imask)}, giúp tái lập chính xác tuyệt đối mọi kịch bản.
+
+\section{Bộ kiểm thử Directed Tests và Randomized Tests}
+Tổng cộng \textbf{358 kịch bản kiểm thử} được xây dựng và chạy hồi quy tự động, chia thành ba nhóm:
+\begin{itemize}
+    \item \textbf{Kiểm tra giao tiếp bộ nhớ Host (\texttt{host\_port}):} Xác minh khả năng đọc và ghi trực tiếp vào mảng BRAM qua cổng Host ở độ trễ 2 chu kỳ.
+    \item \textbf{57 Directed Tests:} Được thiết kế có chủ đích nhằm bao phủ toàn bộ các kịch bản nghiệm thu bắt buộc của đề cương và các trường hợp biên đặc biệt (bao gồm cả các ca kiểm thử bổ sung tổ hợp chéo giữa lệnh, cắt biên, chồng lấn và lỗi chồng lấn khác vùng đệm). Bảng~\ref{tab:directed_tests} ánh xạ chi tiết từng yêu cầu của đề cương với các bài kiểm thử tương ứng.
+    \item \textbf{300 Randomized Tests (\texttt{seed = 2026}):} Bộ sinh ngẫu nhiên tạo ra 300 tổ hợp ngẫu nhiên hoàn toàn về loại lệnh, chế độ ROP, kích thước vùng (có phân bố thiên lệch tới các giá trị biên 0, 1, nhỏ và lớn hơn kích thước Framebuffer), tọa độ âm dương ngoài khung hình, stride khác nhau, và giá trị khóa màu Color Key.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Ánh xạ các kịch bản nghiệm thu của đề cương với bộ kiểm thử Directed Tests}
+    \label{tab:directed_tests}
+    \begin{tabularx}{\textwidth}{X X}
+        \toprule
+        \textbf{Kịch bản nghiệm thu theo đề cương} & \textbf{Tên các bài kiểm thử tương ứng} \\
+        \midrule
+        Sao chép khối ảnh $1 \times 1$ & \texttt{copy\_1x1} \\
+        Sao chép khối ảnh nhiều hàng / nhiều cột & \texttt{copy\_multi}, \texttt{copy\_stride\_2w} \\
+        Vùng nguồn và đích có stride khác nhau & \texttt{copy\_diff\_stride}, \texttt{copy\_stride\_2w}, \texttt{ck\_diff\_stride}, \texttt{rop\_xor\_diff\_stride} \\
+        Tô màu hình chữ nhật (\texttt{FILL}) & \texttt{fill}, \texttt{fill\_1x1}, \texttt{clip\_fill\_all4} \\
+        Color Key: toàn bộ match / không match / xen kẽ & \texttt{ck\_all\_match}, \texttt{ck\_no\_match}, \texttt{ck\_mixed} \\
+        Từng chế độ ROP và kết hợp Color Key & \texttt{rop\_COPY}, \texttt{rop\_AND}, \texttt{rop\_OR}, \texttt{rop\_XOR}, \texttt{rop\_NOT\_SRC}, \texttt{rop\_NOT\_DST}, \texttt{rop\_CLEAR}, \texttt{rop\_SET}, \texttt{rop\_NOOP}, \texttt{rop\_xor\_ck}, \texttt{rop\_and\_ck\_allmatch} \\
+        Cắt biên trái / phải / trên / dưới (nguồn và đích) & \texttt{clip\_left}, \texttt{clip\_right}, \texttt{clip\_top}, \texttt{clip\_bottom}, \texttt{clip\_src\_left}, \texttt{clip\_src\_bottom}, \texttt{ck\_clip\_left}, \texttt{rop\_or\_clip\_right} \\
+        Vùng ảnh lớn hơn / nằm hoàn toàn ngoài Framebuffer & \texttt{clip\_bigger\_than\_fb}, \texttt{clip\_fill\_all4}, \texttt{clip\_fully\_outside} \\
+        Chồng lấn ngang, dọc và hai chiều (4 góc dịch chuyển) & \texttt{ovl\_copy\_h\_dst\_after}, \texttt{ovl\_copy\_h\_dst\_before}, \texttt{ovl\_copy\_v\_dst\_after}, \texttt{ovl\_copy\_v\_dst\_before}, \texttt{ovl\_copy\_2d\_pp/mm/pm/mp}, \texttt{ovl\_xor\_2d} \\
+        Lỗi cấu hình và lỗi chồng lấn khác vùng đệm & \texttt{start\_while\_busy}, \texttt{err\_bad\_cmd}, \texttt{err\_ovl\_diff\_base}, \texttt{err\_ovl\_diff\_stride} \\
+        Kích thước $\texttt{WIDTH} = 0$ hoặc $\texttt{HEIGHT} = 0$ & \texttt{zero\_width}, \texttt{zero\_height} \\
+        Kiểm thử ngẫu nhiên đa tham số & 300 kịch bản \texttt{random\_0000} đến \texttt{random\_0299} (\texttt{seed = 2026}) \\
+        Đo lường hiệu năng CPP từng chế độ & \texttt{perf\_copy}, \texttt{perf\_ck50}, \texttt{perf\_fill}, \texttt{perf\_not\_dst}, \texttt{perf\_not\_src}, \texttt{perf\_and}, \texttt{perf\_or}, \texttt{perf\_xor} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{SystemVerilog Assertions (SVA) và kiểm chứng chèn lỗi}
+Tệp \texttt{bitblt\_sva.sv} cài đặt \textbf{12 thuộc tính kiểm tra khẳng định đồng thời (Concurrent Assertions)} giám sát liên tục giao diện điều khiển và giao diện bộ nhớ BRAM. Bảng~\ref{tab:sva_list} liệt kê chi tiết 12 thuộc tính này cùng sự đối chiếu với các yêu cầu của đề cương.
+
+\begin{table}[H]
+    \centering
+    \caption{Danh sách 12 thuộc tính SystemVerilog Assertions giám sát thiết kế}
+    \label{tab:sva_list}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Tên Assertion} & \textbf{Yêu cầu đề cương} & \textbf{Nội dung kiểm tra thời gian thực} \\
+        \midrule
+        \texttt{a\_no\_oob\_write} & Không ghi ngoài FB & Mọi xung ghi Port B (\texttt{b\_en \&\& b\_we}) đều thỏa $0 \le x_d < W_{\text{FB}}$ và $0 \le y_d < H_{\text{FB}}$. \\
+        \texttt{a\_ck\_no\_write} & Không ghi khi key match & Khi bật Color Key và $S = C_{\text{key}}$, tín hiệu ghi \texttt{b\_we} phải bằng 0. \\
+        \texttt{a\_xy\_in\_rect} & Bộ đếm không vượt rect & Khi đang xử lý pixel, chỉ số $(i, j)$ luôn nằm trong $[i_{\min}, i_{\max}) \times [j_{\min}, j_{\max})$. \\
+        \texttt{a\_done\_after\_last} & DONE sau giao dịch cuối & Cờ \texttt{DONE} chỉ bật lên sau khi toàn bộ $W_e \times H_e$ pixel đã hoàn tất xử lý. \\
+        \texttt{a\_done\_one\_cycle} & Giao thức tín hiệu DONE & Xung \texttt{DONE} của bộ điều khiển kéo dài chính xác 1 chu kỳ xung nhịp. \\
+        \texttt{a\_start\_busy\_error} & Không nhận lệnh khi BUSY & Khi nhận \texttt{START} trong lúc \texttt{BUSY = 1}, cờ \texttt{ERROR} phải bật ở chu kỳ kế tiếp. \\
+        \texttt{a\_cfg\_stable} & Bất biến thanh ghi cấu hình & Các thanh ghi cấu hình nội bộ đã chốt giữ nguyên giá trị suốt thời gian \texttt{BUSY = 1}. \\
+        \texttt{a\_skip\_no\_write} & Skipped pixel không ghi & Mọi điểm ảnh kích hoạt cờ skip đều không phát sinh xung ghi \texttt{b\_we}. \\
+        \texttt{a\_we\_only\_in\_wr} & Valid và we tương ứng & Xung ghi \texttt{b\_we} chỉ được kích hoạt khi datapath ở trạng thái ghi hợp lệ. \\
+        \texttt{a\_no\_rw\_collision} & An toàn cổng BRAM & Port A đọc và Port B ghi không bao giờ truy cập cùng một địa chỉ trong cùng chu kỳ. \\
+        \texttt{a\_idle\_quiet} & An toàn bus khi rảnh & Khi lõi ở trạng thái \texttt{IDLE}, không phát sinh bất kỳ truy cập bộ nhớ nào từ controller. \\
+        \texttt{a\_ovl\_err\_no\_write} & An toàn vùng chồng lấn & Khi phát hiện lỗi chồng lấn khác vùng đệm (\texttt{ERR\_OVL\_UNSUP}), không phát sinh bất kỳ xung ghi \texttt{b\_we} nào. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Trong toàn bộ quá trình chạy hồi quy 358 kịch bản hợp lệ, hệ thống ghi nhận \textbf{0 vi phạm SVA}. Ngoài ra, để chứng minh các assertion thực sự có khả năng phát hiện lỗi phần cứng, phương pháp \textbf{chèn lỗi có chủ đích (Fault Injection)} đã được thực hiện: khi tạm thời vô hiệu hóa mạch cắt biên, thuộc tính \texttt{a\_no\_oob\_write} lập tức báo lỗi ngay tại chu kỳ ghi tràn biên đầu tiên; khi ngắt điều kiện chặn ghi Color Key, \texttt{a\_skip\_no\_write} lập tức kích hoạt cảnh báo vi phạm; và khi cho phép nhận \texttt{START} lúc đang \texttt{BUSY}, \texttt{a\_cfg\_stable} cùng \texttt{a\_start\_busy\_error} bắt lỗi chính xác.
+
+\section{Độ bao phủ chức năng (Functional Coverage)}
+Khối giám sát \texttt{bitblt\_cov.sv} cài đặt tổng cộng \textbf{60 điểm đo chức năng (coverage bins)}, bao gồm \textbf{36 điểm đo đơn (Single Bins)} trên 8 nhóm đặc tính kỹ thuật và \textbf{24 điểm đo tổ hợp chéo (Cross Coverage Bins)} giữa lệnh với cắt biên, chồng lấn và bước dòng. Kết quả chạy hồi quy 358 kịch bản đạt \textbf{100,0\% Functional Coverage (60/60 bins đều được kích hoạt thành công)} như tổng hợp trong Bảng~\ref{tab:cov_summary}.
+
+\begin{table}[H]
+    \centering
+    \caption{Tổng hợp 60 điểm đo bao phủ chức năng (Functional Coverage) đạt được sau hồi quy}
+    \label{tab:cov_summary}
+    \begin{tabularx}{\textwidth}{l X c}
+        \toprule
+        \textbf{Nhóm chức năng} & \textbf{Danh sách các điểm đo (Bins)} & \textbf{Số điểm đạt} \\
+        \midrule
+        Command Set & \texttt{COPY} (93), \texttt{FILL} (58), \texttt{COLORKEY\_COPY} (53), \texttt{ROP} (151) & 4 / 4 (100\%) \\
+        ROP Mode & \texttt{COPY}, \texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_SRC}, \texttt{NOT\_DST}, \texttt{CLEAR}, \texttt{SET}, \texttt{NOOP} & 9 / 9 (100\%) \\
+        Color Keying & Match một phần (32), Non-match toàn bộ (20), All-match toàn bộ (2) & 3 / 3 (100\%) \\
+        Kích thước vùng & $1 \times 1$, nhiều hàng, nhiều cột, kích thước 0, lớn hơn FB & 5 / 5 (100\%) \\
+        Boundary Clipping & Cắt biên trái, biên phải, biên trên, biên dưới, không cắt biên & 5 / 5 (100\%) \\
+        Overlap Handling & Không chồng lấn, ngang, dọc, 2 chiều, đích sau nguồn, đích trước nguồn & 6 / 6 (100\%) \\
+        Memory Stride & \texttt{SRC\_STRIDE == DST\_STRIDE} (148), \texttt{SRC\_STRIDE != DST\_STRIDE} (84) & 2 / 2 (100\%) \\
+        Xử lý ngoại lệ & \texttt{ERR\_START\_BUSY} (1), \texttt{ERR\_OVL\_UNSUP} (2) & 2 / 2 (100\%) \\
+        Cross Coverage & Tổ hợp chéo giữa lệnh với Cắt biên, Chồng lấn và Bước dòng & 24 / 24 (100\%) \\
+        \midrule
+        \textbf{Tổng cộng} & \textbf{36 Single Bins + 24 Cross Bins} & \textbf{60 / 60 (100,0\%)} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Kiểm chứng trực quan bằng hình ảnh (Visual Verification)}
+Bên cạnh việc đối chiếu số học toàn bộ các ô nhớ trong BRAM, dữ liệu kết xuất sau mô phỏng (\texttt{rtl\_fb.hex}) trên khung hình chuẩn $320 \times 240$ RGB565 được chuyển đổi sang ảnh PNG thông qua công cụ Python để trực quan hóa kết quả xử lý. Trên mỗi hình ảnh đối chiếu, các khung hình hiển thị trực quan trạng thái trước khi thực thi (Before), kết quả xuất từ phần cứng RTL (After RTL) và kết quả chuẩn từ mô hình tham chiếu Python (After Golden).
+
+Qua toàn bộ các kịch bản kiểm chứng trực quan (\texttt{COPY}, \texttt{FILL}, \texttt{COLORKEY\_COPY} toàn phần/xen kẽ, các phép \texttt{ROP}, cắt biên 4 cạnh trái/phải/trên/dưới và chồng lấn ngang/dọc/2 chiều), khung hình kết xuất từ RTL trùng khớp tuyệt đối từng điểm ảnh với khung hình chuẩn từ Python Golden Model (ảnh sai khác Diff toàn đen 0).
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.2cm}
+        \textbf{Kết quả kiểm chứng trực quan: Lệnh sao chép khối ảnh \texttt{CMD\_COPY}}\\[0.1cm]
+        \small\textit{So sánh [Before | After RTL | After Golden]: Sao chép sprite $80 \times 80$ pixel (viền vàng, tâm tròn đỏ, nền đen) đè lên nền lưới xanh dương tại tọa độ $(180, 20)$.}
+        \vspace{0.2cm}
+    }}
+    \caption{Kiểm chứng trực quan lệnh sao chép khối ảnh \texttt{CMD\_COPY} ($80 \times 80$ pixel)}
+    \label{fig:vis_copy}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.2cm}
+        \textbf{Kết quả kiểm chứng trực quan: Sao chép xuyên thấu \texttt{CMD\_COLORKEY\_COPY}}\\[0.1cm]
+        \small\textit{So sánh [Before | After RTL | After Golden]: Với \texttt{COLOR\_KEY = 0x0000} (màu đen), phần nền đen của sprite được lọc bỏ hoàn toàn, chỉ vẽ viền vàng và hình tròn đỏ lên nền lưới xanh.}
+        \vspace{0.2cm}
+    }}
+    \caption{Kiểm chứng trực quan lệnh sao chép xuyên thấu \texttt{CMD\_COLORKEY\_COPY} với khóa màu đen (\texttt{0x0000})}
+    \label{fig:vis_ck}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.2cm}
+        \textbf{Kết quả kiểm chứng trực quan: Tô màu \texttt{CMD\_FILL} và Cắt biên Clipping}\\[0.1cm]
+        \small\textit{(a) Tô đặc vùng $110 \times 70$ màu cam \texttt{0xFD20}; (b) Vẽ sprite $80 \times 80$ tại góc phải dưới $(275, 195)$ được phần cứng tự động cắt gọn về $45 \times 45$ pixel hợp lệ, không tràn hàng.}
+        \vspace{0.2cm}
+    }}
+    \caption{Kiểm chứng trực quan lệnh tô màu \texttt{CMD\_FILL} và cơ chế tự động cắt biên (Clipping)}
+    \label{fig:vis_fill_clip}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.2cm}
+        \textbf{Kết quả kiểm chứng trực quan: Phép toán logic \texttt{ROP\_XOR} và Chồng lấn OVERLAP}\\[0.1cm]
+        \small\textit{(a) Áp dụng $\text{DST} = \text{SRC} \oplus \text{DST}$ trên vùng $80 \times 80$ giao với nền lục lam biến đổi chính xác từng bit màu; (b) Di chuyển khối hình chữ thập chồng lấn hai chiều (\texttt{ovl\_2d\_pp}) bảo toàn nguyên vẹn hình dạng, không méo pixel.}
+        \vspace{0.2cm}
+    }}
+    \caption{Kiểm chứng trực quan phép toán \texttt{ROP\_XOR} và di chuyển vùng chồng lấn hai chiều}
+    \label{fig:vis_rop_ovl}
+\end{figure}
+
+\section{Tổng kết kết quả chạy hồi quy nghiệm thu}
+Bảng~\ref{tab:regress_summary} tổng kết toàn bộ các chỉ tiêu nghiệm thu sau khi chạy hồi quy trên môi trường mô phỏng Vivado XSim v2026.1.
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng tổng kết kết quả chạy hồi quy kiểm chứng thiết kế}
+    \label{tab:regress_summary}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Hạng mục kiểm chứng} & \textbf{Kết quả đạt được} & \textbf{Đánh giá nghiệm thu} \\
+        \midrule
+        Kiểm tra cổng Host (\texttt{host\_port}) & 1/1 PASS & Đọc/ghi chính xác mảng BRAM với độ trễ 2 chu kỳ. \\
+        Bộ kiểm thử có định hướng (Directed Tests) & 57/57 PASS & Bao phủ 100\% các kịch bản biên và ngoại lệ trong đề cương. \\
+        Bộ kiểm thử ngẫu nhiên (Randomized Tests) & 300/300 PASS & Chạy với \texttt{seed = 2026}, đối chiếu từng ô nhớ RAM. \\
+        Tổng kết quả hồi quy (Total Regression) & \textbf{358/358 PASS (0 FAIL)} & Đạt độ chính xác tuyệt đối trên toàn bộ tập kiểm thử. \\
+        SystemVerilog Assertions (\texttt{bitblt\_sva.sv}) & \textbf{0 vi phạm (12/12 SVA)} & Không có lỗi ghi tràn biên hay xung đột cổng BRAM. \\
+        Functional Coverage (\texttt{bitblt\_cov.sv}) & \textbf{60/60 Bins (100,0\%)} & Toàn bộ 36 bin đơn và 24 bin tổ hợp chéo đều được kích hoạt. \\
+        Kiểm thử đơn vị Python (\texttt{pytest}) & 9/9 PASS & Xác nhận tính đúng đắn của mô hình tham chiếu. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHƯƠNG 7: ĐÁNH GIÁ HIỆU NĂNG
+% ============================================================================
+\chapter{ĐÁNH GIÁ HIỆU NĂNG}
+
+\section{Phương pháp đo lường thực nghiệm}
+Để đánh giá chính xác thông lượng xử lý ở trạng thái ống dẫn ổn định (steady-state pipeline) và loại trừ ảnh hưởng chi phối của độ trễ thiết lập ban đầu, các bài kiểm thử đo hiệu năng chuẩn được thực hiện trên vùng hình chữ nhật có kích thước $W \times H = 60 \times 40 = 2.400$ pixels đặt trên hai vùng đệm tách rời nhau trong Framebuffer.
+
+Sau khi mỗi lệnh hoàn tất (\texttt{DONE = 1}), Testbench đọc trực tiếp giá trị từ thanh ghi \texttt{CNT\_CYCLE} ($N_{\text{cycle}}$) và thanh ghi \texttt{CNT\_PIXEL} ($N_{\text{pixel}} = 2.400$), sau đó tính chỉ số $\text{CPP} = N_{\text{cycle}} / N_{\text{pixel}}$ và thông lượng xử lý ở tần số xung nhịp chuẩn $f_{\text{clk}} = 100\text{ MHz}$ cũng như tần số tối đa $F_{\max}$ thu được sau tổng hợp.
+
+\section{Kết quả đo CPP và thông lượng theo từng phép toán}
+Bảng~\ref{tab:perf_meas} trình bày chi tiết kết quả đo đạc thực nghiệm thu được từ mô phỏng RTL đối với 8 kịch bản đánh giá hiệu năng tiêu chuẩn trên kiến trúc đường ống 3 tầng.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đo thực nghiệm số chu kỳ, CPP và thông lượng trên vùng ảnh $60 \times 40$ (2.400 pixels)}
+    \label{tab:perf_meas}
+    \begin{tabularx}{\textwidth}{l l c c c c X}
+        \toprule
+        \textbf{Bài kiểm thử} & \textbf{Chế độ hoạt động} & $N_{\text{acc}}$ & $N_{\text{pixel}}$ & $N_{\text{cycle}}$ & \textbf{CPP đo} & \textbf{Throughput @ 100 MHz} \\
+        \midrule
+        \texttt{perf\_fill} & \texttt{CMD\_FILL} & 1 & 2.400 & 2.408 & $1{,}003$ & $99{,}67$ Mpixel/s \\
+        \texttt{perf\_copy} & \texttt{CMD\_COPY} & 2 & 2.400 & 2.408 & $1{,}003$ & $99{,}67$ Mpixel/s \\
+        \texttt{perf\_ck50} & \texttt{CMD\_COLORKEY\_COPY} (50\%) & $\le 2$ & 2.400 & 2.408 & $1{,}003$ & $99{,}67$ Mpixel/s \\
+        \texttt{perf\_not\_src} & \texttt{CMD\_ROP (NOT\_SRC)} & 2 & 2.400 & 2.408 & $1{,}003$ & $99{,}67$ Mpixel/s \\
+        \texttt{perf\_not\_dst} & \texttt{CMD\_ROP (NOT\_DST)} & 2 & 2.400 & 4.806 & $2{,}003$ & $49{,}94$ Mpixel/s \\
+        \texttt{perf\_and} & \texttt{CMD\_ROP (AND)} & 3 & 2.400 & 4.806 & $2{,}003$ & $49{,}94$ Mpixel/s \\
+        \texttt{perf\_or} & \texttt{CMD\_ROP (OR)} & 3 & 2.400 & 4.806 & $2{,}003$ & $49{,}94$ Mpixel/s \\
+        \texttt{perf\_xor} & \texttt{CMD\_ROP (XOR)} & 3 & 2.400 & 4.806 & $2{,}003$ & $49{,}94$ Mpixel/s \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Giải thích sự khác biệt thông lượng dựa trên kiến trúc bộ nhớ}
+Từ kết quả thực nghiệm ở Bảng~\ref{tab:perf_meas}, có thể rút ra bốn nhận xét kỹ thuật quan trọng về mối quan hệ giữa kiến trúc bộ nhớ True Dual-Port BRAM và hiệu năng của datapath:
+\begin{enumerate}
+    \item \textbf{Nhóm đạt 1 pixel/chu kỳ ($\text{CPP} \approx 1{,}00$ -- \texttt{FILL}, \texttt{COPY}, \texttt{COLORKEY\_COPY}, \texttt{NOT\_SRC}):}
+    \begin{itemize}
+        \item Với \texttt{FILL}, mỗi pixel chỉ cần 1 giao dịch ghi xuống Port B ($N_{\text{acc}} = 1$), đạt giới hạn trên tuyệt đối của đường ghi dữ liệu là 1 pixel/chu kỳ.
+        \item Với \texttt{COPY} và \texttt{NOT\_SRC}, mỗi pixel cần 1 lần đọc nguồn và 1 lần ghi đích ($N_{\text{acc}} = 2$). Nhờ việc phân công Port A chuyên đọc nguồn và Port B chuyên ghi đích, hai giao dịch này diễn ra chồng lấn song song trong ống dẫn xử lý 3 tầng, giúp khoảng cách khởi tạo đạt $II = 1$. Tổng số chu kỳ thực tế là $2.400 \times 1 + 8 = 2.408\text{ cycles}$ (trong đó 8 chu kỳ là độ trễ thiết lập FSM và làm đầy/xả ống dẫn 3 tầng).
+    \end{itemize}
+    \item \textbf{Ảnh hưởng của Transparent Color Keying (\texttt{perf\_ck50} với tỷ lệ trùng 50\%):} Số chu kỳ thực thi của \texttt{perf\_ck50} vẫn là $2.408\text{ cycles}$ ($\text{CPP} = 1{,}003$), bằng đúng với \texttt{perf\_copy}. Nguyên nhân là do datapath vẫn phải đọc điểm ảnh nguồn $S$ qua Port A ở mọi vị trí để so sánh với thanh ghi \texttt{COLOR\_KEY}; khi phát hiện $S = C_{\text{key}}$, bộ điều khiển chỉ ngắt xung ghi \texttt{b\_we} trên Port B để bảo toàn nền đích chứ không bỏ qua khe thời gian (pipeline slot) của điểm ảnh đó. Tuy nhiên, việc ngắt xung ghi giúp giảm công suất chuyển mạch trên bus ghi bộ nhớ.
+    \item \textbf{Nhóm đạt $0{,}5$ pixel/chu kỳ ($\text{CPP} \approx 2{,}00$ -- \texttt{AND}, \texttt{OR}, \texttt{XOR}):} Các phép toán logic hai ngôi này đòi hỏi tới 3 giao dịch bộ nhớ cho mỗi pixel ($N_{\text{acc}} = 3$: đọc nguồn $S$, đọc đích cũ $D$ và ghi kết quả $R$). Theo công thức~\eqref{eq:ii_min}, với khối BRAM có $P = 2$ cổng, khoảng cách khởi tạo tối thiểu bị chặn dưới bởi $II_{\min} = \lceil 3/2 \rceil = 2\text{ cycles/pixel}$. Do đó, thông lượng tối đa về mặt vật lý của kiến trúc này là $0{,}5$ pixel/chu kỳ ($N_{\text{cycle}} = 2.400 \times 2 + 6 = 4.806\text{ cycles}$). Để vượt qua giới hạn này, hệ thống bắt buộc phải tăng số cổng nhớ (ví dụ tách vùng nguồn và vùng đích sang hai khối BRAM độc lập).
+    \item \textbf{Trường hợp đặc biệt của \texttt{NOT\_DST} ($\text{CPP} \approx 2{,}00$):} Mặc dù \texttt{NOT\_DST} ($R = \neg D$) chỉ cần $N_{\text{acc}} = 2$ truy cập (1 đọc đích và 1 ghi đích), nhưng vì kiến trúc cố định Port A chỉ đọc nguồn còn Port B phụ trách toàn bộ giao dịch trên vùng đích nên cả hai thao tác đọc $D$ và ghi $R$ đều phải đi qua Port B. Do một cổng BRAM chỉ thực hiện được 1 giao dịch trong 1 chu kỳ, \texttt{NOT\_DST} cũng hoạt động ở mức $II = 2$ ($4.806\text{ cycles}$).
+\end{enumerate}
+
+\section{Khảo sát ảnh hưởng của kích thước vùng ảnh lên chỉ số CPP}
+Theo mô hình chu kỳ~\eqref{eq:cpp_model}, khi kích thước vùng ảnh $N_{\text{pixel}}$ nhỏ, chi phí khởi tạo cố định của FSM ($N_{\text{setup}} + L_{\text{pipe}} = 8\text{ cycles}$) chiếm tỷ trọng đáng kể làm tăng giá trị CPP trung bình; khi $N_{\text{pixel}}$ tăng lên, CPP tiệm cận nhanh về giá trị lý tưởng $II = 1{,}00$. Bảng~\ref{tab:cpp_scaling} minh họa sự biến thiên của CPP đối với lệnh \texttt{CMD\_COPY} ở các kích thước vùng khác nhau.
+
+\begin{table}[H]
+    \centering
+    \caption{Khảo sát sự hội tụ của chỉ số CPP theo kích thước vùng ảnh đối với lệnh \texttt{CMD\_COPY}}
+    \label{tab:cpp_scaling}
+    \begin{tabularx}{\textwidth}{X c c c c}
+        \toprule
+        \textbf{Kích thước vùng ($W \times H$)} & \textbf{Tổng số pixel ($N_{\text{pixel}}$)} & \textbf{Tổng chu kỳ ($N_{\text{cycle}}$)} & \textbf{CPP thực tế} & \textbf{Hiệu suất đạt được} \\
+        \midrule
+        $8 \times 8$ & 64 & 72 & $1{,}125$ & $88{,}89\%$ \\
+        $32 \times 16$ & 512 & 520 & $1{,}016$ & $98{,}46\%$ \\
+        $60 \times 40$ (Chuẩn đo) & 2.400 & 2.408 & $1{,}003$ & $99{,}67\%$ \\
+        $320 \times 240$ (Toàn màn hình) & 76.800 & 76.808 & $1{,}0001$ & $99{,}99\%$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHƯƠNG 8: TỔNG HỢP VÀ ĐÁNH GIÁ TRÊN FPGA
+% ============================================================================
+\chapter{TỔNG HỢP VÀ ĐÁNH GIÁ TRÊN FPGA}
+
+\section{Thiết lập môi trường tổng hợp và thực thi}
+Thiết kế được chạy trọn vẹn quy trình tổng hợp (Synthesis) và đặt tuyến vật lý (Implementation) có đầy đủ chân vào/ra thực tế trên công cụ \textbf{AMD/Xilinx Vivado Design Suite v2026.1}. Vi mạch mục tiêu được lựa chọn là \textbf{AMD/Xilinx Zynq-7000 \texttt{xc7z020clg484-1}} (dòng chip trên bo mạch phát triển ZedBoard).
+
+Theo tài liệu kỹ thuật chính thức \textit{AMD/Xilinx DS190 (Zynq-7000 SoC Data Sheet: Overview)} \cite{ds190}, dòng chip \texttt{xc7z020} trong gói chân \texttt{clg484} cung cấp 200 chân User I/O trên phần logic khả trình (PL) và 140 khối BRAM 36Kb. Việc lựa chọn linh kiện này đáp ứng đầy đủ 126 chân giao tiếp thực tế của mô-đun \texttt{bitblt\_top}, cung cấp trọn vẹn 48 khối BRAM cho 4 trang khung hình $320 \times 240$ mà vẫn chừa lại hơn 65\% dung lượng nhớ cho các ngoại vi hiển thị, đồng thời phản ánh đúng mô hình kiến trúc SoC thực tế khi lõi xử lý ARM Cortex-A9 cấu hình thanh ghi cho bộ gia tốc phần cứng.
+
+\begin{table}[H]
+    \centering
+    \caption{Thông số thiết lập quy trình Synthesis và Implementation trên Vivado}
+    \label{tab:synth_setup}
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Hạng mục} & \textbf{Giá trị cấu hình} \\
+        \midrule
+        Công cụ EDA & AMD/Xilinx Vivado Design Suite v2026.1 \\
+        Vi mạch FPGA mục tiêu & AMD/Xilinx Zynq-7000 \texttt{xc7z020clg484-1} (Speed grade -1) \\
+        Chế độ tổng hợp & \texttt{synth\_design -top bitblt\_top -part xc7z020clg484-1} (Standard Full-Chip Flow) \\
+        Tham số phần cứng & $W_{\text{FB}} = 320$, $H_{\text{FB}} = 240$, $\texttt{MEM\_DEPTH} = 307.200\text{ words}$ (4 trang FB), $P_W = 16\text{ bit}$ \\
+        Ràng buộc xung nhịp & \texttt{create\_clock -period 10.000 -name sys\_clk [get\_ports clk]} ($100{,}00\text{ MHz}$) \\
+        Luồng thực thi & \texttt{synth\_design} $\rightarrow$ \texttt{opt\_design} $\rightarrow$ \texttt{place\_design} $\rightarrow$ \texttt{route\_design} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Đánh giá sử dụng tài nguyên phần cứng (Resource Utilization)}
+Với dung lượng bộ nhớ nội bộ $307.200 \times 16\text{ bit} = 4.915.200\text{ bit}$ (tương đương 4 trang màn hình $320 \times 240$ RGB565), công cụ Vivado ánh xạ chính xác toàn bộ mảng nhớ trong \texttt{fb\_ram\_tdp} thành \textbf{48 khối \texttt{RAMB36E1}} chuyên dụng. Bảng~\ref{tab:utilization} tổng hợp chi tiết mức chiếm dụng tài nguyên theo cấu trúc phân cấp sau Implementation.
+
+\begin{table}[H]
+    \centering
+    \caption{Báo cáo phân bổ tài nguyên phần cứng sau Implementation trên Zynq-7000 (\texttt{xc7z020clg484-1})}
+    \label{tab:utilization}
+    \small
+    \begin{tabularx}{\textwidth}{X r r r r r r r}
+        \toprule
+        \textbf{Loại tài nguyên} & \texttt{top} & \texttt{ctrl} & \texttt{perf} & \texttt{regs} & \texttt{fb} & \textbf{Khả dụng} & \textbf{Tỷ lệ} \\
+        \midrule
+        Slice LUTs & 1.861 & 1.294 & 321 & 212 & 37 & 53.200 & $3{,}50\%$ \\
+        Slice Registers (FF) & 1.245 & 542 & 224 & 427 & 52 & 106.400 & $1{,}17\%$ \\
+        Occupied Slices & 810 & 496 & 95 & 316 & 40 & 13.300 & $6{,}09\%$ \\
+        F7 / F8 Muxes & 11/3 & 0/0 & 1/0 & 10/3 & 0/0 & 26.6k/13.3k & $0{,}04\%$ \\
+        Block RAM Tile (36Kb) & 48 & 0 & 0 & 0 & 48 & 140 & $34{,}29\%$ \\
+        DSP48E1 Slices & 4 & 4 & 0 & 0 & 0 & 220 & $1{,}82\%$ \\
+        Bonded IOB & 126 & -- & -- & -- & -- & 200 & $63{,}00\%$ \\
+        BUFGCTRL & 1 & -- & -- & -- & -- & 32 & $3{,}13\%$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.2cm}
+        \textbf{Báo cáo Vivado Post-Implementation Utilization Hierarchy (\texttt{xc7z020clg484-1})}\\[0.1cm]
+        \small\textit{\texttt{bitblt\_top}: 1.861 Slice LUTs ($3{,}50\%$), 1.245 Slice Registers ($1{,}17\%$), 48 Block RAM Tiles ($34{,}29\%$), 4 DSP48E1 ($1{,}82\%$), 126 Bonded IOB ($63{,}00\%$), 0 Latches inferred.}
+        \vspace{0.2cm}
+    }}
+    \caption{Trích xuất báo cáo phân bổ tài nguyên phân cấp sau Implementation trên Vivado}
+    \label{fig:vivado_util}
+\end{figure}
+
+Từ Bảng~\ref{tab:utilization}, ta có các đánh giá kỹ thuật sau:
+\begin{itemize}
+    \item \textbf{Tài nguyên logic cực kỳ gọn nhẹ:} Toàn bộ phần logic điều khiển, tính toán cắt biên, tạo địa chỉ, ALU và bộ đếm hiệu năng chỉ tiêu tốn \textbf{1.861 Slice LUTs (3,50\%)} và \textbf{1.245 Flip-Flops (1,17\%)}, hoàn toàn không phát sinh bất kỳ phần tử chốt (latch) nào. Tỷ lệ chiếm dụng thấp chứng minh hiệu quả tối ưu diện tích nhờ sử dụng bộ cộng địa chỉ tuyến tính trong vòng lặp pixel.
+    \item \textbf{Suy diễn chính xác BRAM và DSP:} Toàn bộ mảng bộ nhớ Framebuffer trong \texttt{fb\_ram\_tdp} được công cụ tổng hợp ánh xạ 100\% vào \textbf{48 khối Block RAM} chuyên dụng ($34{,}29\%$ tổng dung lượng chip, chừa lại 92 khối BRAM cho hệ thống xuất hình HDMI/VGA và DMA), trong khi các phép nhân tính địa chỉ đầu hàng và biên chồng lấn tại trạng thái \texttt{ST\_MUL} được ánh xạ gọn vào \textbf{4 khối DSP48E1 (1,82\%)}.
+\end{itemize}
+
+\section{Phân tích thời gian (Timing Closure) và tần số tối đa ($F_{\max}$)}
+Nhờ thiết kế đường ống xử lý 3 tầng kết hợp thanh ghi pipeline ngõ ra của các khối BRAM (\texttt{DOA\_REG}/\texttt{DOB\_REG}), đường truyền tín hiệu từ mảng 48 khối \texttt{RAMB36E1} qua bộ so sánh Color Key và khối \texttt{bitblt\_rop\_alu} được phân tách hợp lý thành các chặng tổ hợp ngắn. Báo cáo phân tích thời gian tĩnh (Static Timing Analysis) sau đặt tuyến (Post-Route) xác nhận thiết kế thỏa mãn toàn bộ các ràng buộc xung nhịp ở mức 100 MHz ($T_{\text{clk}} = 10{,}000\text{ ns}$) với \textbf{0 điểm cuối vi phạm (0 Failing Endpoints)} trên tổng số 3.465 đường tín hiệu được kiểm tra:
+\begin{itemize}
+    \item \textbf{Worst Negative Slack (WNS):} \textbf{$+0{,}209\text{ ns}$} (Tổng độ trễ âm $\text{TNS} = 0{,}000\text{ ns}$).
+    \item \textbf{Worst Hold Slack (WHS):} \textbf{$+0{,}058\text{ ns}$} (Tổng độ trễ giữ âm $\text{THS} = 0{,}000\text{ ns}$).
+    \item \textbf{Worst Pulse Width Slack (WPWS):} \textbf{$+4{,}500\text{ ns}$} ($\text{TPWS} = 0{,}000\text{ ns}$ trên 1.344 điểm cuối).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.2cm}
+        \textbf{Báo cáo Vivado Design Timing Summary (Post-Implementation @ 100 MHz)}\\[0.1cm]
+        \small\textit{$\text{WNS} = +0{,}209\text{ ns}$ | $\text{TNS} = 0{,}000\text{ ns}$ | $\text{WHS} = +0{,}058\text{ ns}$ | $\text{THS} = 0{,}000\text{ ns}$ | $\text{WPWS} = +4{,}500\text{ ns}$ (All user specified timing constraints are met)}
+        \vspace{0.2cm}
+    }}
+    \caption{Tóm tắt kết quả phân tích thời gian sau Implementation trên Vivado}
+    \label{fig:vivado_timing}
+\end{figure}
+
+Từ giá trị độ dự trữ thời gian thiết lập $\text{WNS} = +0{,}209\text{ ns}$, chu kỳ xung nhịp tối thiểu thực tế của đường găng ($T_{\min}$) và tần số hoạt động tối đa ($F_{\max}$) được tính toán chính xác như sau:
+\begin{align}
+    T_{\min} &= T_{\text{clk}} - \text{WNS} = 10{,}000 - 0{,}209 = 9{,}791\text{ ns} \\
+    F_{\max} &= \frac{1000}{T_{\min}} = \frac{1000}{9{,}791} \approx 102{,}13\text{ MHz}
+\end{align}
+
+\begin{table}[H]
+    \centering
+    \caption{Tổng hợp thông số Timing và tần số hoạt động tối đa sau Implementation}
+    \label{tab:timing_summary}
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Chỉ tiêu phân tích thời gian} & \textbf{Giá trị sau Implementation (\texttt{xc7z020clg484-1})} \\
+        \midrule
+        Chu kỳ xung nhịp ràng buộc ($T_{\text{clk}}$) & $10{,}000\text{ ns}$ ($100{,}00\text{ MHz}$) \\
+        Worst Negative Slack (WNS) & $+0{,}209\text{ ns}$ \\
+        Total Negative Slack (TNS) & $0{,}000\text{ ns}$ (0/3.465 endpoints lỗi) \\
+        Worst Hold Slack (WHS) & $+0{,}058\text{ ns}$ (0/3.465 endpoints lỗi) \\
+        Worst Pulse Width Slack (WPWS) & $+4{,}500\text{ ns}$ (0/1.344 endpoints lỗi) \\
+        Độ trễ đường găng tối thiểu ($T_{\min}$) & $9{,}791\text{ ns}$ \\
+        Tần số hoạt động tối đa ($F_{\max}$) & \textbf{102,13 MHz} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Phân tích công suất tiêu thụ và nhiệt độ}
+Kết quả ước lượng công suất trên chip (On-Chip Power Analysis) sau Implementation ở điều kiện nhiệt độ môi trường $25{,}0^\circ\text{C}$ và xung nhịp 100 MHz cho thấy lõi IP tiêu thụ năng lượng rất thấp:
+\begin{itemize}
+    \item \textbf{Tổng công suất tiêu thụ (Total On-Chip Power):} \textbf{0,151 W} (151 mW).
+    \item \textbf{Công suất tĩnh (Device Static Power):} \textbf{0,108 W} (chiếm 71\% tổng công suất, đặc trưng của đế bán dẫn Zynq-7000).
+    \item \textbf{Công suất động (Dynamic Power):} Chỉ \textbf{0,044 W} (44 mW, chiếm 29\%), phân bổ vào các thành phần: hệ thống 48 khối BRAM tiêu thụ $0{,}016\text{ W}$ (36\% công suất động), mạng tín hiệu kết nối Signals $0{,}009\text{ W}$ (21\%), mạng xung nhịp Clocks $0{,}007\text{ W}$ (15\%), chân giao tiếp I/O $0{,}005\text{ W}$ (11\%), khối Logic $0{,}004\text{ W}$ (9\%) và khối DSP $0{,}004\text{ W}$ (8\%).
+    \item \textbf{An toàn nhiệt:} Nhiệt độ tiếp giáp (Junction Temperature) chỉ đạt \textbf{$26{,}7^\circ\text{C}$}, thấp hơn rất nhiều so với ngưỡng tối đa $85{,}0^\circ\text{C}$ (biên độ dự trữ nhiệt đạt \textbf{$58{,}3^\circ\text{C}$}, tương đương $4{,}9\text{ W}$).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.94\textwidth}{
+        \centering\vspace{0.2cm}
+        \textbf{Báo cáo Vivado Post-Implementation Power Summary (\texttt{xc7z020clg484-1})}\\[0.1cm]
+        \small\textit{Total On-Chip Power $= 0{,}151\text{ W}$ (Dynamic: $0{,}044\text{ W}$ [29\%], Static: $0{,}108\text{ W}$ [71\%]) | Junction Temperature $= 26{,}7^\circ\text{C}$ | Thermal Margin $= 58{,}3^\circ\text{C}$ ($4{,}9\text{ W}$)}
+        \vspace{0.2cm}
+    }}
+    \caption{Báo cáo ước lượng công suất tiêu thụ và trạng thái nhiệt sau Implementation}
+    \label{fig:vivado_power}
+\end{figure}
+
+\section{Tổng hợp thông lượng thực tế trên phần cứng}
+Kết hợp chỉ số CPP thực nghiệm từ Chương 7 với tần số xung nhịp chuẩn $100{,}00\text{ MHz}$ và tần số tối đa $F_{\max} = 102{,}13\text{ MHz}$, Bảng~\ref{tab:throughput_summary} tổng hợp thông lượng xử lý điểm ảnh thực tế của từng nhóm phép toán trên vi mạch Zynq-7000 \texttt{xc7z020clg484-1}.
+
+\begin{table}[H]
+    \centering
+    \caption{Tổng hợp thông lượng xử lý điểm ảnh thực tế tại 100 MHz và tại tần số tối đa $F_{\max} = 102{,}13\text{ MHz}$}
+    \label{tab:throughput_summary}
+    \begin{tabularx}{\textwidth}{X c c c}
+        \toprule
+        \textbf{Nhóm phép toán} & \textbf{CPP đo được} & \textbf{Throughput @ 100 MHz} & \textbf{Throughput @ $F_{\max}$ ($102{,}13$ MHz)} \\
+        \midrule
+        \texttt{CMD\_FILL} & $1{,}003$ & $99{,}67$ Mpixel/s & $101{,}79$ Mpixel/s \\
+        \texttt{CMD\_COPY} & $1{,}003$ & $99{,}67$ Mpixel/s & $101{,}79$ Mpixel/s \\
+        \texttt{CMD\_COLORKEY\_COPY} & $1{,}003$ & $99{,}67$ Mpixel/s & $101{,}79$ Mpixel/s \\
+        \texttt{CMD\_ROP (NOT\_SRC)} & $1{,}003$ & $99{,}67$ Mpixel/s & $101{,}79$ Mpixel/s \\
+        \texttt{CMD\_ROP (NOT\_DST)} & $2{,}003$ & $49{,}94$ Mpixel/s & $51{,}00$ Mpixel/s \\
+        \texttt{CMD\_ROP (AND/OR/XOR)} & $2{,}003$ & $49{,}94$ Mpixel/s & $51{,}00$ Mpixel/s \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHƯƠNG 9: THẢO LUẬN
+% ============================================================================
+\chapter{THẢO LUẬN}
+
+\section{Đánh giá mức độ đáp ứng yêu cầu đề cương}
+Đối chiếu toàn diện với các yêu cầu kỹ thuật của đề cương (chi tiết tại Phụ lục D), lõi IP 2D BitBLT đã hoàn thành xuất sắc mọi mục tiêu cốt lõi:
+\begin{itemize}
+    \item Hỗ trợ đầy đủ cả 4 nhóm lệnh đồ họa 2D (\texttt{COPY}, \texttt{FILL}, \texttt{COLORKEY\_COPY}, \texttt{ROP} 9 chế độ), hoạt động hoàn toàn tự động mà không cần CPU can thiệp từng pixel.
+    \item Giải quyết triệt để hai bài toán hóc búa nhất của đồ họa 2D phần cứng là cắt biên 4 chiều (Clipping) và chống ghi đè khi vùng nguồn/đích chồng lấn (Overlapping), đồng thời bảo vệ bộ nhớ trước các trường hợp chồng lấn khác vùng đệm (\texttt{ERR\_OVL\_UNSUP}).
+    \item Phân tích trung thực, có cơ sở toán học và thực nghiệm về sự khác biệt thông lượng giữa các phép toán ($\text{CPP} = 1{,}003$ so với $\text{CPP} = 2{,}003$), tuân thủ nghiêm ngặt ràng buộc không tuyên bố 1 pixel/clock một cách cảm tính.
+    \item Hoàn thiện quy trình kiểm chứng tự động chuẩn công nghiệp với \textbf{358/358 kịch bản PASS}, \textbf{12 SVA (0 vi phạm)}, \textbf{100\% Functional Coverage (60/60 bins)} và khép kín timing ở xung nhịp 100 MHz trên nền tảng Zynq-7000 \texttt{xc7z020clg484-1}.
+\end{itemize}
+
+\section{Phân tích đánh đổi kỹ thuật (Engineering Trade-offs)}
+Quá trình thiết kế đặt ra ba bài toán đánh đổi kiến trúc tiêu biểu:
+\begin{enumerate}
+    \item \textbf{Chức năng đồ họa so với băng thông bộ nhớ:} Việc bổ sung các phép toán ROP phụ thuộc đích (\texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_DST}) làm tăng số giao dịch bộ nhớ từ 2 lên 3 trên mỗi pixel, đẩy khoảng cách khởi tạo $II_{\min}$ từ 1 lên 2 chu kỳ trên kiến trúc BRAM hai cổng.
+    \item \textbf{Dùng chung một khối BRAM so với tách hai ngân hàng nhớ (Dual-Bank RAM):} Việc lưu trữ cả vùng nguồn và vùng đích trong cùng một khối True Dual-Port BRAM giúp tiết kiệm một nửa tài nguyên BRAM quý giá trên FPGA, nhưng buộc bộ điều khiển phải tích hợp logic đảo hướng quét chống chồng lấn và giới hạn thông lượng nhóm RMW ở $0{,}5$ pixel/chu kỳ. Nếu tách riêng hai ngân hàng BRAM độc lập cho nguồn và đích, nhóm lệnh RMW có thể đạt 1 pixel/chu kỳ nhưng chi phí BRAM sẽ tăng gấp đôi.
+    \item \textbf{Độ sâu đường ống xử lý so với tần số hoạt động:} Việc sử dụng thanh ghi pipeline ngõ ra chuyên dụng của khối BRAM (\texttt{DOA\_REG}/\texttt{DOB\_REG}) để tổ chức datapath thành 3 tầng đồng bộ giúp phân tách độ trễ truy xuất mảng 48 khối \texttt{RAMB36E1} khỏi khối tổ hợp so sánh Color Key và \texttt{ROP ALU}. Đánh đổi lại, tổng độ trễ làm đầy và xả đường ống chỉ là 8 chu kỳ trên toàn khối lệnh (chiếm tỷ trọng không đáng kể $< 0{,}34\%$ trên vùng ảnh $60 \times 40 = 2.400$ pixels), trong khi độ trễ đường găng được rút ngắn xuống còn $9{,}791\text{ ns}$, giúp mạch vận hành ổn định tại tần số chuẩn 100 MHz ($\text{WNS} = +0{,}209\text{ ns}$, $F_{\max} = 102{,}13\text{ MHz}$).
+\end{enumerate}
+
+\section{Các hạn chế hiện tại của thiết kế}
+Bên cạnh các kết quả đạt được, thiết kế hiện tại vẫn tồn tại một số giới hạn kỹ thuật được ghi nhận khách quan:
+\begin{itemize}
+    \item Quy tắc chọn hướng quét chống chồng lấn chỉ áp dụng khi vùng nguồn và vùng đích có cùng địa chỉ cơ sở và cùng bước nhảy hàng (\texttt{SRC\_BASE == DST\_BASE} và \texttt{SRC\_STRIDE == DST\_STRIDE}); đối với trường hợp chồng lấn khi khác địa chỉ cơ sở hoặc stride, bộ điều khiển hiện báo lỗi an toàn \texttt{ERR\_OVL\_UNSUP} thay vì sao chép qua bộ đệm dòng trung gian.
+    \item Khi điểm ảnh nguồn trùng khóa màu \texttt{COLOR\_KEY}, giao dịch ghi đích được hủy bỏ để bảo toàn nền và tiết kiệm công suất, nhưng khe thời gian (pipeline slot) của pixel đó vẫn được duy trì thay vì bỏ qua tức thì.
+    \item Giao tiếp ngoại vi sử dụng bus thanh ghi đơn giản và cổng host trực tiếp, chưa tích hợp chuẩn bus hệ thống công nghiệp AXI4-Lite / AXI4-Full Burst để kết nối trực tiếp với hệ thống xử lý (PS) trên Zynq-7000 dùng bộ nhớ DDR3 ngoài chip.
+\end{itemize}
+
+\section{Hướng phát triển mở rộng}
+Trong các giai đoạn nghiên cứu tiếp theo, lõi IP 2D BitBLT có thể được nâng cấp theo bốn hướng chính:
+\begin{enumerate}
+    \item \textbf{Chuẩn hóa giao tiếp SoC (AXI4-Lite \& AXI4-Full DMA):} Bọc khối \texttt{bitblt\_regs} bằng giao diện slave AXI4-Lite để kết nối trực tiếp với nhân xử lý ARM Cortex-A9 trên Zynq-7000 SoC, đồng thời tích hợp bộ đệm hàng (Line Buffer) và giao diện master AXI4-Full Burst để xử lý trực tiếp Framebuffer độ phân giải HD/Full-HD trên bộ nhớ DDR3.
+    \item \textbf{Bổ sung hòa trộn kênh Alpha (Alpha Blending):} Mở rộng datapath hỗ trợ định dạng màu ARGB1555 hoặc ARGB8888 với bộ nhân hòa trộn bán trong suốt $R = \alpha S + (1 - \alpha) D$.
+    \item \textbf{Tối ưu hóa bộ đệm dòng cho chồng lấn tổng quát:} Bổ sung bộ đệm nội bộ một hàng điểm ảnh (1-row line buffer) để xử lý chồng lấn tổng quát ngay cả khi \texttt{SRC\_BASE} hoặc \texttt{STRIDE} khác nhau.
+    \item \textbf{Trình diễn phần cứng thực tế:} Tích hợp thêm bộ điều khiển xuất tín hiệu video \textbf{HDMI hoặc VGA} đọc dữ liệu liên tục từ Framebuffer trên bo mạch ZedBoard để hiển thị trực tiếp các hiệu ứng đồ họa 2D lên màn hình vật lý.
+\end{enumerate}
+
+% ============================================================================
+% CHƯƠNG 10: KẾT LUẬN
+% ============================================================================
+\chapter{KẾT LUẬN}
+
+Đồ án đã hoàn thành trọn vẹn quy trình nghiên cứu, thiết kế kiến trúc phần cứng mức RTL, kiểm chứng tự động đa lớp và tổng hợp đánh giá trên nền tảng FPGA đối với lõi tăng tốc đồ họa 2D BitBLT bằng ngôn ngữ SystemVerilog.
+
+Về mặt kiến trúc và hiện thực phần cứng, lõi IP hỗ trợ đầy đủ các tác vụ đồ họa 2D thiết yếu gồm sao chép khối ảnh (\texttt{COPY}), tô màu hình chữ nhật (\texttt{FILL}), sao chép xuyên thấu theo khóa màu (\texttt{COLORKEY\_COPY}) và 9 phép toán logic mức bit (\texttt{ROP}). Cơ chế cắt biên 20-bit có dấu bảo vệ tuyệt đối an toàn vùng nhớ Framebuffer, trong khi quy tắc lựa chọn hướng quét thông minh (đã được chứng minh chặt chẽ về mặt toán học) cùng cơ chế phát hiện chồng lấn khác vùng đệm xử lý an toàn mọi trường hợp chồng lấn giữa vùng nguồn và vùng đích.
+
+Về mặt kiểm chứng và đánh giá hiệu năng, hệ thống đạt kết quả \textbf{358/358 kịch bản kiểm thử PASS} (1 kiểm tra cổng Host, 57 Directed Tests và 300 Randomized Tests), \textbf{0 vi phạm trên 12 thuộc tính SystemVerilog Assertions}, \textbf{100\% Functional Coverage (60/60 bins gồm 36 bin đơn và 24 bin tổ hợp chéo)} và trùng khớp từng điểm ảnh qua kiểm chứng trực quan. Thực nghiệm đo đạc chứng minh rõ mối tương quan giữa băng thông bộ nhớ True Dual-Port BRAM và hiệu năng: các lệnh không phụ thuộc dữ liệu đích (\texttt{FILL}, \texttt{COPY}, \texttt{COLORKEY\_COPY}, \texttt{NOT\_SRC}) đạt 1 pixel/chu kỳ ($\text{CPP} = 1{,}003$) trong khi nhóm lệnh Read-Modify-Write phụ thuộc đích (\texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_DST}) đạt $0{,}5$ pixel/chu kỳ ($\text{CPP} = 2{,}003$). Sau khi tổng hợp và đặt tuyến vật lý đầy đủ chân giao tiếp trên vi mạch \textbf{AMD/Xilinx Zynq-7000 (\texttt{xc7z020clg484-1})}, mạch chiếm dụng chỉ \textbf{1.861 Slice LUTs (3,50\%)}, \textbf{1.245 Flip-Flops (1,17\%)}, \textbf{48 BRAMs (34,29\%)} và \textbf{4 DSP48E1 (1,82\%)}, khép kín hoàn toàn ràng buộc thời gian ở xung nhịp 100 MHz ($\text{WNS} = +0{,}209\text{ ns}$), đạt tần số tối đa \textbf{$F_{\max} = 102{,}13\text{ MHz}$}, thông lượng đỉnh \textbf{101,79 Mpixel/s} với mức tiêu thụ công suất toàn chip chỉ \textbf{0,151 W}.
+
+% ============================================================================
+% TÀI LIỆU THAM KHẢO
+% ============================================================================
+\begin{thebibliography}{9}
+    \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+    \bibitem{pike1985}
+    R. Pike, B. Locanthi, and J. Reiser, ``Hardware/software trade-offs for bitmap graphics on the Blit,'' \textit{Software: Practice and Experience}, vol. 15, no. 2, pp. 131--151, 1985.
+    \bibitem{foley1990}
+    J. D. Foley, A. van Dam, S. K. Feiner, and J. F. Hughes, \textit{Computer Graphics: Principles and Practice}, 2nd ed. Reading, MA, USA: Addison-Wesley, 1990.
+    \bibitem{ug473}
+    AMD/Xilinx, \textit{7 Series FPGAs Memory Resources User Guide (UG473)}, v1.14, 2019.
+    \bibitem{ug901}
+    AMD/Xilinx, \textit{Vivado Design Suite User Guide: Synthesis (UG901)}, 2026.
+    \bibitem{ug900}
+    AMD/Xilinx, \textit{Vivado Design Suite User Guide: Logic Simulation (UG900)}, 2026.
+    \bibitem{ug906}
+    AMD/Xilinx, \textit{Vivado Design Suite User Guide: Design Analysis and Closure Techniques (UG906)}, 2026.
+    \bibitem{ds190}
+    AMD/Xilinx, \textit{Zynq-7000 SoC Data Sheet: Overview (DS190)}, v1.11.1, 2018.
+    \bibitem{ieee1800}
+    IEEE Standards Association, \textit{IEEE Standard for SystemVerilog --- Unified Hardware Design, Specification, and Verification Language}, IEEE Std 1800-2017, 2018.
+\end{thebibliography}
+
+% ============================================================================
+% PHỤ LỤC
+% ============================================================================
+\appendix
+
+\chapter{HƯỚNG DẪN TÁI LẬP KẾT QUẢ THỰC NGHIỆM}
+Toàn bộ quá trình kiểm thử mô hình tham chiếu, sinh bộ dữ liệu hồi quy, chạy mô phỏng trên Vivado XSim, xuất ảnh kiểm chứng trực quan và tổng hợp trên FPGA được thực hiện thông qua các kịch bản dòng lệnh chuẩn sau:
+
+{\small
+\begin{verbatim}
+# Listing A.1: Trinh tu cac lenh tai lap kiem chung va tong hop FPGA
+# 1. Cai dat cac thu vien Python phuc vu mo hinh tham chieu va xuat anh
+pip install numpy pillow matplotlib pytest
+
+# 2. Kiem tra tinh dung dan cua mo hinh tham chieu Python (9/9 unit tests)
+pytest tests_py/test_model.py
+
+# 3. Sinh bo 357 kich ban (57 directed + 300 random), chay XSim (358 tests)
+python gen_tests.py
+python add_extra_tests.py
+
+# 4. Sinh bo kich ban kiem chung truc quan 320x240 va chuyen doi sang PNG
+python gen_visual_all.py
+python visualize.py
+
+# 5. Chay tong hop va dat tuyen (Synthesis & Implementation) tren Vivado 2026.1
+#    Part: xc7z020clg484-1, rang buoc xung nhip 100 MHz (bitblt_timing.xdc)
+\end{verbatim}
+}
+
+\chapter{TRÌNH TỰ LẬP TRÌNH ĐIỀU KHIỂN THANH GHI}
+Để điều khiển lõi tăng tốc 2D BitBLT thực thi một tác vụ đồ họa từ phía CPU hoặc Testbench, trình điều khiển phần mềm thực hiện tuần tự các bước sau:
+\begin{enumerate}
+    \item Đọc thanh ghi \texttt{STATUS} (offset \texttt{0x04}) và bảo đảm bit \texttt{BUSY} (bit \texttt{[0]}) đang ở mức 0.
+    \item Ghi các thanh ghi địa chỉ cơ sở \texttt{SRC\_BASE} (\texttt{0x08}) và \texttt{DST\_BASE} (\texttt{0x0C}).
+    \item Ghi các thanh ghi tọa độ góc trên bên trái \texttt{SRC\_X} (\texttt{0x10}), \texttt{SRC\_Y} (\texttt{0x14}), \texttt{DST\_X} (\texttt{0x18}), \texttt{DST\_Y} (\texttt{0x1C}).
+    \item Ghi kích thước vùng ảnh \texttt{WIDTH} (\texttt{0x20}), \texttt{HEIGHT} (\texttt{0x24}) và bước nhảy hàng \texttt{SRC\_STRIDE} (\texttt{0x28}), \texttt{DST\_STRIDE} (\texttt{0x2C}).
+    \item Ghi các thanh ghi thuộc tính màu và phép toán \texttt{COLOR\_KEY} (\texttt{0x30}), \texttt{FILL\_COLOR} (\texttt{0x34}), \texttt{ROP\_MODE} (\texttt{0x38}).
+    \item Ghi thanh ghi \texttt{CONTROL} (\texttt{0x00}) với bit \texttt{[0] = 1} (\texttt{START}), bit \texttt{[4:2] = CMD} và bit \texttt{[5] = CK\_EN}.
+    \item Thăm dò (poll) thanh ghi \texttt{STATUS} (\texttt{0x04}) cho đến khi bit \texttt{DONE} (bit \texttt{[1]}) chuyển lên mức 1; kiểm tra cờ \texttt{ERROR} (bit \texttt{[2]}) và \texttt{CLIPPED} (bit \texttt{[3]}).
+    \item Đọc các thanh ghi đếm hiệu năng từ offset \texttt{0x40} đến \texttt{0x58} (\texttt{CNT\_CYCLE}, \texttt{CNT\_PIXEL}, \texttt{CNT\_SRC\_RD}, \texttt{CNT\_DST\_RD}, \texttt{CNT\_DST\_WR}, \texttt{CNT\_SKIP}, \texttt{CNT\_STALL}).
+\end{enumerate}
+
+\chapter{TRÌNH TỰ HOẠT ĐỘNG THEO CHU KỲ XUNG NHỊP}
+Để minh họa trực quan cơ chế làm việc của kiến trúc True Dual-Port BRAM có thanh ghi ngõ ra (độ trễ đọc 2 chu kỳ) trên từng nhóm lệnh, dưới đây là phân tích trình tự tín hiệu theo từng chu kỳ xung nhịp ở trạng thái đường ống 3 tầng ổn định:
+\begin{itemize}
+    \item \textbf{Đối với lệnh \texttt{CMD\_COPY} ($II = 1$):} Tại chu kỳ $t$ (Tầng S0), bộ tạo địa chỉ phát địa chỉ nguồn $A_s(k)$ lên Port A (\texttt{a\_en = 1, a\_addr = As(k)}). Tại chu kỳ $t+1$ (Tầng S1), mảng nhớ nạp dữ liệu vào thanh ghi trung gian \texttt{a\_ram\_dout}. Tại chu kỳ $t+2$ (Tầng S2), dữ liệu nguồn $S(k)$ xuất hiện ổn định tại ngõ ra \texttt{a\_dout}, đi qua khối tổ hợp \texttt{bitblt\_rop\_alu} và được ghi ngay vào Port B (\texttt{b\_en = 1, b\_we = 1, b\_addr = Ad(k), b\_din = S(k)}); đồng thời tại chính chu kỳ $t+2$ này, Port A phát tiếp địa chỉ đọc $A_s(k+2)$ cho điểm ảnh kế tiếp. Nhờ vậy, từ chu kỳ $t+2$ trở đi, mỗi chu kỳ xung nhịp hoàn thành trọn vẹn một điểm ảnh.
+    \item \textbf{Đối với lệnh \texttt{CMD\_ROP (XOR)} ($II = 2$):} Tín hiệu \texttt{toggle} điều phối Port B sao cho pha đọc dữ liệu đích cũ và pha ghi kết quả mới không xung đột nhau trên cùng cổng. Khi \texttt{toggle == 0}, Port A đọc điểm ảnh nguồn $A_s(k)$ và Port B đọc điểm ảnh đích cũ $A_d(k)$ (\texttt{b\_en = 1, b\_we = 0}). Sau 2 chu kỳ độ trễ đọc BRAM (khi \texttt{toggle == 1}), cả hai giá trị $S(k)$ tại \texttt{a\_dout} và $D(k)$ tại \texttt{b\_dout} đồng thời xuất hiện hợp lệ tại Tầng S2, khối ALU tính $R(k) = S(k) \oplus D(k)$ và ghi ngược kết quả vào Port B (\texttt{b\_en = 1, b\_we = 1, b\_addr = Ad(k), b\_din = R(k)}). Chu trình lặp lại với thông lượng $0{,}5$ pixel/chu kỳ.
+\end{itemize}
+
+\chapter{MA TRẬN ĐỐI CHIẾU YÊU CẦU ĐỀ CƯƠNG}
+Bảng~\ref{tab:req_matrix} cung cấp bản đối chiếu chi tiết giữa toàn bộ các hạng mục kỹ thuật trong đề cương Đồ án Môn học 2 với các phần trình bày và minh chứng thực nghiệm tương ứng trong báo cáo.
+
+\begin{table}[H]
+    \centering
+    \caption{Ma trận đối chiếu đầy đủ các yêu cầu của đề cương với minh chứng trong báo cáo}
+    \label{tab:req_matrix}
+    \begin{tabularx}{\textwidth}{l c X}
+        \toprule
+        \textbf{Yêu cầu kỹ thuật theo đề cương} & \textbf{Vị trí trình bày} & \textbf{Minh chứng thực nghiệm} \\
+        \midrule
+        Sao chép khối ảnh 2D (\texttt{COPY}) & Mục 2.2, 3.2 & Test \texttt{copy\_1x1}, \texttt{copy\_multi}; Hình~\ref{fig:vis_copy}. \\
+        Di chuyển vùng nguồn/đích chồng lấn & Mục 2.4, 4.6 & Mệnh đề~\ref{prop:overlap}; nhóm test \texttt{ovl\_*}; Hình~\ref{fig:vis_rop_ovl}. \\
+        Tô màu hình chữ nhật (\texttt{FILL}) & Mục 2.2, 3.2 & Test \texttt{fill}, \texttt{perf\_fill}; Hình~\ref{fig:vis_fill_clip}. \\
+        Transparent Color Keying & Mục 2.2, 3.2 & Test \texttt{ck\_*}, \texttt{ovl\_ck\_h}; Hình~\ref{fig:vis_ck}. \\
+        Raster Operations (6 ROP tối thiểu + CLEAR/SET/NOOP) & Mục 2.2, Bảng~\ref{tab:rop_modes} & Đủ 9 chế độ ROP; nhóm test \texttt{rop\_*}; Hình~\ref{fig:vis_rop_ovl}. \\
+        Cắt biên bảo vệ bộ nhớ (Clipping) & Mục 2.5, 4.5 & Công thức~\eqref{eq:imin}--\eqref{eq:jmax}; test \texttt{clip\_*}; \texttt{a\_no\_oob\_write}. \\
+        Tự động tính địa chỉ 2D & Mục 2.1, 4.4 & Công thức~\eqref{eq:addr_2d}; \texttt{bitblt\_ctrl.sv}. \\
+        Theo dõi trạng thái và hiệu năng & Mục 3.2, 4.8 & Thanh ghi \texttt{STATUS} và 7 bộ đếm; Chương 7. \\
+        Tham số độ rộng điểm ảnh $P_W = 16$ & Mục 2.1, Bảng~\ref{tab:design_params} & Tham số \texttt{PW = 16} (RGB565) trong \texttt{bitblt\_pkg.sv}. \\
+        Hỗ trợ Stride/Pitch độc lập ($S \neq W$) & Mục 2.1, 3.2 & Thanh ghi \texttt{SRC\_STRIDE}, \texttt{DST\_STRIDE}; test \texttt{copy\_diff\_stride}. \\
+        Giao diện thanh ghi CPU đầy đủ & Mục 3.2, Bảng~\ref{tab:reg_map} & Đầy đủ 15 thanh ghi cấu hình/trạng thái + 7 bộ đếm. \\
+        Phân tích Read-Modify-Write & Mục 2.3, 7.3 & Nhóm phép toán \texttt{AND}, \texttt{OR}, \texttt{XOR}, \texttt{NOT\_DST}. \\
+        Định nghĩa rõ kiến trúc bộ nhớ & Mục 2.3, 4.2 & True Dual-Port BRAM (\texttt{fb\_ram\_tdp.sv}); \texttt{a\_no\_rw\_collision}. \\
+        Không tuyên bố 1 pixel/clock sai & Mục 2.3, 7.3 & Bảng~\ref{tab:ii_min}, Bảng~\ref{tab:perf_meas} ($\text{CPP} = 1{,}003$ vs $2{,}003$). \\
+        Pixel Pipeline với tín hiệu valid & Mục 4.7 & Đường ống 3 tầng; thuộc tính \texttt{a\_we\_only\_in\_wr}. \\
+        Controller FSM đầy đủ chức năng & Mục 4.3, Bảng~\ref{tab:fsm_states} & FSM 7 trạng thái (\texttt{ST\_IDLE} $\rightarrow$ \texttt{ST\_DONE}). \\
+        Hành vi biên START khi BUSY & Mục 3.3, 5.2 & Test \texttt{start\_while\_busy}; \texttt{a\_start\_busy\_error}. \\
+        7 bộ đếm hiệu năng, CPP, Throughput & Mục 4.8, Chương 7 & Bảng~\ref{tab:perf_meas}, Bảng~\ref{tab:throughput_summary}. \\
+        Mô hình tham chiếu Python & Mục 6.2 & Tệp \texttt{bitblt\_ref.py}; kiểm chứng \texttt{pytest} (9/9 PASS). \\
+        Testbench tự kiểm tra (Self-Checking) & Mục 6.1, 6.7 & Tệp \texttt{tb\_bitblt.sv}; kết quả \textbf{358/358 PASS}. \\
+        SystemVerilog Assertions (7+ yêu cầu) & Mục 6.4, Bảng~\ref{tab:sva_list} & \textbf{12 thuộc tính SVA} (0 vi phạm) + kiểm chứng Fault Injection. \\
+        Functional Coverage (11+ nhóm) & Mục 6.5, Bảng~\ref{tab:cov_summary} & \textbf{60/60 bins} (36 đơn + 24 tổ hợp chéo) đạt 100\%. \\
+        Kiểm chứng trực quan (Before $\rightarrow$ After) & Mục 6.6 & Hình~\ref{fig:vis_copy} đến Hình~\ref{fig:vis_rop_ovl}. \\
+        Tổng hợp FPGA: LUT, FF, BRAM, $F_{\max}$ & Chương 8 & 1.861 LUT, 1.245 FF, 48 BRAM, 4 DSP, $F_{\max} = 102{,}13\text{ MHz}$. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\end{document}

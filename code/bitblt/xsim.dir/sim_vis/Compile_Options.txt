@@ -1,0 +1,1 @@
+-debug "typical" -timescale "1ns/1ps" "tb_bitblt" -generic_top "WFB=320" -generic_top "HFB=240" -s "sim_vis" 

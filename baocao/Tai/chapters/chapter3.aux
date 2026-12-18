@@ -1,0 +1,101 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}XÂY DỰNG MÔ HÌNH PHÂN LOẠI}{43}{chapter.3}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}YÊU CẦU CỦA BÀI TOÁN}{43}{section.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}TỔNG QUAN KIẾN TRÚC HỆ THỐNG}{44}{section.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Tổng quan kiến trúc hệ thống radar-truyền thông tích hợp ứng dụng phân tích thời gian - tần số và học sâu để nâng cao độ ổn định trong phân loại dạng sóng.}}{45}{figure.caption.25}\protected@file@percent }
+\newlabel{IRC_system}{{3.1}{45}{Tổng quan kiến trúc hệ thống radar-truyền thông tích hợp ứng dụng phân tích thời gian - tần số và học sâu để nâng cao độ ổn định trong phân loại dạng sóng}{figure.caption.25}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}PHƯƠNG PHÁP ĐỀ XUẤT}{45}{section.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Ảnh phổ của 12 loại điều chế tín hiệu khác nhau thu được qua phép biến đổi SPWVD.}}{47}{figure.caption.26}\protected@file@percent }
+\newlabel{sample_images}{{3.2}{47}{Ảnh phổ của 12 loại điều chế tín hiệu khác nhau thu được qua phép biến đổi SPWVD}{figure.caption.26}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Mô hình tín hiệu và biểu diễn thời gian-tần số với SPWVD}{47}{subsection.3.3.1}\protected@file@percent }
+\citation{tran2025dtanet}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}DTANet: Học đặc trưng cục bộ-toàn cục cho ảnh phổ tương đồng}{48}{subsection.3.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Tổng quan về kiến trúc mạng DTANet, nổi bật với hai nhánh xử lý song song: Bộ trích xuất đặc trưng phần dư được hiệu chuẩn với (a) các khối SRes nhằm nắm bắt các chi tiết cục bộ, và Mạng Transformer chú ý tách rời với (b) các khối TE cùng (c) cơ chế DTA để trích xuất ngữ cảnh toàn cục.}}{49}{figure.caption.27}\protected@file@percent }
+\newlabel{architecture_DTANet}{{3.3}{49}{Tổng quan về kiến trúc mạng DTANet, nổi bật với hai nhánh xử lý song song: Bộ trích xuất đặc trưng phần dư được hiệu chuẩn với (a) các khối SRes nhằm nắm bắt các chi tiết cục bộ, và Mạng Transformer chú ý tách rời với (b) các khối TE cùng (c) cơ chế DTA để trích xuất ngữ cảnh toàn cục}{figure.caption.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Chi tiết nhánh CNN trong kiến trúc DTANet, tập trung làm rõ cấu trúc của bộ trích xuất đặc trưng cục bộ thông qua các khối phần dư SRes.}}{49}{figure.caption.28}\protected@file@percent }
+\newlabel{nhanh_CNN_DTANet}{{3.4}{49}{Chi tiết nhánh CNN trong kiến trúc DTANet, tập trung làm rõ cấu trúc của bộ trích xuất đặc trưng cục bộ thông qua các khối phần dư SRes}{figure.caption.28}{}}
+\@writefile{toc}{\contentsline {subsubsection}{CNN: Trích xuất chi tiết hình thái cục bộ}{49}{figure.caption.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Transformer: Mô hình hóa quan hệ toàn cục kết hợp cơ chế DTA}{50}{equation.3.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces Chi tiết nhánh mạng Transformer trong kiến trúc DTANet, minh họa quá trình nhúng mảnh ảnh (patch embedding) và cấu trúc chi tiết của khối Transformer Encoder.}}{51}{figure.caption.29}\protected@file@percent }
+\newlabel{nhanh_transformer_DTA}{{3.5}{51}{Chi tiết nhánh mạng Transformer trong kiến trúc DTANet, minh họa quá trình nhúng mảnh ảnh (patch embedding) và cấu trúc chi tiết của khối Transformer Encoder}{figure.caption.29}{}}
+\newlabel{eq:general_attention}{{3.8}{51}{Transformer: Mô hình hóa quan hệ toàn cục kết hợp cơ chế DTA}{equation.3.3.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces So sánh giữa self-attention truyền thống và cơ chế DTA trong DTANet. Khác với self-attention thông thường xử lý token theo một cơ chế chú ý thống nhất, DTA phân rã quá trình attention thành ba nhánh chuyên biệt theo thời gian, tần số và kênh đặc trưng.}}{52}{figure.caption.30}\protected@file@percent }
+\newlabel{DTA_technical}{{3.6}{52}{So sánh giữa self-attention truyền thống và cơ chế DTA trong DTANet. Khác với self-attention thông thường xử lý token theo một cơ chế chú ý thống nhất, DTA phân rã quá trình attention thành ba nhánh chuyên biệt theo thời gian, tần số và kênh đặc trưng}{figure.caption.30}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.3}WaFormer: Mã hóa vị trí thích nghi cho ảnh phổ trong điều kiện SNR thấp}{53}{subsection.3.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces Tổng quan kiến trúc WaFormer: (a) Module ADA thực hiện trích xuất đặc trưng cục bộ theo trục. (b) Module WMAA đảm nhiệm mô hình hóa toàn cục thông qua các khối WaRo song song được định hướng bởi cơ chế WPE.}}{54}{figure.caption.31}\protected@file@percent }
+\newlabel{architecture_waformer}{{3.7}{54}{Tổng quan kiến trúc WaFormer: (a) Module ADA thực hiện trích xuất đặc trưng cục bộ theo trục. (b) Module WMAA đảm nhiệm mô hình hóa toàn cục thông qua các khối WaRo song song được định hướng bởi cơ chế WPE}{figure.caption.31}{}}
+\@writefile{toc}{\contentsline {subsubsection}{ADA: Trích xuất đặc trưng cục bộ theo trục thời gian-tần số}{54}{figure.caption.31}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.8}{\ignorespaces Minh họa chi tiết module WMAA trong WaFormer. Đặc trưng đầu vào được tách thành các chuỗi token theo trục thời gian và trục tần số, sau đó được xử lý bởi các khối WaRo nhằm mô hình hóa quan hệ dài hạn theo từng trục.}}{55}{figure.caption.32}\protected@file@percent }
+\newlabel{WARO}{{3.8}{55}{Minh họa chi tiết module WMAA trong WaFormer. Đặc trưng đầu vào được tách thành các chuỗi token theo trục thời gian và trục tần số, sau đó được xử lý bởi các khối WaRo nhằm mô hình hóa quan hệ dài hạn theo từng trục}{figure.caption.32}{}}
+\@writefile{toc}{\contentsline {subsubsection}{WMAA và WaRo: Mô hình hóa quan hệ dài hạn theo trục}{55}{equation.3.3.11}\protected@file@percent }
+\citation{su2024roformer}
+\@writefile{toc}{\contentsline {subsubsection}{WPE: Mã hóa vị trí biến dạng đơn điệu}{56}{equation.3.3.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.9}{\ignorespaces Minh họa sự khác biệt giữa (a) RoPE và (b) WPE. RoPE dùng thang vị trí tuyến tính với độ nhạy đồng đều, trong khi WPE học hàm biến dạng đơn điệu để tăng tập trung vào vùng phổ quan trọng và giảm ảnh hưởng nhiễu nền.}}{57}{figure.caption.33}\protected@file@percent }
+\newlabel{WPE_RoPE}{{3.9}{57}{Minh họa sự khác biệt giữa (a) RoPE và (b) WPE. RoPE dùng thang vị trí tuyến tính với độ nhạy đồng đều, trong khi WPE học hàm biến dạng đơn điệu để tăng tập trung vào vùng phổ quan trọng và giảm ảnh hưởng nhiễu nền}{figure.caption.33}{}}
+\newlabel{eq:wpe_segment}{{3.13}{57}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.13}{}}
+\newlabel{eq:wpe_knots}{{3.14}{57}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.14}{}}
+\newlabel{eq:wpe_monotonicity}{{3.15}{57}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.15}{}}
+\newlabel{eq:wpe_interpolation_weights}{{3.16}{57}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.16}{}}
+\newlabel{eq:wpe_warp_function}{{3.17}{57}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.17}{}}
+\newlabel{eq:waro_phase}{{3.18}{58}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.18}{}}
+\newlabel{eq:waro_rotation}{{3.19}{58}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.19}{}}
+\newlabel{eq:waro_attention_logits}{{3.20}{58}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.20}{}}
+\newlabel{eq:waro_delta_u}{{3.21}{58}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.21}{}}
+\newlabel{eq:waro_softmax}{{3.22}{58}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.22}{}}
+\newlabel{eq:waro_output}{{3.23}{58}{WPE: Mã hóa vị trí biến dạng đơn điệu}{equation.3.3.23}{}}
+\citation{huynhthe2026temporal}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.4}TFINet: Khai thác đặc trưng thời gian-tần số hiệu quả với chi phí thấp}{59}{subsection.3.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Module Trích xuất Đặc trưng Thời gian-Tần số Kép}{59}{figure.caption.34}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.10}{\ignorespaces Tổng quan kiến trúc TFINet: (a) Module DTFE trích xuất đặc trưng nhánh kép (thời gian và tần số) tích hợp các khối tinh chỉnh trọng số RTW, CFW; (b) Khối PCA tăng cường chú ý không gian cấp độ mảnh (patch-level); và (c) Module TFSD lấy mẫu xuống thích ứng thời gian-tần số giúp giảm độ phân giải mà vẫn bảo toàn thông tin phân biệt.}}{60}{figure.caption.34}\protected@file@percent }
+\newlabel{TFINet_architecture}{{3.10}{60}{Tổng quan kiến trúc TFINet: (a) Module DTFE trích xuất đặc trưng nhánh kép (thời gian và tần số) tích hợp các khối tinh chỉnh trọng số RTW, CFW; (b) Khối PCA tăng cường chú ý không gian cấp độ mảnh (patch-level); và (c) Module TFSD lấy mẫu xuống thích ứng thời gian-tần số giúp giảm độ phân giải mà vẫn bảo toàn thông tin phân biệt}{figure.caption.34}{}}
+\newlabel{eq:dtfe_branches}{{3.24}{60}{Module Trích xuất Đặc trưng Thời gian-Tần số Kép}{equation.3.3.24}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.11}{\ignorespaces Chi tiết module DTFE trong kiến trúc TFINet. Hình minh họa cơ chế trích xuất song song hai luồng thời gian - tần số và phóng to cấu trúc bên trong của các khối RTW, CFW với cơ chế nén và tái tạo đặc trưng trước khi đi qua khối PCA.}}{62}{figure.caption.35}\protected@file@percent }
+\newlabel{DTFE}{{3.11}{62}{Chi tiết module DTFE trong kiến trúc TFINet. Hình minh họa cơ chế trích xuất song song hai luồng thời gian - tần số và phóng to cấu trúc bên trong của các khối RTW, CFW với cơ chế nén và tái tạo đặc trưng trước khi đi qua khối PCA}{figure.caption.35}{}}
+\citation{hu2018squeeze}
+\citation{woo2018cbam}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.12}{\ignorespaces Sơ đồ đối chiếu kiến trúc giữa khối chú ý PCA đề xuất và các khối SE, CBAM. Hình minh họa sự khác biệt cốt lõi của PCA nằm ở bước trích xuất bản đồ tương quan $9 \times 9$ từ các mảnh ảnh lân cận $3 \times 3$ kết hợp với mạng nơ-ron đa tầng dùng chung (Shared MLP) trước khi phân bổ trọng số lên toàn bộ không gian đặc trưng $H \times W$.}}{63}{figure.caption.36}\protected@file@percent }
+\newlabel{fig:comparison_pca}{{3.12}{63}{Sơ đồ đối chiếu kiến trúc giữa khối chú ý PCA đề xuất và các khối SE, CBAM. Hình minh họa sự khác biệt cốt lõi của PCA nằm ở bước trích xuất bản đồ tương quan $9 \times 9$ từ các mảnh ảnh lân cận $3 \times 3$ kết hợp với mạng nơ-ron đa tầng dùng chung (Shared MLP) trước khi phân bổ trọng số lên toàn bộ không gian đặc trưng $H \times W$}{figure.caption.36}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Module giảm mẫu chọn lọc}{64}{equation.3.3.33}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.13}{\ignorespaces Chi tiết kiến trúc của module TFSD, làm nổi bật cơ chế lấy mẫu xuống thông qua các nhánh tích chập nhóm song song và nhánh phần dư, phục vụ mục đích nén không gian và mở rộng kênh đặc trưng một cách hiệu quả.}}{65}{figure.caption.37}\protected@file@percent }
+\newlabel{TFSD}{{3.13}{65}{Chi tiết kiến trúc của module TFSD, làm nổi bật cơ chế lấy mẫu xuống thông qua các nhánh tích chập nhóm song song và nhánh phần dư, phục vụ mục đích nén không gian và mở rộng kênh đặc trưng một cách hiệu quả}{figure.caption.37}{}}
+\newlabel{eq:TFSD}{{3.34}{66}{Module giảm mẫu chọn lọc}{equation.3.3.34}{}}
+\@setckpt{chapters/chapter3}{
+\setcounter{page}{68}
+\setcounter{equation}{37}
+\setcounter{enumi}{0}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{3}
+\setcounter{section}{3}
+\setcounter{subsection}{4}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{13}
+\setcounter{table}{0}
+\setcounter{section@level}{0}
+\setcounter{Item}{0}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{41}
+\setcounter{parentequation}{35}
+\setcounter{ALC@unique}{0}
+\setcounter{ALC@line}{0}
+\setcounter{ALC@rem}{0}
+\setcounter{ALC@depth}{0}
+\setcounter{float@type}{4}
+\setcounter{AM@survey}{0}
+\setcounter{r@tfl@t}{0}
+\setcounter{subfigure}{0}
+\setcounter{lofdepth}{1}
+\setcounter{subtable}{0}
+\setcounter{lotdepth}{1}
+\setcounter{caption@flags}{2}
+\setcounter{continuedfloat}{0}
+}

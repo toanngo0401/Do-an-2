@@ -1,0 +1,113 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Tue Dec  1 16:29:39 2026
+| Host         : ToanPC running 64-bit major release  (build 9200)
+| Command      : report_control_sets -verbose -file bitblt_top_control_sets_placed.rpt
+| Design       : bitblt_top
+| Device       : xc7z020
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    35 |
+|    Minimum number of control sets                        |    35 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |    59 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    35 |
+| >= 0 to < 4        |     3 |
+| >= 4 to < 6        |     1 |
+| >= 6 to < 8        |     0 |
+| >= 8 to < 10       |     0 |
+| >= 10 to < 12      |     0 |
+| >= 12 to < 14      |     0 |
+| >= 14 to < 16      |     2 |
+| >= 16              |    29 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |              48 |           26 |
+| No           | No                    | Yes                    |              21 |           12 |
+| No           | Yes                   | No                     |               0 |            0 |
+| Yes          | No                    | No                     |             502 |          201 |
+| Yes          | No                    | Yes                    |             644 |          341 |
+| Yes          | Yes                   | No                     |              30 |            8 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++----------------+-----------------------------------+----------------------------+------------------+----------------+--------------+
+|  Clock Signal  |           Enable Signal           |      Set/Reset Signal      | Slice Load Count | Bel Load Count | Bels / Slice |
++----------------+-----------------------------------+----------------------------+------------------+----------------+--------------+
+|  clk_IBUF_BUFG | u_ctrl/col_cnt[15]_i_2_n_0        |                            |                1 |              1 |         1.00 |
+|  clk_IBUF_BUFG | u_ctrl/m_a_en                     |                            |                1 |              2 |         2.00 |
+|  clk_IBUF_BUFG | u_ctrl/m_b_en                     |                            |                2 |              2 |         1.00 |
+|  clk_IBUF_BUFG | u_regs/cfg_ck_en0_out             | u_regs/rst_n               |                2 |              4 |         2.00 |
+|  clk_IBUF_BUFG | u_ctrl/col_cnt[15]_i_2_n_0        | u_ctrl/col_cnt[15]_i_1_n_0 |                4 |             15 |         3.75 |
+|  clk_IBUF_BUFG | u_ctrl/row_cnt[15]_i_2_n_0        | u_ctrl/row_cnt[15]_i_1_n_0 |                4 |             15 |         3.75 |
+|  clk_IBUF_BUFG |                                   | u_regs/rst_n               |               12 |             21 |         1.75 |
+|  clk_IBUF_BUFG | u_regs/cfg_src_y[31]_i_1_n_0      | u_regs/rst_n               |               23 |             32 |         1.39 |
+|  clk_IBUF_BUFG | u_regs/cfg_dst_y[31]_i_1_n_0      | u_regs/rst_n               |               20 |             32 |         1.60 |
+|  clk_IBUF_BUFG | u_ctrl/start_pend_reg_rep__0      | u_regs/rst_n               |                8 |             32 |         4.00 |
+|  clk_IBUF_BUFG | u_ctrl/start_pend_reg_rep__0_0    | u_regs/rst_n               |                8 |             32 |         4.00 |
+|  clk_IBUF_BUFG | u_ctrl/start_pend_reg             | u_regs/rst_n               |                8 |             32 |         4.00 |
+|  clk_IBUF_BUFG | u_ctrl/start_pend_reg_rep__0_1    | u_regs/rst_n               |                8 |             32 |         4.00 |
+|  clk_IBUF_BUFG | u_ctrl/start_pend_reg_0           | u_regs/rst_n               |                8 |             32 |         4.00 |
+|  clk_IBUF_BUFG | u_regs/cfg_dst_stride[31]_i_1_n_0 | u_regs/rst_n               |               23 |             32 |         1.39 |
+|  clk_IBUF_BUFG | u_regs/cfg_width[31]_i_1_n_0      | u_regs/rst_n               |               22 |             32 |         1.45 |
+|  clk_IBUF_BUFG | u_regs/cfg_dst_base[31]_i_1_n_0   | u_regs/rst_n               |               23 |             32 |         1.39 |
+|  clk_IBUF_BUFG | u_regs/cfg_color_key[31]_i_1_n_0  | u_regs/rst_n               |               19 |             32 |         1.68 |
+|  clk_IBUF_BUFG | u_regs/cfg_dst_x[31]_i_1_n_0      | u_regs/rst_n               |               20 |             32 |         1.60 |
+|  clk_IBUF_BUFG | u_regs/cfg_fill_color[31]_i_1_n_0 | u_regs/rst_n               |               21 |             32 |         1.52 |
+|  clk_IBUF_BUFG | u_regs/cfg_height[31]_i_1_n_0     | u_regs/rst_n               |               23 |             32 |         1.39 |
+|  clk_IBUF_BUFG | u_regs/cfg_rop_mode[31]_i_1_n_0   | u_regs/rst_n               |               19 |             32 |         1.68 |
+|  clk_IBUF_BUFG | u_regs/cfg_src_base[31]_i_1_n_0   | u_regs/rst_n               |               24 |             32 |         1.33 |
+|  clk_IBUF_BUFG | u_regs/cfg_src_stride[31]_i_1_n_0 | u_regs/rst_n               |               22 |             32 |         1.45 |
+|  clk_IBUF_BUFG | u_regs/cfg_src_x[31]_i_1_n_0      | u_regs/rst_n               |               24 |             32 |         1.33 |
+|  clk_IBUF_BUFG | u_regs/start_pend_reg_0           | u_regs/rst_n               |                8 |             32 |         4.00 |
+|  clk_IBUF_BUFG | u_regs/start_pend_reg_rep_2       | u_regs/rst_n               |                8 |             32 |         4.00 |
+|  clk_IBUF_BUFG | u_ctrl/s_cur_addr[16]_i_1_n_0     |                            |               12 |             34 |         2.83 |
+|  clk_IBUF_BUFG | u_ctrl/s_span0_i_1_n_0            |                            |               20 |             34 |         1.70 |
+|  clk_IBUF_BUFG | u_ctrl/row_cnt[15]_i_2_n_0        |                            |               13 |             35 |         2.69 |
+|  clk_IBUF_BUFG | u_ctrl/s2_is_noop                 |                            |               12 |             36 |         3.00 |
+|  clk_IBUF_BUFG |                                   |                            |               26 |             48 |         1.85 |
+|  clk_IBUF_BUFG | u_ctrl/r_we_m1[15]_i_1_n_0        |                            |               25 |             68 |         2.72 |
+|  clk_IBUF_BUFG | u_ctrl/imin[15]_i_1_n_0           |                            |               30 |             80 |         2.67 |
+|  clk_IBUF_BUFG | u_ctrl/r_cmd[0]                   |                            |               85 |            210 |         2.47 |
++----------------+-----------------------------------+----------------------------+------------------+----------------+--------------+
+
+

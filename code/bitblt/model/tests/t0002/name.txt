@@ -1,0 +1,1 @@
+copy_diff_stride

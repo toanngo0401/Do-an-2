@@ -1,0 +1,45 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Sơ đồ kiến trúc tổng quát của hệ thống IRC, minh họa luồng dữ liệu đa nguồn từ các thực thể vô tuyến được xử lý đồng thời qua khối Sensing và Communications để hỗ trợ hệ sinh thái các ứng dụng thông minh trong mạng thế hệ mới.}}{10}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Sơ đồ minh họa luồng biến đổi tín hiệu từ phía phát đến phía thu dưới tác động tổng hợp của môi trường truyền dẫn và nhiễu.}}{16}{figure.caption.10}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Minh họa biểu diễn thời gian-tần số của: (a) WVD với hiện tượng nhiễu giao thoa chéo lấn át tín hiệu và (b) SPWVD đã triệt tiêu thành công các thành phần giao thoa.}}{25}{figure.caption.12}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {}}}{25}{figure.caption.12}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {}}}{25}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Cấu trúc tổng quát của mạng nơ-ron gồm tầng đầu vào, tầng ẩn và tầng đầu ra.}}{27}{figure.caption.14}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Cấu trúc tổng quát của mạng nơ-ron tích chập.}}{28}{figure.caption.15}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Minh họa nguyên lý tích chập theo chiều sâu và tích chập theo điểm.}}{30}{figure.caption.16}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Minh họa khối kết nối dư (trái) và kiến trúc mạng ResNet (phải).}}{31}{figure.caption.17}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Minh họa cơ chế Scaled Dot-Product Attention và Multi-head Self-Attention trong kiến trúc Transformer.}}{32}{figure.caption.18}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces Minh họa mô hình phân loại ảnh gồm khối trích xuất đặc trưng, khối phân loại và nhãn đầu ra.}}{35}{figure.caption.19}%
+\contentsline {figure}{\numberline {2.10}{\ignorespaces Kiến trúc tổng quan của mô hình WaveNet.}}{36}{figure.caption.20}%
+\contentsline {figure}{\numberline {2.11}{\ignorespaces Sơ đồ kiến trúc tổng thể của mạng RadComNet và chi tiết các khối chức năng.}}{38}{figure.caption.21}%
+\contentsline {figure}{\numberline {2.12}{\ignorespaces Sơ đồ kiến trúc mạng Vision Transformer. Hình vẽ thể hiện cơ chế nhúng mảnh ảnh (patch embedding) kết hợp mã hóa vị trí ở đầu vào, cùng với cấu trúc chi tiết của khối Transformer Encoder dựa trên cơ chế chú ý đa đầu.}}{39}{figure.caption.22}%
+\contentsline {figure}{\numberline {2.13}{\ignorespaces Kiến trúc tổng quan của mô hình VT-MCNet.}}{40}{figure.caption.23}%
+\contentsline {figure}{\numberline {2.14}{\ignorespaces Kiến trúc tổng quan của mô hình T2T-ViT với module Tokens-to-Token và backbone Transformer.}}{41}{figure.caption.24}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Tổng quan kiến trúc hệ thống radar-truyền thông tích hợp ứng dụng phân tích thời gian - tần số và học sâu để nâng cao độ ổn định trong phân loại dạng sóng.}}{45}{figure.caption.25}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Ảnh phổ của 12 loại điều chế tín hiệu khác nhau thu được qua phép biến đổi SPWVD.}}{47}{figure.caption.26}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Tổng quan về kiến trúc mạng DTANet, nổi bật với hai nhánh xử lý song song: Bộ trích xuất đặc trưng phần dư được hiệu chuẩn với (a) các khối SRes nhằm nắm bắt các chi tiết cục bộ, và Mạng Transformer chú ý tách rời với (b) các khối TE cùng (c) cơ chế DTA để trích xuất ngữ cảnh toàn cục.}}{49}{figure.caption.27}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Chi tiết nhánh CNN trong kiến trúc DTANet, tập trung làm rõ cấu trúc của bộ trích xuất đặc trưng cục bộ thông qua các khối phần dư SRes.}}{49}{figure.caption.28}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Chi tiết nhánh mạng Transformer trong kiến trúc DTANet, minh họa quá trình nhúng mảnh ảnh (patch embedding) và cấu trúc chi tiết của khối Transformer Encoder.}}{51}{figure.caption.29}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces So sánh giữa self-attention truyền thống và cơ chế DTA trong DTANet. Khác với self-attention thông thường xử lý token theo một cơ chế chú ý thống nhất, DTA phân rã quá trình attention thành ba nhánh chuyên biệt theo thời gian, tần số và kênh đặc trưng.}}{52}{figure.caption.30}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Tổng quan kiến trúc WaFormer: (a) Module ADA thực hiện trích xuất đặc trưng cục bộ theo trục. (b) Module WMAA đảm nhiệm mô hình hóa toàn cục thông qua các khối WaRo song song được định hướng bởi cơ chế WPE.}}{54}{figure.caption.31}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Minh họa chi tiết module WMAA trong WaFormer. Đặc trưng đầu vào được tách thành các chuỗi token theo trục thời gian và trục tần số, sau đó được xử lý bởi các khối WaRo nhằm mô hình hóa quan hệ dài hạn theo từng trục.}}{55}{figure.caption.32}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Minh họa sự khác biệt giữa (a) RoPE và (b) WPE. RoPE dùng thang vị trí tuyến tính với độ nhạy đồng đều, trong khi WPE học hàm biến dạng đơn điệu để tăng tập trung vào vùng phổ quan trọng và giảm ảnh hưởng nhiễu nền.}}{57}{figure.caption.33}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Tổng quan kiến trúc TFINet: (a) Module DTFE trích xuất đặc trưng nhánh kép (thời gian và tần số) tích hợp các khối tinh chỉnh trọng số RTW, CFW; (b) Khối PCA tăng cường chú ý không gian cấp độ mảnh (patch-level); và (c) Module TFSD lấy mẫu xuống thích ứng thời gian-tần số giúp giảm độ phân giải mà vẫn bảo toàn thông tin phân biệt.}}{60}{figure.caption.34}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Chi tiết module DTFE trong kiến trúc TFINet. Hình minh họa cơ chế trích xuất song song hai luồng thời gian - tần số và phóng to cấu trúc bên trong của các khối RTW, CFW với cơ chế nén và tái tạo đặc trưng trước khi đi qua khối PCA.}}{62}{figure.caption.35}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Sơ đồ đối chiếu kiến trúc giữa khối chú ý PCA đề xuất và các khối SE, CBAM. Hình minh họa sự khác biệt cốt lõi của PCA nằm ở bước trích xuất bản đồ tương quan $9 \times 9$ từ các mảnh ảnh lân cận $3 \times 3$ kết hợp với mạng nơ-ron đa tầng dùng chung (Shared MLP) trước khi phân bổ trọng số lên toàn bộ không gian đặc trưng $H \times W$.}}{63}{figure.caption.36}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Chi tiết kiến trúc của module TFSD, làm nổi bật cơ chế lấy mẫu xuống thông qua các nhánh tích chập nhóm song song và nhánh phần dư, phục vụ mục đích nén không gian và mở rộng kênh đặc trưng một cách hiệu quả.}}{65}{figure.caption.37}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Ảnh phổ của 12 loại điều chế tín hiệu khác nhau thu được qua phép biến đổi SPWVD.}}{71}{figure.caption.40}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Tổng quan về ma trận nhầm lẫn của: (a) mô hình DTANet, (b) mô hình WaFormer và (c) mô hình TFINet.}}{80}{figure.caption.44}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {}}}{80}{figure.caption.44}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {}}}{80}{figure.caption.44}%
+\contentsline {subfigure}{\numberline {(c)}{\ignorespaces {}}}{80}{figure.caption.44}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Độ chính xác phân loại của các mô hình dưới các mức Doppler khác nhau: (a) 0Hz, (b) 5Hz và (c) 70Hz, (d) 300Hz.}}{82}{figure.caption.45}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {}}}{82}{figure.caption.45}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {}}}{82}{figure.caption.45}%
+\contentsline {subfigure}{\numberline {(c)}{\ignorespaces {}}}{82}{figure.caption.45}%
+\contentsline {subfigure}{\numberline {(d)}{\ignorespaces {}}}{82}{figure.caption.45}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Phân tích sự đánh đổi giữa hiệu năng phân loại và tài nguyên hệ thống của ba kiến trúc đề xuất. Mức độ phức tạp tính toán được trực quan hóa thông qua độ lớn của các điểm biểu diễn.}}{84}{figure.caption.46}%
+\addvspace {10\p@ }

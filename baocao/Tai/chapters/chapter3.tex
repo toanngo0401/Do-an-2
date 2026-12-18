@@ -1,0 +1,519 @@
+\chapter{XÂY DỰNG MÔ HÌNH PHÂN LOẠI}
+\section{YÊU CẦU CỦA BÀI TOÁN}
+
+Để thực hiện bài toán phân loại dạng sóng radar-truyền thông, các phương pháp đề xuất cần đáp ứng một số yêu cầu cơ bản về xử lý tín hiệu, khả năng nhận dạng và hiệu quả tính toán. Các yêu cầu này là cơ sở để xây dựng kiến trúc, lựa chọn mô hình học sâu và đánh giá mức độ hiệu quả của các phương pháp được đề xuất.
+
+\textbf{Năng lực biểu diễn tín hiệu trong miền thời gian-tần số} -- yêu cầu đầu tiên của quy trình xử lý là chuyển đổi tín hiệu thu được trong miền thời gian sang dạng biểu diễn phù hợp cho mô hình học sâu. Do tín hiệu radar và truyền thông thường có đặc trưng thay đổi theo thời gian và tần số, việc sử dụng biểu diễn thời gian-tần số giúp làm rõ hơn các cấu trúc quan trọng của tín hiệu. Cụ thể, quy trình tiền xử lý cần có khả năng:
+\begin{itemize}
+	\item Chuyển đổi tín hiệu: Tín hiệu thu được tại máy thu được chuyển thành ảnh phổ bằng phương pháp SPWVD, nhằm mô tả sự phân bố năng lượng của tín hiệu theo cả thời gian và tần số.
+	\item Làm nổi bật đặc trưng dạng sóng: Ảnh phổ cần giữ được các đặc trưng quan trọng như vùng năng lượng, đường phổ, băng thông và sự biến thiên theo thời gian để hỗ trợ quá trình phân loại.
+\end{itemize}
+\textbf{Năng lực phân loại nhiều dạng sóng radar-truyền thông} -- yêu cầu cốt lõi của mô hình là nhận dạng chính xác lớp dạng sóng từ ảnh phổ đầu vào. Trong luận văn này, mô hình cần phân loại 12 lớp dạng sóng thuộc hai nhóm radar và truyền thông. Cụ thể:
+\begin{itemize}
+	\item Phân loại chính xác các dạng sóng: Mô hình cần nhận dạng chính xác các dạng sóng thuộc cả hai nhóm radar và truyền thông. Điều này đòi hỏi mô hình phải học được các đặc trưng phân biệt rõ ràng giữa các lớp, kể cả trong trường hợp một số dạng sóng có cấu trúc phổ tương đối gần nhau.
+	\item Gán nhãn dạng sóng: Với mỗi ảnh phổ đầu vào, mô hình cần dự đoán đúng nhãn tương ứng trong tập 12 lớp đã định nghĩa.
+\end{itemize}
+\textbf{Khả năng làm việc trong điều kiện kênh truyền phức tạp} -- trong môi trường vô tuyến thực tế, tín hiệu thu có thể bị ảnh hưởng bởi nhiễu, fading, dịch Doppler và các biến dạng kênh truyền. Do đó, các phương pháp đề xuất ấy cần duy trì hiệu quả phân loại trong nhiều điều kiện khác nhau. Cụ thể:
+\begin{itemize}
+	\item Khả năng chống nhiễu: Mô hình cần duy trì độ chính xác ổn định ở nhiều mức SNR, đặc biệt trong các kịch bản SNR thấp.
+	\item Khả năng phân biệt tín hiệu tương tự: Mô hình cần hạn chế nhầm lẫn giữa các dạng sóng có cấu trúc phổ gần giống nhau.
+	\item Khả năng khái quát hóa: Mô hình cần hoạt động ổn định trên tập kiểm tra, tránh phụ thuộc quá mức vào dữ liệu huấn luyện.
+\end{itemize}
+\textbf{Tối ưu hóa hiệu quả tính toán và tài nguyên} -- bên cạnh độ chính xác, mô hình cần có độ phức tạp phù hợp để hướng đến khả năng triển khai trong các hệ thống IRC và thiết bị tài nguyên hạn chế. Cụ thể, mô hình cần bảo đảm:
+\begin{itemize}
+	\item Giảm số lượng tham số: Mô hình cần có kích thước gọn nhẹ để giảm yêu cầu về bộ nhớ.
+	\item Giảm chi phí tính toán: Mô hình cần hạn chế FLOPs và độ phức tạp trong quá trình suy luận.
+	\item Rút ngắn thời gian suy luận: Mô hình cần có thời gian dự đoán thấp để phù hợp với các ứng dụng thời gian thực.
+	\item Cân bằng giữa độ chính xác và độ phức tạp: Mục tiêu của mô hình là duy trì sự cân bằng hợp lý giữa accuracy, parameters, FLOPs và latency.
+\end{itemize}
+
+
+\section{TỔNG QUAN KIẾN TRÚC HỆ THỐNG}
+Để đáp ứng các yêu cầu kỹ thuật đã đặt ra, luận văn xây dựng một luồng xử lý (pipeline) khép kín, đi từ bước thu nhận tín hiệu cho đến khâu phân loại cuối cùng. Trong môi trường vô tuyến thực tế, tín hiệu thường có tính chất phi tĩnh và đan xen lẫn nhau. Do đó, việc phân tích trực tiếp chuỗi biên độ theo thời gian 1D gặp rất nhiều hạn chế vì không thể hiện được sự biến thiên phức tạp của sóng. Để khắc phục, hệ thống thực hiện chuyển đổi tín hiệu sang không gian thời gian-tần số 2D. Phương pháp này giúp trực quan hóa phân bố năng lượng và làm rõ các đặc trưng quan trọng như độ dịch tần, mức độ trải phổ hay chu kỳ xung. Dựa trên dữ liệu 2D này, các mạng học sâu sẽ đóng vai trò là khối trích xuất đặc trưng tự động, phân tích cấu trúc tín hiệu và dự đoán chính xác lớp dạng sóng.
+
+Kiến trúc tổng quát của hệ thống được mô tả chi tiết trong Hình~\ref{IRC_system}, chia làm hai giai đoạn chính. Giai đoạn đầu tiên là truyền nhận và tiền xử lý tín hiệu. Các dạng sóng radar và truyền thông được phát qua môi trường vô tuyến, chịu ảnh hưởng của nhiễu, suy hao đa đường, dịch Doppler và các biến dạng kênh truyền. Tín hiệu sau đó được thu nhận tại khối thu cao tần và đưa vào khối phân tích thời gian-tần số. Tại đây, phương pháp SPWVD được sử dụng để chuyển tín hiệu thu thành ảnh phổ, giúp thể hiện rõ sự phân bố năng lượng của tín hiệu theo thời gian và tần số.
+Giai đoạn thứ hai là huấn luyện và phân loại bằng mô hình học sâu. Các ảnh phổ đã gán nhãn được dùng để huấn luyện mô hình nhằm học đặc trưng của từng dạng sóng. Khi có tín hiệu mới, hệ thống xử lý theo cùng quy trình và đưa ảnh phổ vào mô hình đã huấn luyện để dự đoán nhãn dạng sóng. Cách tổ chức này giúp bảo đảm tính thống nhất giữa huấn luyện và suy luận, đồng thời tạo cơ sở công bằng để đánh giá các mô hình theo độ chính xác, chi phí tính toán và thời gian suy luận.
+
+
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/IRC_system.pdf}
+	\caption{Tổng quan kiến trúc hệ thống radar-truyền thông tích hợp ứng dụng phân tích thời gian - tần số và học sâu để nâng cao độ ổn định trong phân loại dạng sóng.}
+	\label{IRC_system}
+\end{figure*}
+
+\section{PHƯƠNG PHÁP ĐỀ XUẤT}
+Dựa trên kiến trúc tổng quan đã trình bày, phương pháp đề xuất trong luận văn được xây dựng trên cơ sở tích hợp giữa xử lý tín hiệu thời gian--tần số và các kiến trúc học sâu chuyên biệt. Trong bài toán nhận dạng dạng sóng radar-truyền thông, tín hiệu thu thập thường mang tính phi tĩnh, với các đặc trưng biến thiên liên tục theo thời gian do tác động của kỹ thuật điều chế, hình dạng xung, hiệu ứng Doppler và các điều kiện kênh truyền. Việc chỉ phân tích tín hiệu dưới dạng chuỗi 1D trong miền thời gian sẽ khó phản ánh đầy đủ sự phân bố năng lượng theo tần số, đồng thời bỏ sót nhiều đặc tính động học quan trọng của dạng sóng. Ngược lại, khi chỉ xem xét phổ tần số một chiều, thông tin về sự thay đổi của tín hiệu theo thời gian lại không được bảo toàn. Vì vậy, cả biểu diễn thời gian và tần số một chiều đều chưa đủ để mô tả toàn diện bản chất của tín hiệu radar-truyền thông.
+
+Để khắc phục hạn chế này, tín hiệu được ánh xạ sang miền thời gian-tần số 2D thông qua phép biến đổi SPWVD. Biểu diễn hai chiều này cho phép đồng thời quan sát sự phân bố năng lượng theo cả thời gian và tần số, từ đó làm nổi bật các đặc trưng quan trọng như độ rộng phổ, tốc độ thay đổi tần số tức thời, vị trí các vùng năng lượng và cấu trúc cục bộ của tín hiệu. Nhờ khả năng bảo toàn đồng thời thông tin thời gian và tần số, ảnh phổ thời gian-tần số cung cấp một mô tả trực quan và giàu thông tin hơn đáng kể so với các biểu diễn một chiều truyền thống, tạo điều kiện thuận lợi cho quá trình trích xuất đặc trưng và nhận dạng dạng sóng bằng các mô hình học sâu.
+
+Từ nền tảng tiền xử lý chung này, luận văn không giới hạn ở một mô hình duy nhất mà mở rộng thành ba hướng tiếp cận kiến trúc khác nhau, nhằm giải quyết từng yêu cầu cụ thể của bài toán khi hướng đến triển khai thực tế:
+\begin{itemize}
+	\item Hướng tiếp cận thứ nhất--Kiến trúc DTANet: Hướng đến mục tiêu trích xuất toàn vẹn cả đặc trưng cục bộ và sự phụ thuộc tầm xa. Phương pháp này đề xuất một kiến trúc lai kết hợp giữa mạng CNN và Transformer. Đóng góp chính của DTANet là module Chú ý phân rã ba chiều, cho phép tính toán ma trận chú ý dọc theo ba luồng độc lập: trục thời gian (bám sát chu kỳ lặp), trục tần số (nhận diện dải sóng mang) và trục kênh (tinh chỉnh trọng số đặc trưng). Thiết kế này cải thiện đáng kể năng lực phân biệt các dạng sóng viễn thông có hình thái phổ tương đồng nhau.
+	\item Hướng tiếp cận thứ hai--Kiến trúc WaFormer: Tập trung xử lý nhược điểm của mạng CNN trong điều kiện nhiễu khắc nghiệt (mức SNR âm sâu). WaFormer là một mạng thuần Transformer được thiết kế với cơ chế Mã hóa vị trí biến dạng (Warped Positional Encoding -- WPE) làm nền tảng. Thông qua các hàm spline trơn đơn điệu, WPE tự động phân bổ lại không gian tọa độ, giảm thiểu sự tập trung ở các vùng nhiễu nền và định tuyến cơ chế tự chú ý (Self-Attention) vào các dải năng lượng chính. Giải pháp này cho phép mô hình liên kết các đoạn tín hiệu bị đứt gãy do suy hao đa đường, duy trì độ ổn định trong môi trường truyền dẫn kém.
+	\item Hướng tiếp cận thứ ba--Kiến trúc TFINet: Hướng đến việc giải bài toán hạn hẹp về tài nguyên phần cứng trên các thiết bị biên (IoT/Edge). Mô hình này loại bỏ các khối Transformer phức tạp, thay vào đó ứng dụng module Trích xuất thời gian-tần số kép (Dual-Temporal Frequency Extraction -- DTFE) với các nhân chập bất đối xứng ($1\times3$ và $3\times1$) nhằm cắt giảm chi phí phép toán. Bên cạnh đó, TFINet thay thế cơ chế Max-pooling truyền thống bằng kỹ thuật Giảm mẫu chọn lọc không gian (Time-Frequency
+	Selective Downsampling -- TFSD) thông qua tích chập phân nhóm có bước nhảy. Điều này giúp mạng thu nhỏ kích thước dữ liệu mà vẫn giữ được ranh giới biên của tín hiệu, đạt sự cân bằng giữa dung lượng mô hình và hiệu suất nhận dạng.
+\end{itemize}
+Nhìn chung, việc phát triển song song ba hướng tiếp cận kiến trúc đã thiết lập một khung giải pháp toàn diện và linh hoạt cho hệ thống cảm biến phổ vô tuyến. Thay vì áp dụng một mô hình cứng nhắc, hệ thống cho phép tùy biến lựa chọn thuật toán dựa trên các ràng buộc triển khai thực tế: ưu tiên năng lực bóc tách các dải phổ có độ tương đồng cao thông qua sự kết hợp đặc trưng cục bộ và tầm xa (DTANet), tối ưu hóa chi phí tính toán và không gian lưu trữ cho thiết bị biên (TFINet), hoặc nâng cao khả năng kháng nhiễu trong điều kiện kênh truyền phức tạp (WaFormer). Cách tiếp cận đa chiều này giúp luận văn đánh giá bài toán phân loại dạng sóng không chỉ qua lăng kính độ chính xác thuật toán, mà còn trên bình diện tính khả thi của các nguyên lý thiết kế hệ thống.
+\subsection{Mô hình tín hiệu và biểu diễn thời gian-tần số với SPWVD}
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/sample_images.eps}
+	\caption{Ảnh phổ của 12 loại điều chế tín hiệu khác nhau thu được qua phép biến đổi SPWVD.}
+	\label{sample_images}
+\end{figure*}
+Báo cáo này xem xét một hệ thống IRC, trong đó máy thu chịu trách nhiệm xử lý và nhận dạng các tín hiệu radar và truyền thông khác nhau. Tín hiệu phức thu được $y\left ( k \right )$ được mô hình hóa dưới dạng tích chập của tín hiệu phát $x\left ( k \right )$ với đáp ứng xung kênh truyền chưa biết $h\left ( k \right )$, chịu tác động của nhiễu AWGN $n\left ( k \right )$:
+\begin{equation}
+	z\left ( k \right )=x\left ( k \right )\ast h\left ( k \right )+n\left ( k \right ), 
+\end{equation}
+trong đó $k$ biểu thị chỉ số thời gian và $\ast$ là toán tử tích chập.  Mặc dù hệ thống hoạt động ở miền thời gian rời rạc, các phép phân tích thời gian - tần số thường được thiết lập thuận tiện hơn trong miền thời gian liên tục; do đó, tín hiệu liên tục tương ứng được ký hiệu là $z(t)$.
+
+Để quan sát sự biến thiên của phổ tín hiệu theo thời gian, phân bố WVD thường được sử dụng nhờ ưu điểm vượt trội về độ phân giải. Tuy nhiên, nhược điểm lớn nhất của WVD là dễ sinh ra hiện tượng nhiễu chéo (cross-term interference) khi xử lý các tín hiệu đa thành phần, điển hình là tín hiệu lẫn nhiễu $z(t) = s(t) + n(t)$. Lúc này, phép biến đổi WVD có dạng:
+\begin{equation}
+	\mathcal{W}_z(t, \omega) = \mathcal{W}_s(t, \omega) + \mathcal{W}_n(t, \omega) + 2\Re\{\mathcal{W}_{s,n}(t, \omega)\}.
+\end{equation}
+Thành phần nhiễu chéo $\mathtt{W}_{s,n}$ sinh ra từ phương trình trên có thể tạo ra các đỉnh năng lượng giả, làm lu mờ phân bố năng lượng thực (auto-terms) của tín hiệu $s(t)$ và nhiễu $n(t)$. Để giải quyết vấn đề này, thuật toán SPWVD được áp dụng nhằm triệt tiêu các thành phần nhiễu chéo. Phương pháp này thực hiện làm mượt tín hiệu một cách độc lập trên cả hai miền thời gian và tần số thông qua các hàm cửa sổ $\psi(\upsilon)$ và $\phi(\tau)$, với $\upsilon$ là biến làm mượt thời gian và $\tau$ là biến độ trễ:
+\begin{equation}
+	\mathcal{SPWVD}_s(t, \omega) = \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} \psi(\upsilon) \,\phi(\tau)\, s\left(t - \upsilon + \frac{\tau}{2}\right) s^*\left(t - \upsilon - \frac{\tau}{2}\right) e^{-j\omega\tau} d\upsilon d\tau.
+\end{equation}
+Nhờ cơ chế làm mượt kép này, nhiễu chéo được loại bỏ đáng kể, giúp hệ thống tái tạo được các ma trận ảnh phổ thời gian - tần số sạch và rõ nét. Hình~\ref{sample_images} minh họa trực quan các ảnh phổ thời gian - tần số SPWVD thu được, cho thấy rõ sự phân bố năng lượng đặc trưng của các chuẩn tín hiệu khác nhau. Việc giữ lại trọn vẹn các đặc trưng hình thái cốt lõi này chính là cơ sở quan trọng để các mạng học sâu phía sau có thể trích xuất và phân loại dạng sóng với độ chính xác cao.
+\subsection{DTANet: Học đặc trưng cục bộ-toàn cục cho ảnh phổ tương đồng}
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figs/architecture_DTANet.pdf}
+	\caption{Tổng quan về kiến trúc mạng DTANet, nổi bật với hai nhánh xử lý song song: Bộ trích xuất đặc trưng phần dư được hiệu chuẩn với (a) các khối SRes nhằm nắm bắt các chi tiết cục bộ, và Mạng Transformer chú ý tách rời với (b) các khối TE cùng (c) cơ chế DTA để trích xuất ngữ cảnh toàn cục.}
+	\label{architecture_DTANet}
+\end{figure*}
+Trong môi trường vô tuyến, nhiều chuẩn dạng sóng có cấu trúc phổ thời gian--tần số tương đồng cao, chẳng hạn như SSB-AM và DSB-AM, hoặc BPSK và QPSK. Dưới tác động của suy hao đa đường và nhiễu kênh truyền, những đặc trưng phân biệt này rất dễ bị suy giảm, làm tăng đáng kể tỷ lệ phân loại sai. Để giải quyết thách thức này, kiến trúc mạng lai DTANet~\cite{tran2025dtanet} được đề xuất. Điểm cốt lõi của mô hình là cơ chế xử lý song song, kết hợp năng lực trích xuất chi tiết cục bộ của mạng tích chập và khả năng nắm bắt sự phụ thuộc tầm xa của Transformer. Kiến trúc tổng quan của DTANet được minh họa trong Hình~\ref{architecture_DTANet}, trong đó hai nhánh CNN và Transformer được kết hợp nhằm khai thác đồng thời đặc trưng cục bộ và ngữ cảnh toàn cục trên ảnh phổ thời gian-tần số.
+
+\subsubsection{CNN: Trích xuất chi tiết hình thái cục bộ}
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figs/architecture_DTANet_CNN.pdf}
+	\caption{Chi tiết nhánh CNN trong kiến trúc DTANet, tập trung làm rõ cấu trúc của bộ trích xuất đặc trưng cục bộ thông qua các khối phần dư SRes.}
+	\label{nhanh_CNN_DTANet}
+\end{figure*}
+
+Nhánh CNN trong DTANet đóng vai trò là Bộ trích xuất đặc trưng phần dư (Calibrated-Residual Feature Extractor), có nhiệm vụ định vị và làm nổi bật các biến thiên ngắn hạn trên phổ đồ SPWVD. Đầu vào sau khi qua khối tiền xử lý để giảm không gian ảnh sẽ được đưa qua chuỗi bốn khối SRes (Hình~\ref{nhanh_CNN_DTANet}). Cải tiến của khối SRes so với mạng phần dư truyền thống là việc tích hợp thêm cơ chế Chú ý kênh (Squeeze-and-Excitation - SE). Cụ thể, với một ma trận đặc trưng đầu vào $\tF_{\mathrm{SRes}}^{in}$, dữ liệu sẽ đi qua các lớp tích chập trung gian, qua khối SE, và cuối cùng được cộng dồn với nhánh kết nối tắt để duy trì sự ổn định của luồng gradient trong quá trình huấn luyện. Quá trình tính toán này được biểu diễn qua phương trình:
+\begin{equation}
+	\tF_{\mathrm{SRes}}^{out} = \mathtt{ReLU}\left(\mathtt{SE}\left(\mathcal{C}_{3\times3}(\mathcal{F}_{3\times3}(\tF_{\mathrm{SRes}}^{in}))\right) + \mathcal{C}_{1\times1}(\tF_{\mathrm{SRes}}^{in})\right)
+\end{equation}
+trong đó, $\mathcal{F}_{3\times3}$ biểu diễn chuỗi các lớp tích chập, chuẩn hóa lô (Batch Normalization) và hàm kích hoạt; $\mathcal{C}$ là phép toán tích chập tiêu chuẩn; còn $\mathtt{SE}(\cdot)$ đại diện cho quá trình gộp trung bình toàn cục kết hợp với cơ chế cổng trọng số. Thông qua cơ chế SE, mạng có khả năng tự động hiệu chỉnh mức độ quan trọng của từng kênh đặc trưng. Quá trình này định hướng mô hình ưu tiên khai thác các dải phổ mang tính phân biệt cao, đồng thời hạn chế sự ảnh hưởng của các kênh chủ yếu chứa nhiễu nền vô ích. Khả năng tinh lọc thông tin này là cơ sở quan trọng giúp mô hình phân tách thành công các tín hiệu có cấu trúc phổ trùng lắp. Ở bước cuối, đầu ra của khối được truyền qua hàm kích hoạt ReLU nhằm tăng cường tính phi tuyến cho mạng.
+
+Tóm lại, sự kết hợp trong nhánh CNN giúp DTANet bảo toàn hiệu quả các biến thiên vi mô trên ảnh phổ. Đặc tính này mang ý nghĩa quyết định trong các kịch bản phân loại mà dạng sóng chỉ sai khác ở những chi tiết tinh vi, chẳng hạn như vị trí tập trung năng lượng, độ rộng băng tần, hay hình thái của đường bao phổ.
+\subsubsection{Transformer: Mô hình hóa quan hệ toàn cục kết hợp cơ chế DTA}
+Mặc dù nhánh CNN có khả năng khai thác tốt các đặc trưng cục bộ, vùng quan sát của nó vẫn bị giới hạn bởi kích thước trường tiếp nhận. Trong khi đó, một số dạng sóng radar--truyền thông không chỉ khác nhau ở từng vùng phổ nhỏ, mà còn khác nhau ở cách các vùng năng lượng phân bố và liên hệ với nhau trên toàn bộ mặt phẳng thời gian-tần số. Vì vậy, DTANet sử dụng thêm nhánh Transformer nhằm mô hình hóa ngữ cảnh toàn cục và các quan hệ dài hạn trên ảnh phổ, được thể hiện chi tiết ở Hình~\ref{nhanh_transformer_DTA}.
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/nhanh_transformer_DTA.pdf}
+	\caption{Chi tiết nhánh mạng Transformer trong kiến trúc DTANet, minh họa quá trình nhúng mảnh ảnh (patch embedding) và cấu trúc chi tiết của khối Transformer Encoder.}
+	\label{nhanh_transformer_DTA}
+\end{figure*}
+
+Trong nhánh này, ảnh phổ SPWVD được chia thành các patch không chồng lấn. Mỗi patch sau đó được ánh xạ tuyến tính thành một token đặc trưng và được cộng với embedding vị trí để bảo toàn thông tin không gian. Chuỗi token thu được được đưa vào các khối Transformer Encoder (TE) để học mối quan hệ giữa các vùng khác nhau trên ảnh phổ. Với đầu vào của một khối TE là $\tF_{\mathrm{TE}}^{in}$, quá trình xử lý có thể được biểu diễn như sau:
+\begin{subequations}
+    \begin{align}
+        %  \tF^{in}_\mathrm{DTA} &\;= \mathrm{ln} \left (\tF^{in}_\mathrm{TE} \right), \\
+         \tF^{int}_\mathrm{TE} &\;= \tF^{in}_\mathrm{TE} + \mathrm{DTA}\left(\mathrm{ln} \left(\tF^{in}_\mathrm{TE} \right) \right), \\
+        %  \tF^{in}_\mathrm{MLP} &\;= \mathrm{ln} \left (\tF^{int}_\mathrm{TE} \right), \\
+         \tF^{out}_\mathrm{TE} &\;= \tF^{int}_\mathrm{TE} + \mathrm{MLP}\left(\mathrm{ln} \left(\tF^{int}_\mathrm{TE} \right) \right),
+\end{align}
+\end{subequations}
+trong đó $\mathrm{ln}(\cdot)$ là phép chuẩn hóa lớp, $\mathrm{DTA}(\cdot)$ là cơ chế chú ý phân rã ba chiều, và $\mathrm{MLP}(\cdot)$ là khối truyền thẳng nhiều lớp dùng để biến đổi và tăng cường biểu diễn đặc trưng sau quá trình attention. Cụ thể, MLP gồm hai lớp kết nối đầy đủ (fully connected - fc) được ngăn cách bởi hàm kích hoạt Gaussian Error Linear Unit (GELU), giúp mô hình học được các quan hệ phi tuyến phức tạp giữa các đặc trưng. Quá trình này được biểu diễn như sau:
+\begin{equation}
+	\tF^{out}_\mathrm{MLP}= \mathrm{MLP} \left( \tF^{in}_\mathrm{MLP} \right)  =\mathrm{fc}\left(\mathtt{GELU} \left(\mathrm{fc}\left(\tF^{in}_\mathrm{MLP}\right)\right) \right).
+\end{equation}
+Thành phần quan trọng nhất trong nhánh Transformer là cơ chế Decoupled Three-Dimensional Attention (DTA). Khác với self-attention thông thường, vốn xử lý chuỗi token như một dãy một chiều, DTA khai thác trực tiếp cấu trúc hai chiều của ảnh phổ bằng cách tách quá trình attention thành ba hướng: thời gian, tần số và kênh đặc trưng, như minh họa trong Hình~\ref{DTA_technical}. Trước hết, các ma trận truy vấn ($\tQ$), khóa ($\tK$) và giá trị ($\tV)$ được tạo ra từ đầu vào:
+\begin{equation}
+    \tQ = \tF^{in}_\mathrm{DTA}\tW_Q,~\tK = \tF^{in}_\mathrm{DTA}\tW_K,~\tV = \tF^{in}_\mathrm{DTA}\tW_V,
+\end{equation}
+trong đó $\tW_Q$, $\tW_K$ và $\tW_V$ là các ma trận trọng số học được. Phép attention được tính theo công thức:
+\begin{subequations}
+\label{eq:general_attention}
+    \begin{align}
+         \tH_\ell &\;= \mathrm{softmax}\left(\frac{\tQ_\ell\tK^\mathrm{T}_\ell}{\sqrt{d}}\right) \tV_\ell,\\
+         \tF^{out} &\;= \mathrm{concat}\left(\tH^{1}_{\ell}; \tH^{2}_{\ell};...;\tH^i_{\ell} \right),
+\end{align}
+\end{subequations}
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figs/DTA_technical.pdf}
+	\caption{So sánh giữa self-attention truyền thống và cơ chế DTA trong DTANet. Khác với self-attention thông thường xử lý token theo một cơ chế chú ý thống nhất, DTA phân rã quá trình attention thành ba nhánh chuyên biệt theo thời gian, tần số và kênh đặc trưng.}
+	\label{DTA_technical}
+\end{figure*}
+trong đó $\tQ_\ell$, $\tK_\ell$, $\tV_\ell$ lần lượt là các ma trận Truy vấn, Khóa và Giá trị tương ứng với một nhánh $\ell$ cụ thể của cơ chế chú ý. $d=C_{out}/h$ là số chiều của mỗi đầu chú ý (attention head), với $h$ là số lượng đầu chú ý và $C_{out}$ là số chiều đặc trưng của mỗi token. Tiếp đó, DTA phân rã quá trình tính toán thành ba luồng song song, mỗi luồng áp dụng cơ chế chú ý này lên các đầu vào chuyên biệt tương ứng:
+\begin{itemize}
+	\item Width-wise Temporal Attention--WTA: Nhánh này chuyên biệt hóa việc mô hình hóa các phụ thuộc theo thời gian bằng cách tính toán sự chú ý giữa các token dọc theo trục ngang (tức là trục thời gian) của lưới ảnh phổ. Sự tập trung chuyên biệt này đóng vai trò then chốt trong việc nắm bắt các đặc trưng biến thiên theo thời gian của dạng sóng, điển hình như các mẫu quét tần số đặc thù trong tín hiệu radar. Đầu ra của nhánh này, $\tF^{out}_\mathrm{WTA}$, được tính toán theo phương trình (\ref{eq:general_attention}) bằng cách sử dụng các đầu vào đặc thù theo thời gian $\tQ_t, \tK_t, \tV_t$.
+	\item Height-wise Frequency Attention--HFA: Bổ trợ cho quá trình phân tích thời gian, nhánh này tập trung vào sự phụ thuộc không gian - tần số bằng cách chỉ tính toán sự chú ý giữa các token dọc theo trục dọc (tức là trục tần số). Điều kiện này cho phép mô hình học được các tương tác dựa trên tần số, một yếu tố cốt lõi để phân biệt các tín hiệu có sự khác biệt tinh vi về mặt phổ. Tương tự như trên, đầu ra $\tF^{out}_\mathrm{HFA}$ được tính toán dựa trên các đầu vào đặc thù theo tần số $\tQ_f, \tK_f, \tV_f$.
+	\item Channel Attention--CA: Hoạt động độc lập với cấu trúc lưới không gian, nhánh CA thực hiện tự động hiệu chỉnh mức độ quan trọng của các đặc trưng bên trong không gian nhúng của từng token. Nhánh này đóng vai trò như một cơ chế tinh chỉnh đặc trưng nhằm gia tăng tính chọn lọc và độ bền vững cho mô hình. Đầu ra của nó, $\tF^{out}_\mathrm{CA}$, cũng được tính toán theo phương pháp tương tự thông qua các đầu vào đặc thù theo kênh $\tQ_c, \tK_c, \tV_c$.
+\end{itemize}Bằng cách tính toán song song ba nhánh mang tính bổ trợ lẫn nhau, DTA thu được một biểu diễn đặc trưng đa chiều và mạnh mẽ. Đầu ra từ các nhánh này được nối ghép (concatenate) và đưa qua một lớp chiếu tuyến tính cuối cùng để tạo ra ma trận đặc trưng DTA tổng hợp:
+\begin{equation}
+	\tF^{out}_\mathrm{DTA} = \mathrm{concat} \left(\tF^{out}_\mathrm{WTA};\tF^{out}_\mathrm{HFA}; \tF^{out}_\mathrm{CA} \right) \tW_\mathrm{O},
+\end{equation}
+trong đó $\tW_\mathrm{O}$ là ma trận trọng số chiếu đầu ra có thể học. Từ cấu trúc trên, có thể thấy vai trò chính của nhánh Transformer là bổ sung khả năng mô hình hóa quan hệ toàn cục cho các đặc trưng cục bộ đã được học bởi nhánh CNN. Nếu nhánh CNN tập trung vào các chi tiết như biên phổ, vùng năng lượng hẹp và hình dạng đường phổ, thì nhánh Transformer cho phép mô hình đánh giá cách các vùng tín hiệu phân bố và liên hệ với nhau trên toàn bộ mặt phẳng thời gian--tần số. Sau khi hai nhánh hoàn tất quá trình trích xuất đặc trưng, đặc trưng cục bộ từ nhánh CNN và đặc trưng toàn cục từ nhánh Transformer được hợp nhất để tạo thành biểu diễn cuối cùng cho ảnh phổ. Biểu diễn này kết hợp cả thông tin chi tiết ở mức vi mô và quan hệ ngữ cảnh ở mức tổng thể, nhờ đó giúp mô hình có cơ sở phân loại đầy đủ hơn so với việc chỉ sử dụng một nhánh riêng lẻ.
+
+Đối với các dạng sóng có ảnh phổ tương đồng, sự khác biệt giữa các lớp có thể xuất hiện ở cả mức cục bộ và toàn cục. Ở mức cục bộ, đó có thể là vị trí vùng năng lượng, độ rộng băng tần hoặc hình dạng đường phổ. Ở mức toàn cục, đó có thể là xu hướng biến thiên theo thời gian, quy luật phân bố năng lượng theo tần số hoặc mối liên hệ giữa các vùng phổ rời rạc. Cơ chế DTA giúp mô hình khai thác các thông tin này theo ba hướng riêng biệt gồm thời gian, tần số và kênh đặc trưng, từ đó tạo ra biểu diễn phù hợp hơn với bản chất của ảnh phổ SPWVD.
+
+Như vậy, sức mạnh của DTANet không chỉ đến từ việc kết hợp CNN và Transformer, mà còn đến từ cách hai nhánh bổ sung cho nhau. Nhánh CNN bảo toàn các chi tiết hình thái cục bộ, trong khi nhánh Transformer cung cấp ngữ cảnh toàn cục và cơ chế DTA giúp phân tích ảnh phổ theo các chiều có ý nghĩa vật lý. Sự kết hợp này tạo cơ sở để DTANet nâng cao khả năng phân biệt các dạng sóng có cấu trúc phổ gần giống nhau, đặc biệt trong điều kiện tín hiệu bị ảnh hưởng bởi nhiễu và kênh truyền.
+
+\subsection{WaFormer: Mã hóa vị trí thích nghi cho ảnh phổ trong điều kiện SNR thấp}
+Từ hướng tiếp cận DTANet, có thể thấy việc kết hợp đặc trưng cục bộ và ngữ cảnh toàn cục là cần thiết để phân biệt các ảnh phổ có cấu trúc tương đồng. Tuy nhiên, trong điều kiện nhiễu mạnh, đặc biệt tại các mức SNR thấp, các đường phổ và vùng năng lượng đặc trưng có thể bị suy giảm, đứt gãy hoặc hòa lẫn với nhiễu nền. Khi đó, bài toán không chỉ dừng lại ở việc học quan hệ cục bộ-toàn cục, mà còn đặt ra yêu cầu mô hình phải biết tập trung vào những vùng thời gian-tần số còn mang thông tin phân biệt.
+
+Từ yêu cầu đó, WaFormer được xây dựng như một hướng tiếp cận tiếp theo nhằm cải thiện khả năng mô hình hóa vị trí trong Transformer. Khác với DTANet, vốn tập trung vào sự kết hợp giữa nhánh CNN và nhánh Transformer, WaFormer nhấn mạnh vào việc điều chỉnh độ nhạy vị trí của cơ chế attention trên ảnh phổ SPWVD. Ý tưởng chính là các vùng quan trọng trên ảnh phổ thường không phân bố đều: một số vùng chứa đường phổ, dải năng lượng hoặc mẫu biến thiên đặc trưng, trong khi các vùng khác chủ yếu chứa nhiễu hoặc thông tin ít liên quan. Do đó, mã hóa vị trí cố định có thể chưa đủ linh hoạt để giúp attention tập trung đúng vào các vùng tín hiệu quan trọng trong môi trường nhiễu.
+
+Để giải quyết vấn đề này, WaFormer kết hợp ba thành phần chính: module Anisotropic Depthwise Aggregation (ADA) để trích xuất đặc trưng cục bộ theo trục, Warped Monotonic Axial Attention (WMAA) để học quan hệ dài hạn theo thời gian và tần số, và Warped Positional Encoding (WPE) để biến đổi tọa độ vị trí một cách thích nghi. Cấu trúc tổng thể của mạng được sơ đồ hóa cụ thể tại Hình~\ref{architecture_waformer}.
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/architecture_waformer.pdf}
+	\caption{Tổng quan kiến trúc WaFormer: (a) Module ADA thực hiện trích xuất đặc trưng cục bộ theo trục. (b) Module WMAA đảm nhiệm mô hình hóa toàn cục thông qua các khối WaRo song song được định hướng bởi cơ chế WPE.}
+	\label{architecture_waformer}
+\end{figure*}
+
+\subsubsection{ADA: Trích xuất đặc trưng cục bộ theo trục thời gian-tần số}
+Trước khi đưa đặc trưng vào cơ chế attention, WaFormer sử dụng module ADA, được minh họa chi tiết tại Hình~\ref{architecture_waformer}(a), để tăng cường các cấu trúc cục bộ trên ảnh phổ. Khối này có nhiệm vụ tổng hợp các đặc trưng cục bộ theo các trục của ảnh phổ thời gian--tần số, từ đó làm nổi bật các cấu trúc tín hiệu quan trọng và hạn chế ảnh hưởng của nhiễu nền. Trước hết, đặc trưng đầu vào được chuẩn hóa bằng Root Mean Square normalization (RMS), sau đó được đưa qua ba nhánh tích chập sâu với các dạng kernel khác nhau nhằm khai thác ngữ cảnh cục bộ theo hướng thời gian, hướng tần số và vùng lân cận hai chiều. Tiếp theo, phép chiếu điểm ($1\times1$) kết hợp với hàm kích hoạt SiLU được sử dụng để trộn thông tin giữa các kênh và bổ sung tính phi tuyến. Kết nối residual được thêm vào nhằm duy trì sự ổn định của dòng đặc trưng trong quá trình huấn luyện.
+
+Quá trình xử lý trong module ADA được biểu diễn như sau:
+\begin{equation}
+  \tF_\mathrm{ADA}^{out} = \tF_\mathrm{ADA}^{in} + \mathtt{SiLU}(\mathcal{C}_{1\times1}(\mathcal{A}( \overbrace{\mathtt{RMS}(\tF_\mathrm{ADA}^{in})}^{\tX}))),
+\end{equation}
+trong đó:
+\begin{equation}
+ \mathcal{A}\left( \tX \right) = \frac{1}{3}\left(\mathcal{D}_{1\times5}\left( \tX \right)+\mathcal{D}_{5\times5}\left( \tX \right)+\mathcal{D}_{5\times1}\left( \tX \right)\right),
+\end{equation}
+Ở đây, $\mathcal{D}_{m\times n}$ biểu diễn phép tích chập sâu với kernel kích thước $m\times n$, $\mathcal{C}_{1\times1}$ là phép chiếu điểm dùng để trộn kênh, còn $\mathcal{A}(\cdot$) là phép tổng hợp ba nhánh tích chập. Với thiết kế này, ADA có thể khai thác các mẫu cục bộ nổi bật trên ảnh phổ, đồng thời làm giảm ảnh hưởng của nhiễu và bảo toàn cấu trúc hình học thời gian--tần số. Các đặc trưng sau ADA vì vậy trở nên ổn định hơn và phù hợp hơn cho giai đoạn mô hình hóa quan hệ dài hạn trong các khối Warped Monotonic Axial Attention (WMAA) phía sau.
+
+\subsubsection{WMAA và WaRo: Mô hình hóa quan hệ dài hạn theo trục}
+
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/WARO.pdf}
+	\caption{Minh họa chi tiết module WMAA trong WaFormer. Đặc trưng đầu vào được tách thành các chuỗi token theo trục thời gian và trục tần số, sau đó được xử lý bởi các khối WaRo nhằm mô hình hóa quan hệ dài hạn theo từng trục.}
+	\label{WARO}
+\end{figure*}
+Sau khi đặc trưng đã được tăng cường bởi module ADA, WaFormer sử dụng module WMAA, với kiến trúc luồng dữ liệu được phác họa ở Hình~\ref{WARO}, để mô hình hóa quan hệ dài hạn trên ảnh phổ. Khác với attention toàn phần tính toán trên toàn bộ mặt phẳng hai chiều, WMAA thực hiện attention theo từng trục không gian. Cách thiết kế này cho phép mô hình học các phụ thuộc dài hạn dọc theo trục thời gian và trục tần số, đồng thời vẫn bảo toàn cấu trúc hình học của ảnh phổ thời gian-tần số.
+Gọi tensor đặc trưng đầu vào là $\tF \in \mathbb{R}^{H \times W \times C}$. Trước hết, $\tF$ được chuẩn hóa bằng $\mathtt{RMS}$ theo chiều kênh. Sau đó, để thực hiện attention theo từng trục, tensor đặc trưng được phân tách theo hai hướng không gian và biến đổi thành hai chuỗi một chiều: $\tF^{(H)} \in \mathbb{R}^{H \times (WC)}$ và $\tF^{(W)} \in \mathbb{R}^{W \times (HC)}$. Trong đó, $\tF^{(H)}$ biểu diễn chuỗi đặc trưng theo trục dọc của ảnh phổ, tương ứng với hướng tần số, còn $\tF^{(W)}$ biểu diễn chuỗi đặc trưng theo trục ngang, tương ứng với hướng thời gian. Việc tách attention theo từng trục giúp mô hình khai thác riêng các quan hệ theo thời gian và theo tần số, thay vì xử lý toàn bộ ảnh phổ như một chuỗi token duy nhất.
+
+Trên các chuỗi đã được căn chỉnh theo trục này, WaFormer sử dụng cơ chế Warped Rotary (WaRo) để tính attention. WaRo có thể được xem là một cơ chế mã hóa vị trí theo trục, được áp dụng trước khi tính attention. Khác với Rotary Positional Encoding (RoPE)~\cite{su2024roformer} thông thường, vốn sử dụng chỉ số vị trí tuyến tính (i), WaRo thay thế chỉ số này bằng một hàm biến dạng đơn điệu có thể học: $u:[0,1]\mapsto[0,1]$. Hàm $u(\cdot)$ được học riêng theo từng trục và từng attention head, cho phép mô hình kéo giãn hoặc nén thang vị trí tùy theo sự phân bố của thông tin trên ảnh phổ. Nhờ đó, độ nhạy vị trí có thể được phân bổ nhiều hơn cho các vùng thời gian-tần số chứa cấu trúc tín hiệu quan trọng, trong khi vẫn bảo toàn thứ tự tương đối giữa các vị trí.
+Cụ thể, với mỗi trục thời gian hoặc tần số, đặc trưng đầu vào được sắp xếp lại thành chuỗi một chiều và đưa qua các phép chiếu tuyến tính để tạo các ma trận truy vấn, khóa và giá trị:
+\begin{equation}
+	\tQ = \tF_{\mathrm{WaRo}}^{in}\tW_Q,\quad
+\tK = \tF_{\mathrm{WaRo}}^{in}\tW_K,\quad
+\tV = \tF_{\mathrm{WaRo}}^{in}\tW_V.
+\end{equation}
+Trong đó, $\tF_{\mathrm{WaRo}}^{in}$ là chuỗi đặc trưng theo một trục của ảnh phổ, còn $\tW_Q$, $\tW_K$ và $\tW_V$ là các ma trận trọng số học được. Cách biểu diễn này tạo ra dạng multi-head attention theo từng trục, làm cơ sở để áp dụng mã hóa vị trí biến dạng và pha quay rotary lên $\tQ$ và $\tK$. Nhờ đó, attention trong WaFormer không chỉ học quan hệ giữa các token, mà còn điều chỉnh độ nhạy vị trí theo cấu trúc thực tế của ảnh phổ. Đây là điểm quan trọng giúp mô hình tập trung tốt hơn vào các vùng tín hiệu nổi bật, đặc biệt khi các đặc trưng phân biệt bị suy giảm hoặc đứt gãy trong điều kiện SNR thấp.
+
+\subsubsection{WPE: Mã hóa vị trí biến dạng đơn điệu}
+
+Thành phần cốt lõi đóng góp vào hiệu năng của WaFormer là cơ chế Mã hóa vị trí biến dạng WPE. Trong các kiến trúc Transformer thông thường, mã hóa vị trí thường được gán theo một thang đo cố định hoặc tuyến tính, như minh họa trong Hình~\ref{WPE_RoPE}(a). Phương pháp này không thực sự phù hợp với bản chất của ảnh phổ SPWVD, bởi các cấu trúc mang thông tin phân biệt như đường phổ, harmonic hoặc dải năng lượng thường chỉ tập trung tại một số dải tần hoặc khoảng thời gian nhất định. Nếu phân bổ độ nhạy vị trí một cách đồng đều, cơ chế attention có thể bị phân tán sang các vùng nhiễu nền hoặc vùng ít thông tin.
+WPE giải quyết vấn đề này bằng cách học một hàm biến đổi tọa độ đơn điệu cho từng trục không gian và từng đầu chú ý, như minh họa trong Hình~\ref{WPE_RoPE}(b). Hàm này cho phép mô hình tái phân bổ thang vị trí: kéo giãn các vùng chứa thông tin tín hiệu quan trọng để tăng độ nhạy vị trí, đồng thời nén các vùng ít thông tin hoặc nhiễu nền để giảm ảnh hưởng của chúng. Nhờ tính đơn điệu, quá trình biến dạng vẫn bảo toàn thứ tự tương đối giữa các vị trí trên trục thời gian hoặc tần số.
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/WPE_RoPE.pdf}
+	\caption{Minh họa sự khác biệt giữa (a) RoPE và (b) WPE. RoPE dùng thang vị trí tuyến tính với độ nhạy đồng đều, trong khi WPE học hàm biến dạng đơn điệu để tăng tập trung vào vùng phổ quan trọng và giảm ảnh hưởng nhiễu nền.}
+	\label{WPE_RoPE}
+\end{figure*}
+
+Cụ thể, với mỗi đầu chú ý $h$, WPE xây dựng một hàm biến dạng $u^{(h)}(x)$ trên miền tọa độ chuẩn hóa $x \in [0,1]$. Trước hết, từ các tham số học được $\tilde{s}^{(h)}$, các độ dài phân đoạn dương được tạo ra thông qua hàm $\mathtt{softplus}$ và chuẩn hóa để tổng bằng 1:
+\begin{equation}
+\label{eq:wpe_segment}
+    \hat{s}_j^{(h)} = \frac{\mathtt{softplus}\left(\tilde{s}^{(h)}_j\right)}{\sum_{r=1}^{\xi-1}\mathtt{softplus}\left(\tilde{s}^{(h)}_r\right)}, \qquad j=1,\ldots,\xi-1,
+\end{equation}
+trong đó $\xi$ là tổng số điểm nút (knots) của hàm spline. Các tọa độ nút sau đó được xác định thông qua phép cộng dồn (prefix sum) từ phương trình (\ref{eq:wpe_segment}):
+\begin{equation}
+\label{eq:wpe_knots}
+    y_0^{(h)} = 0, \quad y_k^{(h)} = \sum_{j=1}^{k}\hat{s}^{(h)}_j, \qquad k=1,\ldots,\xi-1.
+\end{equation}
+Cách thiết lập tại phương trình (\ref{eq:wpe_knots}) đảm bảo hàm biến dạng tuân thủ tính đơn điệu nghiêm ngặt:
+\begin{equation}
+\label{eq:wpe_monotonicity}
+    0 = y_0^{(h)} < y_1^{(h)} < \dots < y_{\xi-1}^{(h)} = 1.
+\end{equation}
+
+Đối với một vị trí chuẩn hóa bất kỳ $x \in [0,1]$, giá trị của hàm biến dạng được tính toán thông qua phép nội suy tuyến tính. Gọi $j$ là chỉ số phân đoạn và $w$ là trọng số nội suy:
+\begin{equation}
+\label{eq:wpe_interpolation_weights}
+    j = \left\lfloor (\xi-1)x \right\rfloor, \qquad w = (\xi-1)x - j,
+\end{equation}
+khi đó, tọa độ biến dạng được nội suy bởi:
+\begin{equation}
+\label{eq:wpe_warp_function}
+    u^{(h)}(x) = (1-w)y^{(h)}_j + w y^{(h)}_{j+1}.
+\end{equation}
+Sau khi thu được tọa độ biến dạng $u^{(h)}(x)$ từ phương trình~\eqref{eq:wpe_warp_function}, WaFormer tích hợp tọa độ này vào cơ chế mã hóa vị trí dạng quay. Về trực quan, Hình~\ref{WPE_RoPE} cho thấy khác biệt chính giữa RoPE và WPE: RoPE áp dụng pha quay trên chỉ số vị trí tuyến tính, trong khi WPE áp dụng pha quay trên tọa độ đã được biến dạng. Nhờ đó, attention có thể được định hướng tốt hơn đến các vùng thời gian--tần số chứa thông tin phân biệt. Với một vị trí không gian ban đầu $x_i$, đầu chú ý $h$, và cặp chiều không gian $m$, ma trận pha quay được xác định bởi:
+\begin{equation}
+\label{eq:waro_phase}
+    \Phi^{(h)}(i,m) = \lambda^{(h)} \, u^{(h)}(x_i) \, (L-1) \, \theta^{\frac{-2m}{d_h}}, \quad x_i = \frac{i}{L-1},
+\end{equation}
+trong đó $\lambda^{(h)}$ là hệ số co giãn chiều dài hiệu dụng học được, $\theta$ là hằng số cơ sở của RoPE, và $d_h$ là số chiều của mỗi đầu chú ý. 
+Pha quay $\Phi^{(h)}(i,m)$ sau đó được áp dụng để xoay từng cặp kênh liền kề của ma trận Truy vấn ($\tQ$) và Khóa ($\tK$). Cụ thể, đối với cặp phần tử $(q_{2m}, q_{2m+1})$, phép quay được thực thi như sau:
+\begin{equation}
+\label{eq:waro_rotation}
+    \begin{pmatrix} \tilde{q}_{2m} \\ \tilde{q}_{2m+1} \end{pmatrix} = \begin{pmatrix} \cos \Phi^{(h)}(i,m) & -\sin \Phi^{(h)}(i,m) \\ \sin \Phi^{(h)}(i,m) & \cos \Phi^{(h)}(i,m) \end{pmatrix} \begin{pmatrix} q_{2m} \\ q_{2m+1} \end{pmatrix}.
+\end{equation}
+Ma trận khóa $\tK$ cũng trải qua phép biến đổi đồng nhất như phương trình (\ref{eq:waro_rotation}) để tạo ra $\tilde{\tK}$. Mức độ tương quan (attention logits) sau đó được tính toán dựa trên các vector đã được nhúng vị trí biến dạng này, đồng thời tích hợp thêm một hệ số bias khoảng cách:
+\begin{equation}
+\label{eq:waro_attention_logits}
+      \tA^{(h)} = \frac{\tilde{\tQ}^{(h)}\,\big(\tilde{\tK}^{(h)}\big)^\top}{\sqrt{d_h}} + \overbrace{\left(-\,\alpha\,\lvert \Delta u_{pq} \rvert - \,\beta\,\lvert \Delta u_{pq} \rvert^{2}\right)}^{\tB^{(h)}_{\Delta u}(p,q)} ,
+\end{equation}
+Thành phần $\tB_{\Delta u}^{(h)}(p,q)$ đóng vai trò phạt các kết nối ảo ở khoảng cách xa trong không gian đã biến dạng, với chênh lệch tọa độ $\Delta u_{pq}$ giữa vị trí $p$ và $q$ được định nghĩa bằng:
+\begin{equation}
+\label{eq:waro_delta_u}
+    \Delta u_{pq} = u^{(h)}(x_p) - u^{(h)}(x_q),
+\end{equation}
+và $\alpha, \beta \ge 0$ là các trọng số học được. 
+Kết thúc quá trình tính toán, đặc trưng đầu ra của nhánh chú ý được trích xuất bằng hàm Softmax:
+\begin{equation}
+\label{eq:waro_softmax}
+    \tY^{(h)} = \mathtt{softmax}\left(\tA^{(h)}\right)\tV^{(h)}.
+\end{equation}
+Cuối cùng, ma trận từ tất cả các đầu chú ý được ghép nối và chiếu qua một lớp tuyến tính để tạo ra biểu diễn tổng hợp:
+\begin{equation}
+\label{eq:waro_output}
+    \tF_{\mathrm{WaRo}}^{out} = \mathtt{concat}\left(\tY^{(1)},\ldots,\tY^{(h)}\right)\tW_O.
+\end{equation}
+
+
+Nhờ vào cơ chế WPE, WaFormer không chỉ thiết lập được mối liên hệ toàn cục trên ảnh phổ mà còn học được cách điều chỉnh độ nhạy vị trí theo sự phân bố thực tế của tín hiệu. Trong điều kiện nhiễu cường độ cao ở ngưỡng SNR thấp, khi các đường biên năng lượng bị mờ nhạt hoặc phân mảnh rời rạc, cơ chế này đóng vai trò định hướng sự chú ý, thúc đẩy mô hình bám sát các manh mối thông tin còn sót lại và giảm thiểu tối đa sự phân tán vào vùng nhiễu nền.
+
+
+
+
+\subsection{TFINet: Khai thác đặc trưng thời gian-tần số hiệu quả với chi phí thấp}
+Thông qua hai hướng tiếp cận DTANet và WaFormer, luận văn đã lần lượt khảo sát hai vấn đề quan trọng trong phân loại dạng sóng radar-truyền thông. DTANet tập trung vào việc kết hợp đặc trưng cục bộ và ngữ cảnh toàn cục để phân biệt các ảnh phổ có cấu trúc tương đồng, trong khi WaFormer nhấn mạnh vai trò của mã hóa vị trí thích nghi trong điều kiện tín hiệu bị ảnh hưởng bởi nhiễu và suy hao kênh truyền. Tuy nhiên, khi xét đến khả năng triển khai trong các hệ thống IRC thực tế, đặc biệt trên thiết bị IoT hoặc các nút xử lý biên, hiệu quả tính toán trở thành một yêu cầu không thể bỏ qua.
+Mặc dù DTANet và WaFormer đã được thiết kế theo hướng tối ưu hơn so với các Transformer tiêu chuẩn, các mô hình này vẫn cần một lượng tài nguyên nhất định để vận hành các cơ chế attention, nhánh Transformer hoặc mã hóa vị trí. Trong các thiết bị có giới hạn về bộ nhớ, năng lượng và năng lực xử lý, chi phí tính toán lớn có thể làm tăng độ trễ suy luận và gây khó khăn cho các ứng dụng yêu cầu phản hồi thời gian thực. Do đó, bên cạnh độ chính xác, mô hình phân loại cũng cần một kiến trúc đủ gọn nhẹ để duy trì hiệu quả trong điều kiện tài nguyên hạn chế.
+
+Đây chính là động lực cho sự ra đời của TFINet (Time-Frequency Integration Network)~\cite{huynhthe2026temporal}--hướng tiếp cận thứ ba của luận văn. Khác với triết lý kết hợp của DTANet hay tái phân bổ tọa độ của WaFormer, TFINet theo đuổi chiến lược trích xuất đặc trưng tối giản nhưng có chủ đích. Mô hình này tập trung vào việc khai thác trực tiếp tính bất đối xứng của thông tin trên trục thời gian và trục tần số thông qua các khối xử lý nhẹ. Bằng cách loại bỏ sự phụ thuộc vào các ma trận tự chú ý cồng kềnh và thay thế bằng các cơ chế nhận thức thời gian-tần số hiệu quả hơn, TFINet kỳ vọng sẽ thiết lập một mức cân bằng mới giữa độ chính xác nhận dạng và chi phí tính toán. Kiến trúc tổng quát của mô hình được trình bày chi tiết tại Hình~\ref{TFINet_architecture}.
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/TFINet_architecture.pdf}
+	\caption{Tổng quan kiến trúc TFINet: (a) Module DTFE trích xuất đặc trưng nhánh kép (thời gian và tần số) tích hợp các khối tinh chỉnh trọng số RTW, CFW; (b) Khối PCA tăng cường chú ý không gian cấp độ mảnh (patch-level); và (c) Module TFSD lấy mẫu xuống thích ứng thời gian-tần số giúp giảm độ phân giải mà vẫn bảo toàn thông tin phân biệt.}
+	\label{TFINet_architecture}
+\end{figure*}
+
+
+\subsubsection{Module Trích xuất Đặc trưng Thời gian-Tần số Kép}
+
+Module DTFE được thiết kế chuyên biệt nhằm nâng cao năng lực phân tách của mạng nơ-ron thông qua việc trích xuất và tinh chỉnh các đặc trưng hai chiều, bao hàm cả động học thời gian (temporal dynamics) và các thành phần cấu trúc tần số (frequency components). Đầu ra từ lớp tích chập khởi tạo được đưa vào module DTFE đầu tiên, và các module tiếp theo được đặt xen kẽ ở các tầng sâu hơn của TFINet nhằm làm phong phú dần không gian biểu diễn đặc trưng. 
+Thông qua cấu trúc nhánh kép, DTFE có khả năng mô hình hóa các mẫu tín hiệu đa dạng và nhận diện những biến thiên vi mô—yếu tố tiên quyết để phân biệt các chuẩn dạng sóng trong điều kiện kênh truyền phức tạp. Vượt lên trên các phép trích xuất thông thường, DTFE gia tăng tính thích ứng cho mô hình bằng cách tích hợp cơ chế chú ý dựa trên tương quan vùng (patch-based attention), ép mạng phải hội tụ vào các khu vực chứa năng lượng tín hiệu trọng yếu. Khả năng này cho phép mô hình duy trì độ ổn định trước các biến dạng nhiễu thường gặp trong môi trường radar-truyền thông thực tế (được minh họa chi tiết tại Hình~\ref{TFINet_architecture}(a)).
+
+Để xử lý hiệu quả các biểu diễn đa tỷ lệ (multi-scale), kiến trúc đề xuất sử dụng bốn module DTFE, ký hiệu là $\tF_{\mathrm{DTFE}_i}$, với $i$ là chỉ số thứ tự của module. Mỗi khối $\tF_{\mathrm{DTFE}_i}$ đảm nhiệm việc trích xuất các đặc trưng thời gian và tần số mang tính bổ trợ lẫn nhau ở nhiều cấp độ trừu tượng, từ các vi cấu trúc chi tiết (fine-grained) đến các mẫu hình bao quát (high-level). Quá trình khởi chạy từ ma trận đặc trưng đầu vào $\tF^{in}_{\mathrm{DTFE}_1} \in \mathbb{R}^{H \times W \times C}$, được phân luồng vào cấu trúc nhánh kép. 
+
+Nhánh thứ nhất, gắn liền với khối Row-Temporal Weight (RTW), chuyên biệt hóa việc trích xuất đặc trưng thời gian bằng cách quét tín hiệu dọc theo trục thời gian để nắm bắt các quy luật biến thiên động. Song song đó, nhánh thứ hai tích hợp khối Column-Frequency Weight (CFW), tập trung phân tích không gian phổ để cô lập các dải tần số mang tính phân biệt cao. Sự vận hành đồng thời của hai luồng này kiến tạo nên một biểu diễn thời gian-tần số cực kỳ vững chắc. Quá trình tính toán được hệ thống hóa qua hệ phương trình:
+\begin{subequations}
+\label{eq:dtfe_branches}
+    \begin{align}
+        \tX'_t &= \mathtt{RTW}\left(\mathcal{F}_{3\times1}\left(\tF^{in}_{\mathrm{DTFE}_1}\right)\right), \\
+        \tX'_f &= \mathtt{CFW}\left(\mathcal{F}_{1\times3}\left(\tF^{in}_{\mathrm{DTFE}_1}\right)\right),
+    \end{align}
+\end{subequations}
+trong đó $\mathcal{F}_{m\times n}$ đại diện cho chuỗi toán tử gồm tích chập (conv), chuẩn hóa lô (bn), và hàm kích hoạt ReLU với kích thước nhân là $m \times n$. Các hàm $\mathtt{RTW}(\cdot)$ và $\mathtt{CFW}(\cdot)$ biểu diễn quá trình xử lý cốt lõi của từng khối tương ứng. Về mặt ý nghĩa, việc sử dụng các hạt nhân tích chập phi đối xứng ($3\times1$ và $1\times3$) không chỉ cắt giảm triệt để chi phí tính toán (FLOPs) mà còn duy trì nguyên vẹn độ phân giải không gian vật lý của tín hiệu. Cách thiết kế này ép các bộ lọc học cách bám sát theo các định hướng đặc thù của phổ đồ--chiều dọc cho tần số và chiều ngang cho thời gian.
+
+\textbf{Khối RTW: } Đây là thành phần chuyên trách nhằm gia cường khả năng phân tích thời gian. Chức năng cốt lõi của RTW là tự động gán trọng số và tinh chỉnh các luồng dữ liệu thời gian, làm nổi bật những mẫu biến thiên có giá trị phân biệt. Ban đầu, khối này đánh giá năng lượng kích hoạt cục bộ bằng cách tính chuẩn $\mathrm{L}_2$ dọc theo chiều kênh tại mọi tọa độ không gian của ma trận đầu vào $\tX_t$. Phép toán này tạo ra một tensor trọng số $\mathbf{W}_t \in \mathbb{R}^{H \times W \times 1}$ đóng vai trò như một bản đồ đo lường mức độ hiện diện của tín hiệu:
+\begin{equation}
+    \mathbf{W}_t\left[h, w, 1\right] = \sqrt{\sum_{c \, = \, 1}^{C} \tX_t\left[h, w, c\right]^2 },
+\end{equation}
+với chỉ số $\left[h,w,c\right]$ xác định một phần tử vô hướng tại tọa độ chiều cao $h$, chiều rộng $w$, và kênh $c$. Tensor trọng số này tiếp tục được chuẩn hóa thông qua hàm softmax dọc theo trục chiều cao (tương ứng trục tần số):
+\begin{equation}
+     \mathbf{W}^{n}_t\left[h, w, 1 \right]= \frac {\exp \left(\mathbf{W}_t\left[h, w, 1\right]\right)}{\sum_{h'\,=\,1}^{H} \exp \left(\mathbf{W}_t[h', w, 1] \right)}, 
+\end{equation}
+với $h'$ là biến chạy dọc theo trục $H$. Về mặt vật lý, phép chuẩn hóa này chuyển đổi bản đồ năng lượng thô thành một phân phối xác suất. Nó ép mô hình phải đối chiếu toàn bộ các dải tần số tại cùng một thời điểm $w$, từ đó tìm ra dải tần mang năng lượng tập trung nhất. Bước này tương ứng với vùng \textit{Norm} trong Hình~\ref{DTFE}, nơi bản đồ đặc trưng đầu vào được chuyển thành bản đồ trọng số thông qua chuẩn $\mathrm{L}_2$ theo chiều kênh. Các trọng số $\mathbf{W}^{n}_t$ sau đó được nhân phần tử với $\tX_t$, đóng vai trò như một bộ lọc mềm để ức chế nhiễu nền và khuếch đại các động học thời gian hữu ích. Bản đồ sau khuếch đại được nén dọc theo chiều cao để tạo thành một biểu diễn cô đặc $\mathbf{C}_t \in \mathbb{R}^{1 \times W \times C}$. Để đảm bảo sự ổn định số học, quá trình nén này được định chuẩn bởi tổng các trọng số:
+\begin{equation}
+\mathbf{C}_t[1, w, c] = \frac{\sum_{h\,=\,1}^{H} \overbrace{\tX_t\left[h, w, c\right] \odot \mathbf{W}^{n}_t\left[h, w, 1\right]}^{\text{weighted feature}}}{\sum_{h\,=\,1}^{H} \mathbf{W}^{n}_t\left[h, w, 1\right]},
+\end{equation}
+trong đó $\odot$ là phép nhân Hadamard. Ma trận $\mathbf{C}_t$ thâu tóm toàn bộ thông tin của trục $H$ vào một hàng duy nhất, lưu giữ trọn vẹn đặc trưng thời gian cốt lõi, tương ứng với vùng \textit{Compression} trong Hình~\ref{DTFE}. Phép toán này loại bỏ mạnh mẽ sự dư thừa không gian nhưng không làm mất mát bản chất tín hiệu. Ở bước cuối, ma trận nén $\mathbf{C}_t$ được tái cấu trúc dọc theo trục chiều cao để khôi phục cấu trúc không gian 2D, tạo ra đầu ra $\tX_t' \in \mathbb{R}^{H \times W \times C}$:
+\begin{equation}
+    \tX'_t\left[h, w, c\right] = \mathbf{C}_t\left[1, w, c\right].
+\end{equation}
+Quá trình phục nguyên này đảm bảo rằng các đặc trưng thời gian đã được tinh lọc sẽ được lan truyền đồng nhất qua tất cả các hàng, chuẩn bị sẵn sàng cho giai đoạn hội tụ đặc trưng tiếp theo.
+
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=0.9\textwidth]{figs/DTFE.pdf}
+	\caption{Chi tiết module DTFE trong kiến trúc TFINet. Hình minh họa cơ chế trích xuất song song hai luồng thời gian - tần số và phóng to cấu trúc bên trong của các khối RTW, CFW với cơ chế nén và tái tạo đặc trưng trước khi đi qua khối PCA.}
+	\label{DTFE}
+\end{figure*}
+
+\textbf{Khối CFW: }Hoạt động song hành cùng RTW, như minh họa ở nhánh dưới của Hình~\ref{DTFE}, khối CFW áp dụng một chu trình tương tự nhưng được xoay trục để chuyên biệt hóa cho chiều tần số (trục chiều rộng $W$). Từ ma trận đầu vào $\tX_f$, một tensor $\mathbf{W}_f \in \mathbb{R}^{H \times W \times 1}$ được khởi tạo thông qua chuẩn $\mathrm{L}_2$ trên không gian kênh, tiếp nối bởi hàm softmax dọc theo trục chiều rộng để tạo ra $\mathbf{W}^{n}_f$. Hệ trọng số này được nhân với $\tX_f$ trước khi được tổng hợp theo dạng cột, kiến tạo nên một biểu diễn tần số cô đặc $\mathbf{C}_f \in \mathbb{R}^{H \times 1 \times C}$:
+ \begin{equation}
+\mathbf{C}_f[h, 1, c] = \frac{\sum_{w\,=\,1}^{W} \tX_f\left[h, w, c\right] \odot \mathbf{W}^{n}_f\left[h, w, 1\right]}{\sum_{w\,=\,1}^{W} \mathbf{W}^{n}_f\left[h, w, 1\right]}.
+ \end{equation}
+Trục chiều rộng sau đó được khôi phục bằng cách nhân bản $\mathbf{C}_f$, định hình nên đầu ra cuối cùng $\tX_f' \in \mathbb{R}^{H \times W \times C}$. Nếu RTW quét dọc theo tần số để tìm kiếm sự biến thiên của thời gian, thì CFW lướt qua trục thời gian để nắm bắt tính ổn định hình thái của các đường phổ. 
+
+Sau khi hai luồng trích xuất hoàn tất nhiệm vụ, mạng dung hợp hai ma trận này thông qua toán tử ghép nối. Sự hợp nhất này đối chiếu và đồng bộ hóa các manh mối thời gian và tần số, tạo tiền đề để nhận diện các mẫu tín hiệu có tính chất xen phủ phức tạp. 
+
+\textbf{Khối Patch Correlation Attention -- PCA: }Đóng vai trò chốt chặn cuối cùng trong module DTFE, khối PCA được thiết kế để tinh chỉnh toàn diện bản đồ đặc trưng. Khác với các cơ chế chú ý kênh đơn thuần như SE~\cite{hu2018squeeze} hay cơ chế chú ý không gian-kênh kết hợp như  Convolutional Block Attention Module (CBAM)~\cite{woo2018cbam}, khối PCA áp dụng một triết lý hoàn toàn khác biệt. Cụ thể, sự khác biệt trong luồng dữ liệu và cơ chế hoạt động của ba khối này được minh họa chi tiết và so sánh trực quan tại Hình~\ref{fig:comparison_pca}. Khối SE chỉ thực hiện gộp toàn cục ngay từ bước đầu tiên, dẫn đến việc đánh mất hoàn toàn ngữ cảnh không gian cục bộ (local patch context). Trong khi đó, khối CBAM cố gắng khắc phục bằng cách nối tiếp một nhánh chú ý không gian (Spatial Attention) thông qua các phép tích chập $7\times7$ và gộp cực đại, điều này gián tiếp mô hình hóa quan hệ lân cận nhưng lại làm tăng đáng kể chi phí tính toán. Trái ngược với hai phương pháp trên, khối PCA đề xuất không cố gắng xây dựng một bản đồ không gian độc lập, mà sử dụng tương quan cục bộ (local patch correlations) để hiệu chỉnh trực tiếp tầm quan trọng của từng kênh đặc trưng. Ý nghĩa sâu xa của PCA nằm ở việc nó đánh giá xem một kênh có thực sự chứa cấu trúc tín hiệu liền mạch hay không dựa trên ngữ cảnh lân cận của nó. 
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=1\textwidth]{figs/PCA.pdf}
+	\caption{Sơ đồ đối chiếu kiến trúc giữa khối chú ý PCA đề xuất và các khối SE, CBAM. Hình minh họa sự khác biệt cốt lõi của PCA nằm ở bước trích xuất bản đồ tương quan $9 \times 9$ từ các mảnh ảnh lân cận $3 \times 3$ kết hợp với mạng nơ-ron đa tầng dùng chung (Shared MLP) trước khi phân bổ trọng số lên toàn bộ không gian đặc trưng $H \times W$.}
+	\label{fig:comparison_pca}
+\end{figure*}
+Để thu thập ngữ cảnh cục bộ này mà không cần dùng đến các lớp tích chập đắt đỏ như CBAM, ma trận $\tF^{in}_\mathrm{PCA}$ được phân tách thành một tập hợp các biểu diễn vùng thông qua toán tử dịch chuyển không gian:
+\begin{equation}
+\tP = \left[ \mathcal{S}(\Delta h_x, \Delta w_x)(\tF^{in}_\mathrm{PCA}) \right]_{x\,=\,1}^{9},  
+\end{equation}
+với các độ dời $\Delta h_x,\Delta w_x \in \{-1,0,1\}$. Chỉ số $x$ chạy từ 1 đến 9, đại diện cho 9 hướng dịch chuyển bao quanh một tọa độ trung tâm. Toán tử $\mathcal{S}(\cdot)$ tịnh tiến tensor theo các trục không gian tương ứng. Phép toán này không phát sinh tham số học mới, nhưng vẫn mô phỏng được cơ chế thu thập ngữ cảnh cục bộ của một cửa sổ trượt $3\times3$. Nhờ đó, PCA có thể khai thác tương quan lân cận với chi phí rất thấp, phù hợp với định hướng xây dựng TFINet như một kiến trúc gọn nhẹ cho các hệ thống IRC có tài nguyên tính toán hạn chế.
+
+
+Bằng cách xếp chồng các hướng dịch chuyển, ta thu được tensor $\tP\in \mathbb{R}^{H\times W\times C\times 9}$. Tại mỗi tọa độ không gian, một vector 9 chiều sẽ lưu giữ trọn vẹn đặc tính của vùng lân cận. Sự tương quan trung bình của vùng này được tính toán bằng cách lấy trung bình cộng:
+\begin{equation}
+    \tP_\mathrm{corr}\left[h, w, c \right] = \frac{1}{9} \sum_{x\,=\,1}^{9} \tP\left[h, w, c, x\right],
+\end{equation}
+với $\tP_\mathrm{corr} \in \mathbb{R}^{H \times W \times C}$ là bản đồ đáp ứng tương quan. Từ bản đồ này, khối PCA tính toán trọng số hiệu chỉnh kênh thông qua một chuỗi các phép biến đổi phi tuyến:
+\begin{equation}
+    \tF_\mathrm{att} = \mathcal{R}_\mathrm{repeat}\left(\sigma\left(\mathrm{fc} \left(\mathrm{ReLU}\left(\mathrm{fc}\left(\mathrm{gap}\left(\tP_\mathrm{corr}\right)\right)\right)\right)\right)\right),
+\end{equation}
+trong đó hàm $\mathrm{gap}(\cdot)$ chính là global average pooling tổng hợp toàn bộ thông tin không gian thành một vector đại diện kênh. Lớp mạng truyền thẳng-MLP với hai tầng fully-connected ($\mathrm{fc}$) kết hợp hàm ReLU và Sigmoid $\sigma(\cdot)$ sẽ tự động thiết lập một cơ chế tự kích hoạt: ức chế các kênh chứa bộ lọc nhiễu và mở cổng cho các kênh phản ứng mạnh với tín hiệu. Cuối cùng, hàm $\mathcal{R}_{\mathrm{repeat}}(\cdot)$ broadcast vector trọng số này trở lại không gian 2D, thực hiện phép nhân phần tử để hiệu chỉnh đặc trưng gốc:
+\begin{equation}
+    \tF^{out}_\mathrm{PCA} = \tF^{in}_\mathrm{PCA} \odot \tF_\mathrm{att}.
+\end{equation}
+Như vậy, PCA đóng vai trò hoàn thiện biểu diễn đặc trưng sau khi hai nhánh thời gian và tần số đã được hợp nhất. Thay vì chỉ dựa vào gộp toàn cục như SE hoặc tạo thêm một bản đồ chú ý không gian như CBAM, PCA sử dụng tương quan cục bộ giữa các vùng lân cận để sinh trọng số hiệu chỉnh kênh. Cách thiết kế này giúp mô hình giữ được ngữ cảnh thời gian-tần số quan trọng, đồng thời không làm tăng đáng kể số lượng tham số. Đây là điểm phù hợp với định hướng của TFINet: khai thác đặc trưng có chọn lọc nhưng vẫn duy trì chi phí tính toán thấp cho các hệ thống IRC triển khai trên thiết bị tài nguyên hạn chế.
+
+\subsubsection{Module giảm mẫu chọn lọc}
+Trong các mạng CNN, việc giảm kích thước bản đồ đặc trưng thường được thực hiện bằng các phép toán như Max-Pooling, Average-Pooling hoặc tích chập có bước trượt lớn. Các phương pháp này có ưu điểm là đơn giản, dễ triển khai và giúp giảm nhanh chi phí tính toán ở các tầng sâu. Tuy nhiên, đối với ảnh phổ SPWVD, việc giảm mẫu theo cách đồng đều có thể làm suy giảm những chi tiết nhỏ nhưng quan trọng, chẳng hạn như dải phổ hẹp, biên thời gian, vùng năng lượng cục bộ hoặc các cấu trúc tín hiệu có cường độ thấp. Đây lại là các dấu hiệu có giá trị phân biệt trong bài toán phân loại dạng sóng radar-truyền thông, đặc biệt khi các lớp tín hiệu có hình thái phổ gần giống nhau.
+Do đó, nếu chỉ sử dụng các phương pháp giảm mẫu truyền thống, mô hình có thể loại bỏ một phần thông tin cần thiết trước khi các tầng sâu kịp khai thác. Vấn đề này đặt ra yêu cầu cần có một cơ chế giảm mẫu phù hợp hơn với ảnh phổ thời gian-tần số: vừa làm giảm kích thước không gian để tiết kiệm chi phí tính toán, vừa giữ lại các đặc trưng cục bộ có giá trị phân loại.
+
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figs/TFSD.pdf}
+	\caption{Chi tiết kiến trúc của module TFSD, làm nổi bật cơ chế lấy mẫu xuống thông qua các nhánh tích chập nhóm song song và nhánh phần dư, phục vụ mục đích nén không gian và mở rộng kênh đặc trưng một cách hiệu quả.}
+	\label{TFSD}
+\end{figure*}
+
+Từ yêu cầu trên, TFINet sử dụng module TFSD, như thể hiện ở Hình~\ref{TFINet_architecture}. Trong kiến trúc TFINet, ba module TFSD được bố trí xen kẽ sau các khối DTFE, ngoại trừ khối DTFE cuối cùng. Vai trò của TFSD là giảm kích thước bản đồ đặc trưng theo hướng có chọn lọc, đồng thời hạn chế làm mất các cấu trúc thời gian-tần số quan trọng trên ảnh phổ. Cách thiết kế này phù hợp với định hướng của TFINet, vì mô hình không chỉ cần duy trì độ chính xác phân loại mà còn phải có số lượng tham số thấp và thời gian suy luận ngắn cho các kịch bản triển khai trên thiết bị biên.
+
+Khác với pooling hoặc một nhánh tích chập stride đơn, TFSD tách quá trình giảm mẫu thành hai nhánh xử lý song song. Một nhánh sử dụng tích chập nhóm $3\times1$ để khai thác đặc trưng theo một hướng của ảnh phổ, trong khi nhánh còn lại sử dụng tích chập nhóm $1\times3$ để khai thác hướng còn lại. Nhờ vậy, module có thể xem xét riêng các đặc trưng liên quan đến trục thời gian và trục tần số trước khi hợp nhất chúng lại. Quá trình giảm mẫu vì thế không chỉ là thao tác thu nhỏ không gian, mà còn là bước chọn lọc và bảo toàn thông tin có định hướng.
+Với đầu vào có kích thước ($H \times W \times C$), đầu ra của module TFSD thứ $i$ được xác định bởi:
+\begin{equation}
+\tF^{out}_{\mathrm{TFSD}_i}
+\in
+\mathbb{R}^{\frac{H}{2^{i}} \times \frac{W}{2^{i}} \times \left(C + iC\right)},
+\quad i = 1, 2, 3.
+\label{eq:TFSD}
+\end{equation}
+
+Phương trình~\ref{eq:TFSD} cho thấy mỗi module TFSD làm giảm một nửa kích thước không gian theo hai chiều, đồng thời tăng số kênh đặc trưng để bù lại khả năng biểu diễn. Đây là cách tổ chức thường gặp trong các mạng tích chập hiệu quả: khi độ phân giải không gian giảm, số kênh được tăng lên để mô hình có thể học các đặc trưng trừu tượng hơn nhưng vẫn kiểm soát được chi phí tính toán.
+
+Cho ma trận đầu vào $\tF^{in}_{\mathrm{TFSD}_1} \in \mathbb{R}^{H \times W \times C}$, hai nhánh giảm mẫu chính của TFSD được biểu diễn như sau:
+\begin{subequations}
+\begin{align}
+\tF^{1}_{\mathrm{TFSD}_1}
+&=
+\left \langle
+\mathcal{R}_{\mathrm{resize}}
+\left(
+\mathcal{G}_{3 \times 1}
+\left(
+\tF^{in}_{\mathrm{TFSD}_1}
+\right)
+\right)
+,
+\mathcal{R}_{\mathrm{resize}}
+\left(
+\mathcal{G}_{1 \times 3}
+\left(
+\tF^{in}_{\mathrm{TFSD}_1}
+\right)
+\right)
+\right \rangle
+\in
+\mathbb{R}^{\frac{H}{2}\times\frac{W}{2}\times 2C},
+\\
+\tF^{2}_{\mathrm{TFSD}_1}
+&=
+\mathcal{C}_{1 \times 1}
+\left(
+\left \langle
+\mathcal{C}_{1 \times 1}
+\left(
+\tF^{1}_{\mathrm{TFSD}_1}
+\right),
+\tF^{1}_{\mathrm{TFSD}_1}
+\right \rangle
+\right).
+\end{align}
+\end{subequations}
+
+Trong đó, $\mathcal{G}$ biểu thị chuỗi phép toán gồm tích chập nhóm, chuẩn hóa và ReLU; $\mathcal{C}_{1\times1}$ là tích chập điểm dùng để trộn thông tin giữa các kênh; $\mathcal{R}_{\mathrm{resize}}(\cdot)$ là thao tác căn chỉnh kích thước không gian; và $\langle \cdot \rangle$ là phép ghép đặc trưng theo chiều kênh. Việc sử dụng tích chập nhóm giúp giảm số phép toán so với tích chập đầy đủ, trong khi hai kernel bất đối xứng $3\times1$ và $1\times3$ giúp module khai thác đặc trưng theo hai hướng riêng biệt của ảnh phổ. Đây là điểm khác biệt quan trọng so với strided convolution thông thường, vốn thường dùng một kernel chung và chưa tách rõ vai trò của trục thời gian và trục tần số.
+Sau khi hai nhánh được ghép lại, TFSD sử dụng các phép tích chập $1\times1$ để tăng cường tương tác giữa các kênh. Bước này có ý nghĩa quan trọng vì tích chập nhóm tuy giúp giảm chi phí tính toán, nhưng cũng làm giảm mức độ trao đổi thông tin giữa các nhóm kênh. Do đó, các lớp $1\times1$ được đưa vào để khôi phục sự giao tiếp giữa các kênh và làm rõ hơn mối liên hệ giữa đặc trưng thời gian và đặc trưng tần số. Có thể xem đây là cơ chế hợp nhất quan hệ, giúp module không chỉ giảm mẫu mà còn học cách kết hợp các đáp ứng thời gian-tần số trước khi truyền sang tầng tiếp theo.
+
+Bên cạnh nhánh chính, TFSD còn sử dụng một nhánh kết nối tắt để giữ lại thông tin từ tầng trước. Nhánh này được điều chỉnh kích thước bằng tích chập $1\times1$ và thao tác resize:
+\begin{equation}
+\tF^{3}_{\mathrm{TFSD}_1}
+=
+\mathcal{R}_{\mathrm{resize}}
+\left(
+\mathcal{C}_{1 \times 1}
+\left(
+\tF^{in}_{\mathrm{TFSD}_1}
+\right)
+\right).
+\end{equation}
+Đầu ra cuối cùng của module TFSD được tính bằng:
+\begin{equation}
+\tF^{out}_{\mathrm{TFSD}_1}
+=
+\mathrm{BN}
+\left(
+\mathtt{ReLU}
+\left(
+\tF^{2}_{\mathrm{TFSD}_1}
++
+\tF^{3}_{\mathrm{TFSD}_1}
+\right)
+\right).
+\end{equation}
+Kết nối tắt trong phương trình trên giúp bảo toàn một phần thông tin ban đầu, đồng thời hỗ trợ quá trình truyền gradient ổn định khi mạng trở nên sâu hơn. Điều này đặc biệt cần thiết trong TFINet, vì các module DTFE và TFSD được lặp lại nhiều lần trong backbone. Nếu không có nhánh residual, quá trình giảm mẫu liên tiếp có thể làm đặc trưng bị suy giảm quá nhanh, khiến các tầng sâu khó học được biểu diễn có giá trị phân biệt.
+
+Như vậy, TFSD không đơn thuần là một lớp giảm kích thước không gian. Module này thực hiện đồng thời ba chức năng: giảm chi phí tính toán, bảo toàn thông tin quan trọng trên ảnh phổ, và tăng cường tương tác giữa đặc trưng thời gian-tần số. Đây là lý do TFSD phù hợp với hướng tiếp cận thứ ba của luận văn: xây dựng một mô hình gọn nhẹ, có tốc độ suy luận nhanh nhưng vẫn giữ được khả năng phân loại ổn định. Nhờ TFSD, TFINet có thể mở rộng độ sâu của mạng và tăng mức trừu tượng của đặc trưng mà không làm chi phí tính toán tăng quá lớn, qua đó đáp ứng tốt hơn yêu cầu triển khai trong các hệ thống IRC tài nguyên hạn chế.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage

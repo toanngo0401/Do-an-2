@@ -1,0 +1,105 @@
+\chapter{TỔNG QUAN}
+\section{GIỚI THIỆU}
+Trong những năm gần đây, sự phát triển mạnh mẽ của các hệ thống vô tuyến hướng tới thế hệ thứ sáu (6G), Internet vạn vật (IoT), phương tiện tự hành, thành phố thông minh và các nền tảng tính toán biên đã làm gia tăng đáng kể nhu cầu sử dụng phổ điện từ. Các ứng dụng hiện đại không chỉ yêu cầu truyền dữ liệu tốc độ cao và độ trễ thấp, mà còn cần khả năng cảm nhận môi trường một cách chính xác, liên tục và gần thời gian thực. Tuy nhiên, phổ tần vô tuyến là một tài nguyên hữu hạn, trong khi số lượng thiết bị và dịch vụ không dây ngày càng tăng. Điều này khiến môi trường điện từ trở nên đông đúc, biến động và dễ xảy ra chồng lấn giữa nhiều hệ thống cùng hoạt động trong các dải tần gần nhau hoặc dùng chung~\cite{tataria20216g,liu2022deep}. Đặc biệt, các hệ thống radar phục vụ giao thông, giám sát, định vị và quốc phòng hiện nay thường phải cùng tồn tại với các hệ thống truyền thông băng rộng, dẫn đến nguy cơ nhiễu tương hỗ ngày càng rõ rệt~\cite{zheng2019radar}. Trong trường hợp này, bức xạ radar công suất lớn có thể làm suy giảm chất lượng truyền thông, gây rớt gói tin hoặc tăng độ trễ, trong khi tín hiệu truyền thông có thể tạo ra nhiễu nền và làm giảm độ chính xác của các tác vụ phát hiện hoặc theo dõi mục tiêu của radar~\cite{sakhnini2025distributed}.
+
+Trước áp lực ngày càng lớn về phổ tần, hệ thống radar-truyền thông tích hợp (Integrated Radar-Communication -- IRC) đã nổi lên như một hướng tiếp cận quan trọng nhằm nâng cao hiệu quả sử dụng tài nguyên vô tuyến. Thay vì triển khai radar và truyền thông như hai hệ thống độc lập, IRC hướng đến việc chia sẻ phổ tần, phần cứng và tài nguyên xử lý để đồng thời phục vụ hai chức năng cảm nhận và truyền dữ liệu~\cite{huang2020majorcom,ahmed2024optimized}. Cách tiếp cận này đặc biệt phù hợp với các mạng không dây thế hệ mới, nơi thiết bị không chỉ cần truyền thông tin với tốc độ cao mà còn phải nhận thức được môi trường xung quanh để đưa ra các quyết định thích nghi~\cite{wei2023integrated}. Tuy nhiên, sự hội tụ giữa radar và truyền thông cũng đặt ra một yêu cầu nền tảng: hệ thống cần nhận biết chính xác các loại tín hiệu đang tồn tại trong môi trường vô tuyến. Khả năng phân loại dạng sóng cho phép thiết bị phân biệt giữa các tín hiệu radar và truyền thông, nhận diện đặc trưng điều chế hoặc mã hóa, từ đó hỗ trợ các cơ chế lựa chọn phổ, điều chỉnh tham số truyền, tránh nhiễu và tối ưu hóa quá trình cùng tồn tại~\cite{gupta2020blind}.
+
+Bài toán phân loại dạng sóng trong môi trường IRC không đơn thuần là nhiệm vụ nhận dạng tín hiệu trong điều kiện lý tưởng. Trên thực tế, tín hiệu thu được thường chịu ảnh hưởng của nhiễu nền, suy hao kênh truyền, đa đường, dịch Doppler và các biến động của môi trường lan truyền. Những yếu tố này có thể làm biến dạng cấu trúc tín hiệu, làm mờ các đặc trưng phân biệt và khiến nhiều dạng sóng có biểu hiện gần giống nhau, đặc biệt trong điều kiện tỷ số tín hiệu trên nhiễu thấp. Đồng thời, nhiều ứng dụng thực tế yêu cầu mô hình phân loại phải hoạt động gần thời gian thực trên các nền tảng có tài nguyên hạn chế như thiết bị biên, cảm biến IoT hoặc hệ thống nhúng trên phương tiện. Do đó, một phương pháp phân loại hiệu quả cần đáp ứng đồng thời nhiều yêu cầu: độ chính xác cao, khả năng bền vững trước nhiễu, tốc độ suy luận nhanh và độ phức tạp tính toán thấp. Các kỹ thuật chia sẻ phổ truyền thống dựa trên quy tắc cố định, mẫu tín hiệu định trước hoặc các cơ chế giảm nhiễu đơn giản thường khó đáp ứng các yêu cầu này trong những môi trường vô tuyến phức tạp và biến đổi nhanh~\cite{letaief2022edge,chen2022recent}.
+
+Sự phát triển của học sâu (DL) đã mở ra một hướng tiếp cận hiệu quả hơn cho bài toán nhận dạng và phân loại tín hiệu. Khác với các phương pháp dựa trên đặc trưng thủ công, các mô hình DL  có khả năng tự động học biểu diễn từ dữ liệu, nhờ đó thích nghi tốt hơn với sự thay đổi của môi trường và sự đa dạng của các dạng sóng~\cite{oshea2018over}. Trong đó, mạng nơ-ron tích chập (Convolutional Neural Network - CNN) đã chứng minh hiệu quả trong việc khai thác các đặc trưng cục bộ như biên, vùng năng lượng, cấu trúc hình thái và các mẫu không gian trên dữ liệu tín hiệu. Đối với bài toán radar-truyền thông, biểu diễn thời gian-tần số là một dạng dữ liệu đặc biệt phù hợp vì nó cho phép quan sát đồng thời sự biến thiên của tín hiệu theo thời gian và sự phân bố năng lượng theo tần số~\cite{lancho2025rf}. Thông qua ảnh thời gian--tần số, các đặc trưng như vệt phổ, độ rộng băng, tần số tức thời, sự dịch chuyển năng lượng và cấu trúc cục bộ của tín hiệu có thể được thể hiện rõ ràng hơn so với miền thời gian thuần túy.
+
+Trong số các phương pháp biểu diễn thời gian-tần số, phân bố giả Wigner-Ville làm mượt (Smoothed Pseudo Wigner-Ville Distribution - SPWVD) là một lựa chọn phù hợp cho bài toán phân loại dạng sóng radar-truyền thông nhờ khả năng tạo ra ảnh phổ có độ phân giải tốt và làm nổi bật cấu trúc năng lượng của tín hiệu. Trên nền tảng này, nhiều mô hình DL đã được đề xuất nhằm khai thác ảnh phổ cho nhiệm vụ phân loại. RadComNet là một ví dụ tiêu biểu khi kết hợp SPWVD với các khối tích chập nhẹ để đạt sự cân bằng giữa độ chính xác và độ phức tạp ~\cite{huynh-the2024improved}. WaveNet tiếp tục hướng đến thiết kế gọn nhẹ hơn thông qua các khối phần dư theo nhóm và cơ chế chú ý kênh bất đối xứng, qua đó cải thiện hiệu quả triển khai trong bài toán phân loại dạng sóng~\cite{huynh-the2024wavenet}. Mặc dù các mô hình này đã đạt được kết quả đáng chú ý, phần lớn các kiến trúc CNN vẫn chịu giới hạn bởi trường nhìn cục bộ. Điều này khiến mô hình khó nắm bắt đầy đủ các quan hệ phụ thuộc dài hạn giữa các vùng phổ xa nhau theo trục thời gian và tần số, đặc biệt khi các lớp dạng sóng có hình thái tương đồng hoặc khi nhiễu làm suy giảm các đặc trưng cục bộ~\cite{xu2020spatiotemporal}.
+
+Để khắc phục hạn chế của CNN thuần túy, các kiến trúc dựa trên cơ chế chú ý và Transformer đã được quan tâm nhờ khả năng mô hình hóa quan hệ toàn cục giữa các vùng dữ liệu. Vision Transformer (ViT) đã cho thấy tiềm năng của cơ chế self-attention trong các bài toán phân loại ảnh, vì mô hình có thể học quan hệ giữa các patch ở phạm vi rộng thay vì chỉ dựa vào trường nhìn cục bộ~\cite{dosovitskiy2021an}. Tuy nhiên, khi áp dụng vào ảnh phổ tín hiệu, các mô hình Transformer tổng quát thường gặp hai vấn đề. Thứ nhất, chi phí tính toán và bộ nhớ của self-attention tương đối lớn, gây khó khăn cho triển khai trên các nền tảng tài nguyên hạn chế. Thứ hai, ảnh phổ thời gian-tần số có cấu trúc khác với ảnh tự nhiên; các vệt năng lượng, sự dịch chuyển tần số và quan hệ theo trục thời gian--tần số mang ý nghĩa vật lý rõ ràng. Vì vậy, việc sử dụng trực tiếp các kiến trúc phân loại ảnh tổng quát chưa chắc khai thác tối ưu được đặc trưng miền của tín hiệu.
+
+Một số biến thể của Transformer đã được nghiên cứu nhằm cải thiện khả năng biểu diễn và giảm độ phức tạp. Chẳng hạn, T2T-ViT sử dụng cơ chế tổng hợp token để tăng khả năng nắm bắt cấu trúc cục bộ trước khi đưa vào backbone Transformer~\cite{yuan2021tokens}. Tuy nhiên, các cơ chế này vẫn chủ yếu được thiết kế cho ảnh tự nhiên và chưa thật sự thích nghi với các vùng đặc trưng thời gian--tần số phi đồng nhất của ảnh phổ tín hiệu. Bên cạnh đó, các kiến trúc lai CNN-Transformer được xem là một hướng tiếp cận triển vọng vì có thể kết hợp ưu điểm của CNN trong khai thác đặc trưng cục bộ với khả năng học ngữ cảnh toàn cục của Transformer. VT-MCNet là một ví dụ khi sử dụng khối nhúng đa nhân kết hợp với Transformer encoder để tăng khả năng học đặc trưng đa thang~\cite{dao2024vt-mcnet}. Dù vậy, các mô hình lai này vẫn cần được điều chỉnh sâu hơn theo đặc thù của bài toán radar-truyền thông, đặc biệt là trong điều kiện Signal-to-Noise ratio (SNR) thấp và khi yêu cầu triển khai trên thiết bị có tài nguyên tính toán hạn chế.
+
+Từ các phân tích trên, có thể thấy bài toán phân loại dạng sóng radar-truyền thông vẫn còn ba thách thức chính. Thứ nhất, mô hình cần phân biệt hiệu quả các dạng sóng có ảnh phổ tương đồng, trong đó sự khác biệt giữa các lớp có thể chỉ xuất hiện ở những chi tiết nhỏ hoặc ở quan hệ giữa các vùng phổ. Thứ hai, mô hình phải duy trì độ chính xác trong điều kiện SNR thấp, khi nhiễu làm mờ, phá vỡ hoặc biến dạng các cấu trúc thời gian-tần số quan trọng. Thứ ba, mô hình cần đủ gọn nhẹ để có thể triển khai trong các hệ thống thực tế, nơi độ trễ, bộ nhớ và chi phí tính toán là các ràng buộc quan trọng. Đây là động lực chính để luận văn này nghiên cứu và phát triển các kiến trúc DL chuyên biệt cho ảnh thời gian--tần số của tín hiệu radar-truyền thông.
+
+\section{MỤC TIÊU}
+
+Mục tiêu tổng quát của luận văn là nghiên cứu và xây dựng các mô hình DL hiệu quả cho bài toán phân loại dạng sóng radar-truyền thông dựa trên biểu diễn thời gian-tần số. Luận văn hướng đến việc cải thiện khả năng nhận dạng các dạng sóng khác biệt trong hệ thống IRC, đặc biệt trong những điều kiện tín hiệu bị ảnh hưởng bởi nhiễu, suy hao kênh truyền và sự tương đồng cao giữa các lớp dạng sóng. Bên cạnh độ chính xác phân loại, luận văn cũng chú trọng đến các yếu tố thực tiễn như độ bền vững ở mức SNR thấp, số lượng tham số, FLOPs và tốc độ suy luận, nhằm hướng tới khả năng triển khai trên các nền tảng có tài nguyên tính toán hạn chế.
+
+Để đạt được mục tiêu tổng quát trên, luận văn tập trung vào các mục tiêu cụ thể sau:
+\begin{itemize}
+    \item Đề xuất một kiến trúc DL có khả năng tăng cường phân biệt giữa các dạng sóng có hình thái phổ tương đồng trên ảnh thời gian-tần số. Trong bài toán phân loại dạng sóng radar-truyền thông, một số lớp tín hiệu có cấu trúc phổ khá gần nhau, khiến mô hình khó nhận biết nếu chỉ dựa vào các đặc trưng cục bộ đơn giản. Vì vậy, hướng nghiên cứu này tập trung kết hợp khả năng trích xuất chi tiết cục bộ của mạng tích chập với khả năng mô hình hóa ngữ cảnh rộng hơn của cơ chế chú ý. Thông qua đó, mô hình có thể khai thác đồng thời các vùng năng lượng nhỏ, biên phổ, cấu trúc hình thái cục bộ và mối quan hệ dài hạn giữa các vùng đặc trưng, từ đó cải thiện độ chính xác phân loại trong các trường hợp tín hiệu có biểu hiện gần giống nhau.
+
+    \item Nghiên cứu một hướng mô hình hóa đặc trưng nhằm cải thiện khả năng nhận dạng trong điều kiện SNR thấp, nơi tín hiệu thường bị nhiễu làm suy giảm mạnh và các đặc trưng phổ trở nên kém rõ ràng. Trong môi trường này, nhiễu có thể làm mờ các vệt năng lượng, phá vỡ cấu trúc thời gian-tần số và khiến nhiều dạng sóng trở nên khó phân biệt. Do đó, mục tiêu của hướng tiếp cận này là duy trì biểu diễn đặc trưng ổn định hơn khi ảnh phổ bị biến dạng bởi nhiễu, qua đó nâng cao độ bền vững của hệ thống phân loại trong các điều kiện tín hiệu khó.
+
+    \item Thiết kế một mô hình phân loại gọn nhẹ, hướng đến việc giảm số lượng tham số, FLOPs và thời gian suy luận nhưng vẫn duy trì độ chính xác cạnh tranh. Khác với các mô hình có kích thước lớn thường đạt hiệu quả cao nhưng khó triển khai trên thiết bị tài nguyên hạn chế, hướng tiếp cận này tập trung tối ưu sự cân bằng giữa hiệu năng và chi phí tính toán. Mô hình cần khai thác hiệu quả các đặc trưng thời gian-tần số cần thiết cho phân loại dạng sóng, đồng thời hạn chế các phép tính dư thừa trong quá trình suy luận. Nhờ đó, hướng nghiên cứu này phù hợp với các kịch bản yêu cầu xử lý nhanh, độ trễ thấp và khả năng triển khai trên các nền tảng biên hoặc thiết bị nhúng.
+
+    \item Thực hiện đánh giá và so sánh các mô hình đề xuất với các phương pháp tiên tiến hiện nay dựa trên nhiều tiêu chí khác nhau, bao gồm độ chính xác tại các mức SNR, độ chính xác trung bình, tốc độ suy luận, số phép tính FLOPs và kích thước mô hình. Việc đánh giá này không chỉ nhằm xác định mô hình nào đạt độ chính xác cao nhất, mà còn làm rõ ưu điểm riêng của từng hướng tiếp cận trong các điều kiện triển khai khác nhau. Cụ thể, luận văn phân tích khả năng bền vững trong điều kiện SNR thấp, mức độ cân bằng giữa đặc trưng cục bộ và ngữ cảnh toàn cục, cũng như hiệu quả tính toán của các kiến trúc gọn nhẹ. Qua đó, luận văn xác định mức độ phù hợp của từng hướng thiết kế đối với các yêu cầu khác nhau trong hệ thống IRC.
+
+\end{itemize}
+Thông qua các mục tiêu trên, luận văn kỳ vọng xây dựng được một hướng tiếp cận hiệu quả cho bài toán phân loại dạng sóng radar-truyền thông, trong đó các mô hình không chỉ đạt độ chính xác cao mà còn có khả năng hoạt động ổn định trong điều kiện nhiễu và phù hợp với yêu cầu triển khai thực tế.
+
+\section{PHƯƠNG PHÁP NGHIÊN CỨU}
+
+
+Phương pháp nghiên cứu của luận văn được xây dựng theo hướng kết hợp giữa phân tích lý thuyết, xử lý tín hiệu, thiết kế mô hình DL và đánh giá thực nghiệm. Quy trình nghiên cứu được triển khai theo các bước chính sau:
+
+\begin{itemize}
+\item \textbf{Khảo sát và phân tích các nghiên cứu liên quan:}
+Luận văn trước hết tiến hành khảo sát các công trình liên quan đến hệ thống IRC, bài toán phân loại dạng sóng, các phương pháp biểu diễn thời gian-tần số và các mô hình DL hiện đại. Nội dung khảo sát tập trung vào các hướng tiếp cận dựa trên CNN, Transformer, mô hình lai CNN-Transformer và các kiến trúc gọn nhẹ. Từ đó, luận văn xác định các hạn chế còn tồn tại của các phương pháp hiện có, bao gồm khả năng phân biệt các dạng sóng có hình thái phổ tương đồng, độ bền vững trong điều kiện SNR thấp và yêu cầu giảm chi phí tính toán cho triển khai thực tế.
+\item \textbf{Xây dựng quy trình xử lý tín hiệu đầu vào:}  
+Trong bài toán nhận dạng tín hiệu, chất lượng của dữ liệu đầu vào đóng vai trò quyết định đến khả năng trích xuất đặc trưng của mô hình DL. Do tín hiệu vô tuyến truyền qua kênh truyền thực tế thường bị biến dạng nghiêm trọng, luận văn không sử dụng trực tiếp chuỗi tín hiệu thô mà áp dụng kỹ thuật phân tích thời gian-tần số. Cụ thể, phương pháp SPWVD được lựa chọn làm công cụ tiền xử lý chủ đạo. So với các biến đổi truyền thống như Short-Time Fourier Transform (STFT) hay Wigner-Ville Distribution (WVD) tiêu chuẩn, SPWVD cho phép điều chỉnh các cửa sổ làm mượt độc lập trên cả hai trục thời gian và tần số. Phương pháp này cung cấp các ảnh phổ có độ phân giải cực cao, duy trì độ sắc nét của các vệt tín hiệu, đồng thời triệt tiêu hiệu quả các thành phần giao thoa nhiễu chéo. Các ảnh phổ SPWVD sau đó được chuẩn hóa về kích thước ma trận cố định và được sử dụng làm đầu vào trực tiếp cho các mạng học sâu.
+
+\item \textbf{Thiết kế các hướng kiến trúc học sâu:}  
+Trên cơ sở dữ liệu ảnh thời gian-tần số, luận văn nghiên cứu các kiến trúc học sâu theo ba định hướng chính. Hướng thứ nhất tập trung vào việc kết hợp đặc trưng cục bộ và ngữ cảnh toàn cục nhằm nâng cao khả năng phân biệt giữa các dạng sóng có cấu trúc phổ gần nhau. Hướng thứ hai chú trọng cải thiện khả năng nhận dạng trong điều kiện SNR thấp, nơi nhiễu làm suy giảm và biến dạng các đặc trưng phổ. Hướng thứ ba tập trung xây dựng mô hình gọn nhẹ, giảm số lượng tham số và FLOPs nhưng vẫn duy trì độ chính xác phân loại cạnh tranh.
+
+\item \textbf{Huấn luyện mô hình phân loại:}  
+Các mô hình được huấn luyện trên tập dữ liệu ảnh thời gian--tần số đã được chuẩn bị. Trong quá trình huấn luyện, mô hình học cách ánh xạ ảnh phổ đầu vào sang nhãn dạng sóng tương ứng. Hàm mất mát phân loại được sử dụng để tối ưu tham số mô hình, trong khi độ chính xác trên tập đánh giá được theo dõi nhằm kiểm tra khả năng học và khả năng tổng quát hóa của mô hình.
+
+\item \textbf{Đánh giá hiệu quả phân loại theo SNR:}  
+Sau khi huấn luyện, các mô hình được đánh giá trên nhiều mức SNR khác nhau để kiểm tra khả năng hoạt động trong các điều kiện tín hiệu từ nhiễu mạnh đến tín hiệu rõ. Độ chính xác tại từng mức SNR được sử dụng để phân tích độ bền vững của mô hình khi chất lượng tín hiệu thay đổi. Bên cạnh đó, độ chính xác trung bình được sử dụng để đánh giá hiệu quả phân loại tổng thể.
+
+\item \textbf{Phân tích khả năng nhầm lẫn giữa các lớp dạng sóng:}  
+Ma trận nhầm lẫn được sử dụng để quan sát chi tiết các cặp dạng sóng dễ bị phân loại sai. Phân tích này giúp làm rõ mức độ khó của bài toán, đặc biệt đối với các dạng sóng có hình thái phổ tương đồng hoặc bị biến dạng mạnh trong điều kiện nhiễu. Qua đó, luận văn đánh giá được khả năng phân biệt thực tế của từng hướng kiến trúc.
+
+\item \textbf{Đánh giá độ bền vững trước hiệu ứng Doppler:} 
+Luận văn xem xét khả năng duy trì hiệu năng của mô hình dưới tác động của các mức dịch tần Doppler khác nhau. Trong các kịch bản IRC thực tế như giao thông thông minh hay thiết bị bay không người lái (UAV), sự di chuyển tương đối với tốc độ cao giữa máy phát và máy thu sẽ làm co giãn và xô lệch cấu trúc vệt phổ của tín hiệu trên không gian thời gian-tần số. Tiêu chí này cho phép kiểm chứng năng lực của mạng nơ-ron trong việc học và trích xuất các đặc trưng bất biến qua đó khẳng định độ tin cậy và tính khả thi của mô hình khi triển khai trong các môi trường vô tuyến có tính di động cao.
+
+\item \textbf{So sánh với các mô hình tiên tiến hiện nay:}  
+Các mô hình đề xuất được so sánh với những mô hình tiên tiến hiện nay trên cùng các tiêu chí đánh giá, bao gồm độ chính xác theo SNR, độ chính xác trung bình, tốc độ suy luận, FLOPs và kích thước mô hình. Việc so sánh này giúp làm rõ ưu điểm của từng hướng tiếp cận, từ khả năng đạt độ chính xác cao, độ bền vững trong điều kiện SNR thấp đến hiệu quả triển khai trên nền tảng tài nguyên hạn chế.
+
+
+\end{itemize}
+
+Thông qua quy trình nghiên cứu trên, luận văn không chỉ kiểm chứng hiệu quả của các kiến trúc học sâu đối với bài toán phân loại dạng sóng radar-truyền thông, mà còn làm rõ vai trò của biểu diễn thời gian-tần số và thiết kế mô hình chuyên biệt trong việc nâng cao độ chính xác, khả năng chống nhiễu và hiệu quả tính toán.
+
+
+\section{GIỚI HẠN NGHIÊN CỨU}
+Mặc dù các kiến trúc học sâu được đề xuất trong luận văn đã giải quyết hiệu quả bài toán đánh đổi giữa độ chính xác phân loại và độ phức tạp tính toán, nghiên cứu này vẫn tồn tại một số giới hạn nhất định do rào cản về cơ sở vật chất và phạm vi giả định của bài toán. Cụ thể, các giới hạn nghiên cứu được xác định như sau:
+\begin{itemize}
+    \item Thứ nhất, về tập dữ liệu và tác động của phần cứng thực tế:
+Các mô hình trong nghiên cứu được huấn luyện và đánh giá chủ yếu dựa trên tập dữ liệu tín hiệu tổng hợp. Dù tập dữ liệu đã được mô phỏng với nhiều điều kiện kênh truyền vô tuyến phức tạp (như nhiễu trắng cộng AWGN, suy hao đa đường, và dịch tần Doppler), nó vẫn chưa phản ánh được toàn vẹn các biến dạng tín hiệu sinh ra từ các linh kiện phần cứng thực tế ở bộ thu/phát. Các yếu tố suy hao phi tuyến như mất cân bằng In-phase and Quadrature, nhiễu pha của bộ dao động, hay sự bão hòa của bộ khuếch đại công suất chưa được mô hình hóa triệt để. Điều này có thể tạo ra một độ lệch nhất định khi triển khai mô hình từ môi trường mô phỏng sang các thiết bị vô tuyến thực tế.
+    \item Thứ hai, về giả định kịch bản tín hiệu đơn lẻ:
+Nghiên cứu hiện tại đang giới hạn phạm vi ở cấp độ nhận thức tín hiệu cơ sở, tức là mô hình thực hiện phân loại một dạng sóng (radar hoặc truyền thông) duy nhất trong mỗi khung thời gian quan sát. Bài toán chưa đi sâu vào việc giải quyết các kịch bản tín hiệu chồng chéo (signal overlapping) hoặc nhiễu đồng kênh gay gắt  — nơi mà nhiều tín hiệu vô tuyến phát từ các nguồn khác nhau cùng tồn tại và trộn lẫn trong cùng một băng tần tại cùng một thời điểm.
+    \item Thứ ba, về đánh giá triển khai trên thiết bị biên thực tế:
+Tính ưu việt về chi phí tính toán của các mô hình đề xuất (như số lượng tham số, FLOPs, và tốc độ suy luận) hiện đang được đo lường và đối chuẩn trên các nền tảng máy tính tiêu chuẩn (PC/GPU). Nghiên cứu chưa thực hiện việc nhúng trực tiếp và đo lường mức tiêu thụ năng lượng thực tế hay độ trễ phần cứng trên các chip vi điều khiển giới hạn tài nguyên, các bộ xử lý tín hiệu số (DSP), hoặc mạch tích hợp chuyên dụng (FPGA) của các thiết bị IoT.
+
+\end{itemize}
+Nhìn chung, những giới hạn được xác định trong nghiên cứu này không chỉ làm rõ ranh giới ứng dụng của các mô hình hiện tại, mà còn tạo tiền đề vững chắc định hướng cho các nghiên cứu tiếp theo. Mục tiêu cốt lõi trong tương lai là tiếp tục nâng cao tính bền vững và khả năng khái quát hóa của thuật toán, qua đó hiện thực hóa việc triển khai các hệ thống nhận thức vô tuyến thông minh cho mạng IRC trên các thiết bị biên tài nguyên thấp trong kỷ nguyên 6G.
+
+
+
+
+
+
+
+\section{BỐ CỤC}
+Báo cáo khóa luận tốt nghiệp của tác giả bao gồm $5$ chương:
+\begin{itemize}
+    \item Chương 1: Tổng quan
+    \item Chương 2: Cơ sở lý thuyết
+    \item Chương 3: Xây dựng mô hình phân loại
+    \item Chương 4: Kết quả và thảo luận
+    \item Chương 5: Kết luận và hướng phát triển
+\end{itemize}
+\newpage
+
+
+
+
+
+
