@@ -1,9 +1,0 @@
-idx,name,cmd,rop,ck,pixel,cycles,skip
-0,copy,0,0,0,8000,8007,0
-1,fill,1,0,0,4800,4807,0
-2,sprite_colorkey,2,0,0,4096,4103,1647
-3,sprite_no_key,0,0,0,4096,4103,0
-4,xor,3,3,0,15000,30006,0
-5,clip_4_sides,1,0,0,4000,4007,0
-6,overlap_scroll,0,0,0,60000,60007,0
-7,not_dst,3,5,0,10800,21606,0
