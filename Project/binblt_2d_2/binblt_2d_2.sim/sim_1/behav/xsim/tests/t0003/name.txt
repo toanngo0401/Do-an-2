@@ -1,1 +1,0 @@
-copy_stride_2w
