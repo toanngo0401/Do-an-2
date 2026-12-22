@@ -1,0 +1,634 @@
+\chapter{THIẾT KẾ LÕI TĂNG TỐC BitBLT}
+
+\section{YÊU CẦU CỦA BÀI TOÁN}
+
+Từ phân tích ở Chương~1 và Chương~2, lõi BitBLT cần đáp ứng bảy yêu cầu:
+\begin{enumerate}
+  \item Tự xử lý các vùng ảnh chữ nhật trong framebuffer sau khi CPU cấu hình qua thanh ghi, không cần CPU can thiệp từng pixel.
+  \item Hỗ trợ sao chép khối (COPY), di chuyển khối có nguồn/đích chồng lấn, tô màu chữ nhật (FILL), Transparent Color Keying và các Raster Operation.
+  \item Cắt biên theo kích thước framebuffer, không tạo truy cập bộ nhớ ngoài phạm vi hợp lệ.
+  \item Tự tính địa chỉ pixel với stride độc lập giữa nguồn và đích; không giả định chiều rộng ảnh bằng stride.
+  \item Có thanh ghi trạng thái (STATUS) và bộ đếm hiệu năng (chu kỳ, pixel, đọc nguồn, đọc đích, ghi đích, pixel bị bỏ qua, chu kỳ chờ).
+  \item Không mặc định mọi lệnh đạt 1 pixel/chu kỳ; phải phân tích ảnh hưởng của kiến trúc BRAM (số cổng, độ trễ đọc) tới CPP của từng lệnh.
+  \item Kiểm chứng tự động được và tổng hợp được trên FPGA để báo cáo tài nguyên, đường tới hạn, $F_{\max}$ và thông lượng.
+\end{enumerate}
+
+\section{TỔNG QUAN KIẾN TRÚC HỆ THỐNG}
+
+Lõi được chia thành các khối tách biệt theo chức năng: giao tiếp thanh ghi, điều khiển luồng dữ liệu, tính toán logic và lưu trữ framebuffer (Hình~\ref{fig:arch}). Module đỉnh \code{bitblt_top} ghép năm khối chức năng và một bộ ghép kênh (MUX) phân quyền truy cập BRAM giữa bộ điều khiển và cổng host.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=7mm and 9mm,
+  blk/.style={draw, rounded corners=2pt, thick, align=center, minimum height=9mm, font=\footnotesize, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  barr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick}]
+  \node[blk, fill=gray!15] (cpu) {CPU /\\ Testbench};
+  \node[blk, fill=blue!10, right=of cpu, minimum width=26mm] (regs) {\texttt{bitblt\_regs}\\ thanh ghi cấu hình,\\ STATUS, xử lý START};
+  \node[blk, fill=orange!12, right=18mm of regs, minimum width=34mm, minimum height=30mm] (ctrl) {\textbf{\texttt{bitblt\_ctrl}}\\[2pt] FSM 7 trạng thái\\ Cắt biên\\ Hướng quét/chồng lấn\\ Địa chỉ 2D (MUL, ADDR)\\ Ống dẫn 3 tầng S0$\to$S1$\to$S2};
+  \node[blk, fill=blue!10, right=14mm of ctrl, yshift=9mm] (alu) {\texttt{bitblt\_rop\_alu}\\ 9 chế độ ROP};
+  \node[blk, fill=blue!10, right=14mm of ctrl, yshift=-9mm] (perf) {\texttt{bitblt\_perf}\\ 7 bộ đếm};
+  \node[blk, fill=gray!15, below=14mm of regs] (host) {Cổng host\\ host\_en, host\_we, ...};
+  \node[blk, fill=gray!15, below=14mm of ctrl, xshift=-20mm] (mux) {MUX\\ Host / Ctrl};
+  \node[blk, fill=red!10, right=10mm of mux, minimum width=40mm] (ram) {\texttt{fb\_ram\_tdp}\\ Port A: đọc nguồn\\ Port B: đọc/ghi đích};
+  \draw[barr] (cpu) -- (regs);
+  \draw[arr] (regs) -- node[above, font=\scriptsize]{cfg\_*, start} (ctrl);
+  \draw[barr] (ctrl.east |- alu) -- (alu);
+  \draw[arr] (ctrl.east |- perf) -- node[below, font=\scriptsize]{ev\_*} (perf);
+  \draw[arr] (host) -- (mux);
+  \draw[barr] (ctrl.south -| mux) -- node[right, font=\scriptsize]{a\_*, b\_*} (mux);
+  \draw[barr] (mux) -- (ram);
+\end{tikzpicture}}
+\caption{Sơ đồ khối kiến trúc tổng thể của lõi IP 2D BitBLT. Giá trị các bộ đếm trong \texttt{bitblt\_perf} được đọc ra qua \texttt{bitblt\_regs}.}
+\label{fig:arch}
+\end{figure}
+
+\begin{itemize}
+  \item \code{bitblt_regs}: tập thanh ghi cấu hình, giải mã xung START, quản lý cờ STATUS và đồng bộ việc chốt cấu hình.
+  \item \code{bitblt_ctrl}: máy trạng thái 7 trạng thái, mạch cắt biên, mạch chọn hướng quét và kiểm tra chồng lấn, bộ tạo địa chỉ 2D (phép nhân nằm ở trạng thái MUL) và ống dẫn pixel 3 tầng. Đây là khối lớn nhất (khoảng 450 dòng mã).
+  \item \code{bitblt_rop_alu}: khối tổ hợp thực hiện chín ROP trên từ 16 bit và chọn màu tô cho FILL.
+  \item \code{bitblt_perf}: bảy bộ đếm sự kiện 32 bit, xóa khi nhận lệnh mới và giữ giá trị sau DONE.
+  \item \code{fb_ram_tdp}: framebuffer True Dual-Port BRAM đồng bộ một xung nhịp, có thanh ghi ngõ ra (độ trễ đọc 2 chu kỳ).
+\end{itemize}
+
+Luồng làm việc của một lệnh gồm bốn bước. CPU ghi các thanh ghi cấu hình rồi ghi bit START; \code{bitblt_regs} phát xung \code{start_acc}; \code{bitblt_ctrl} chốt cấu hình, tính vùng hiệu dụng và địa chỉ đầu rồi đẩy từng pixel qua ống dẫn; cuối cùng cờ DONE được bật và CPU đọc STATUS cùng các bộ đếm.
+
+\section{THAM SỐ CẤU HÌNH VÀ GIAO DIỆN THANH GHI}
+\label{sec:regs}
+
+\subsection{Tham số cấu hình}
+
+Các tham số của lõi được liệt kê ở Bảng~\ref{tab:params}. Cần phân biệt hai cấu hình bộ nhớ. Trong \emph{mô phỏng}, testbench dùng mảng nhớ lớn gấp bốn lần khung hình ($4\times320\times240=307\,200$ từ) để cấp được nhiều vùng đệm nguồn/đích độc lập cho các test khác base, khác stride. Trong \emph{tổng hợp}, chỉ giữ đúng một khung hình (76\,800 từ) để vừa BRAM của thiết bị mục tiêu. Hai cấu hình dùng cùng RTL, chỉ khác tham số \code{MEM_DEPTH}; Vivado báo ``\texttt{fb\_ram\_tdp(DEPTH=307200,AW=19)}'' khi mô phỏng và \code{ADDR_W}=17 khi tổng hợp.
+
+\begin{table}[H]
+\centering
+\caption{Các tham số cấu hình của lõi IP.}
+\label{tab:params}
+\small
+\begin{tabular}{@{}L{3.4cm} L{3.2cm} L{6.0cm}@{}}
+\toprule
+Tham số & Giá trị & Ý nghĩa và phạm vi áp dụng \\ \midrule
+\code{PW} & 16 & Độ rộng pixel (RGB565). \\
+$W_{FB}\times H_{FB}$ & $320\times240$ (QVGA, 76\,800 pixel) & Dùng cho cả hồi quy, kiểm chứng trực quan và tổng hợp FPGA. \\
+\code{MEM_DEPTH} (mô phỏng) & $4\,W_{FB}H_{FB}=307\,200$ & Bốn khung hình để có nhiều vùng đệm độc lập. \\
+\code{MEM_DEPTH} (tổng hợp) & $W_{FB}H_{FB}=76\,800$ & Một khung hình, $76\,800\times16=1{,}23$\,Mbit, vừa BRAM của xc7z020. \\
+\code{ADDR_W} & $\lceil\log_2\code{MEM_DEPTH}\rceil$ & 19 bit (mô phỏng), 17 bit (tổng hợp). \\
+\code{CW} & 20 & Độ rộng số học có dấu của khối cắt biên. \\
+Tọa độ & 16 bit có dấu & Cho phép tọa độ âm để thử cắt biên trái/trên. \\
+Stride & 16 bit, $\ge W_{FB}$ & Không giả định $W=S$. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+CPU (hoặc testbench) điều khiển lõi qua một bus đồng bộ đơn giản gồm \code{clk}, \code{rst_n} (tích cực thấp), \code{wr_en}, \code{rd_en}, \code{addr[7:0]} (địa chỉ byte), \code{wdata[31:0]} và \code{rdata[31:0]} (đọc đồng bộ). Khi \code{rd_en}$=1$, giá trị thanh ghi tại \code{addr} được chốt vào \code{rdata} ở cạnh xung nhịp kế tiếp, tức dữ liệu trễ đúng một chu kỳ; khi \code{rd_en}$=0$, \code{rdata} giữ giá trị cũ. Giao thức này cắt đường tổ hợp từ địa chỉ ra dữ liệu đọc và thuận tiện khi nối với AXI4-Lite. Lõi có 15 thanh ghi cấu hình/trạng thái và 7 thanh ghi đếm hiệu năng chỉ đọc (Bảng~\ref{tab:regmap} và \ref{tab:encode}).
+
+\subsection{Bản đồ thanh ghi}
+
+\begin{table}[H]
+\centering
+\caption{Bản đồ thanh ghi điều khiển, trạng thái và bộ đếm hiệu năng.}
+\label{tab:regmap}
+\footnotesize
+\begin{tabular}{@{}l l l L{7.0cm}@{}}
+\toprule
+Offset & Thanh ghi & Truy cập & Mô tả \\ \midrule
+0x00 & CONTROL & R/W & [0] START (ghi 1 để kích hoạt, tự xóa); [1] SOFT\_RESET; [4:2] CMD; [5] CK\_EN (bật lọc Color Key cho lệnh ROP). \\
+0x04 & STATUS & R/W1C & [0] BUSY; [1] DONE (sticky, xóa khi nhận lệnh mới); [2] ERROR (sticky); [3] CLIPPED; [7:4] ERR\_CODE. \\
+0x08 & SRC\_BASE & R/W & Địa chỉ cơ sở vùng nguồn (theo từ pixel). \\
+0x0C & DST\_BASE & R/W & Địa chỉ cơ sở vùng đích. \\
+0x10 & SRC\_X & R/W & Tọa độ ngang $x_s$ (16 bit có dấu). \\
+0x14 & SRC\_Y & R/W & Tọa độ dọc $y_s$ (16 bit có dấu). \\
+0x18 & DST\_X & R/W & Tọa độ ngang $x_d$ (16 bit có dấu). \\
+0x1C & DST\_Y & R/W & Tọa độ dọc $y_d$ (16 bit có dấu). \\
+0x20 & WIDTH & R/W & Chiều rộng yêu cầu $W$. \\
+0x24 & HEIGHT & R/W & Chiều cao yêu cầu $H$. \\
+0x28 & SRC\_STRIDE & R/W & Stride vùng nguồn $S_s$ (pixel). \\
+0x2C & DST\_STRIDE & R/W & Stride vùng đích $S_d$ (pixel). \\
+0x30 & COLOR\_KEY & R/W & Màu khóa trong suốt $C_{key}$ (RGB565). \\
+0x34 & FILL\_COLOR & R/W & Màu tô $C_{fill}$ (RGB565). \\
+0x38 & ROP\_MODE & R/W & Mã ROP (0 đến 8). \\
+0x40 & CNT\_CYCLE & RO & Số chu kỳ BUSY của lệnh. \\
+0x44 & CNT\_PIXEL & RO & Số pixel của vùng hiệu dụng $R_{eff}$. \\
+0x48 & CNT\_SRC\_RD & RO & Số giao dịch đọc nguồn. \\
+0x4C & CNT\_DST\_RD & RO & Số giao dịch đọc đích (RMW). \\
+0x50 & CNT\_DST\_WR & RO & Số giao dịch ghi đích. \\
+0x54 & CNT\_SKIP & RO & Số pixel bị bỏ qua do khớp Color Key. \\
+0x58 & CNT\_STALL & RO & Số chu kỳ ống dẫn tạm dừng phát pixel mới (bubble). \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Mã hóa trường lệnh CMD, ROP\_MODE và mã lỗi ERR\_CODE.}
+\label{tab:encode}
+\small
+\begin{tabular}{@{}l l L{6.6cm}@{}}
+\toprule
+Trường & Giá trị & Ý nghĩa \\ \midrule
+CMD[4:2] & 0 (\code{CMD_COPY}) & $D\leftarrow S$. \\
+CMD[4:2] & 1 (\code{CMD_FILL}) & $D\leftarrow C_{fill}$; không đọc nguồn. \\
+CMD[4:2] & 2 (\code{CMD_COLORKEY_COPY}) & Sao chép, bỏ qua ghi tại pixel có $S=C_{key}$. \\
+CMD[4:2] & 3 (\code{CMD_ROP}) & Phép logic theo ROP\_MODE; kết hợp được CK\_EN $=1$ khi ROP đọc nguồn. \\
+ROP\_MODE[3:0] & 0\dots8 & COPY, AND, OR, XOR, NOT\_SRC, NOT\_DST, CLEAR, SET, NOOP. \\
+ERR\_CODE[7:4] & 0 & Không lỗi. \\
+ERR\_CODE[7:4] & 1 (\code{ERR_START_BUSY}) & START khi lõi đang BUSY. \\
+ERR\_CODE[7:4] & 2 (\code{ERR_BAD_CMD}) & CMD $>3$ hoặc ROP\_MODE $>8$. \\
+ERR\_CODE[7:4] & 3 (\code{ERR_OVL_UNSUP}) & Hai vùng nhớ khác stride (hoặc hàng gối lên nhau) và khoảng địa chỉ giao nhau. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Vài chi tiết về ngữ nghĩa thanh ghi:} CONTROL[4:2] và CONTROL[5] được lưu ở \emph{mọi} lần ghi vào CONTROL, còn START (bit 0) là xung một lần và không được lưu. DONE và ERROR là cờ ``dính'' (sticky): chúng giữ giá trị đến khi CPU ghi 1 vào đúng bit đó của STATUS (cơ chế write-1-to-clear), hoặc khi một lệnh hợp lệ mới được chấp nhận. Một chi tiết nhỏ nhưng quan trọng là đoạn mã đặt các sự kiện set/clear (\code{done}, \code{err_pulse}, START) nằm \emph{sau} khối \code{case} ghi thanh ghi, nên khi trùng chu kỳ thì sự kiện của phần cứng thắng thao tác W1C của phần mềm; nhờ vậy CPU không thể vô tình xóa mất một DONE vừa xảy ra.
+
+\paragraph{Cổng host:} Ngoài bus thanh ghi, \code{bitblt_top} có cổng truy cập trực tiếp framebuffer (\code{host_en}, \code{host_we}, \code{host_addr}, \code{host_wdata}, \code{host_rdata}). Khi lõi rảnh (BUSY $=0$), CPU hoặc testbench dùng cổng này để nạp ảnh ban đầu hoặc đọc kết quả; dữ liệu đọc hợp lệ sau 2 chu kỳ vì độ trễ đọc của BRAM. Khi BUSY $=1$, mọi yêu cầu từ cổng host bị chặn để không tranh băng thông với datapath. Việc chọn nguồn điều khiển cho BRAM dựa vào tín hiệu \code{busy_eff} (gồm cả chu kỳ chờ START), nên không có khoảng hở giữa hai chủ. Cổng host cũng tạo đường quan sát ra chân, ngăn công cụ tổng hợp loại bỏ mảng BRAM khi chạy chế độ out-of-context.
+
+\section{ĐẶC TẢ HÀNH VI TẠI CÁC TRƯỜNG HỢP BIÊN}
+\label{sec:edge}
+
+Để loại bỏ mơ hồ cho cả RTL lẫn mô hình Python, hệ thống quy định chín quy tắc hành vi. Mỗi quy tắc được kiểm tra bởi ít nhất một directed test (cột cuối của Bảng~\ref{tab:rules}).
+
+\begin{table}[H]
+\centering
+\caption{Chín quy tắc hành vi biên và test kiểm tra tương ứng.}
+\label{tab:rules}
+\footnotesize
+\begin{tabular}{@{}c L{6.0cm} L{3.4cm} L{2.4cm}@{}}
+\toprule
+STT & Quy tắc & Kết quả quan sát được & Test \\ \midrule
+1 & \textbf{START khi đang BUSY}: lệnh thứ hai bị từ chối, không ảnh hưởng lệnh đang chạy (cấu hình đã chốt). BUSY phản ánh ngay ở chu kỳ sau một START hợp lệ. & ERROR $=1$, ERR\_CODE $=1$ & \code{start_while_busy} \\
+2 & \textbf{WIDTH $=0$ hoặc HEIGHT $=0$}: kết thúc ngay, không truy cập bộ nhớ. & DONE $=1$, ERROR $=0$, CLIPPED $=0$, CNT\_PIXEL $=0$ & \code{zero_width}, \code{zero_height} \\
+3 & \textbf{Vùng hoàn toàn ngoài framebuffer}: sau khi giao, $W_e=0$ hoặc $H_e=0$ trong khi $W,H>0$. & DONE $=1$, ERROR $=0$, CLIPPED $=1$, không truy cập bộ nhớ & \code{clip_fully_outside} \\
+4 & \textbf{Cắt biên một phần}: $W_e>0$, $H_e>0$ nhưng $W_e\ne W$ hoặc $H_e\ne H$. & Thực thi trên $R_{eff}$, CLIPPED $=1$ & \code{clip_left}, \code{clip_right}, \code{clip_top}, \code{clip_bottom} \\
+5 & \textbf{CMD hoặc ROP không hợp lệ}: CMD $>3$ hoặc (CMD $=$ ROP và ROP\_MODE $>8$). & DONE $=1$, ERROR $=1$, ERR\_CODE $=2$, không đọc/ghi & \code{err_bad_cmd}, \code{err_bad_rop} \\
+6 & \textbf{Chồng lấn không hỗ trợ}: lệnh dùng nguồn, khác stride (hoặc $W_e>S$), và khoảng địa chỉ nguồn giao khoảng địa chỉ đích (mục~\ref{sec:ovl_diff}). & DONE $=1$, ERROR $=1$, ERR\_CODE $=3$, không ghi ô nhớ nào & \code{ovl_diff_stride_err}, \code{ovl_err_rop}, \code{ovl_err_ck} \\
+7 & \textbf{ROP\_NOOP}: vẫn duyệt pixel để tăng CNT\_PIXEL nhưng không ghi. & CNT\_DST\_WR $=0$ & \code{rop_NOOP} \\
+8 & \textbf{Lọc Color Key}: khi bật, nếu $S=C_{key}$ thì không ghi đích và CNT\_SKIP tăng 1. & Pixel khớp khóa giữ nguyên giá trị đích & \code{ck_*}, \code{rop_xor_ck} \\
+9 & \textbf{Tập pixel xử lý}: CNT\_PIXEL $=W_e\times H_e$ (kể cả pixel bị bỏ qua); CNT\_CYCLE đếm số chu kỳ BUSY. & --- & mọi test \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Có hai điểm trong bảng đáng giải thích thêm. Ở quy tắc 3, lõi \emph{phân biệt} hai tình huống mà nhìn bề ngoài giống nhau (không có pixel nào được xử lý): $W=0$ là lệnh rỗng hợp lệ, còn vùng nằm ngoài khung là lệnh có nghĩa nhưng bị cắt hết, nên chỉ trường hợp sau mới bật CLIPPED. CPU nhờ đó biết lệnh của mình \emph{có ý nghĩa nhưng không có tác dụng}, thường là dấu hiệu của lỗi tọa độ ở phần mềm. Ở quy tắc 8, điều kiện đầy đủ để lọc khóa màu là lệnh có dùng khóa (\code{CMD_COLORKEY_COPY}, hoặc \code{CMD_ROP} có \code{CK_EN}$=1$) \emph{và} phép toán đọc nguồn; một ROP không đọc nguồn như CLEAR hay NOT\_DST sẽ không có pixel nguồn để so, nên cờ CK\_EN bị bỏ qua.
+
+\section{KIẾN TRÚC BỘ NHỚ TRUE DUAL-PORT BRAM VÀ XỬ LÝ XUNG ĐỘT}
+\label{sec:hazard}
+
+Bộ nhớ \code{fb_ram_tdp} có hai cổng độc lập, Port A và Port B, cùng chạy theo cạnh lên của \code{clk}, chế độ read-first (đọc trả về giá trị \emph{cũ} khi cùng chu kỳ có ghi vào địa chỉ đó). Mỗi cổng có thêm một thanh ghi ngõ ra tương ứng \code{DOA_REG}/\code{DOB_REG} của RAMB36E1, nên độ trễ đọc là 2 chu kỳ: địa chỉ đưa vào ở chu kỳ $t$ thì dữ liệu hợp lệ ở ngõ \code{a_dout}/\code{b_dout} từ chu kỳ $t+2$ (Mã nguồn~\ref{lst:ram}). Thanh ghi ngõ ra cắt đường tổ hợp từ mảng BRAM tới logic so sánh Color Key và ALU, đổi lấy thêm một tầng ống dẫn.
+
+\begin{lstlisting}[caption={True Dual-Port BRAM có thanh ghi ngõ ra, độ trễ đọc 2 chu kỳ (\texttt{fb\_ram\_tdp.sv}).}, label={lst:ram}]
+(* ram_style = "block" *) logic [PW-1:0] mem [0:DEPTH-1];
+logic [PW-1:0] a_ram_dout = '0, b_ram_dout = '0;
+
+always_ff @(posedge clk) begin   // Port A: doc nguon
+  if (a_en) a_ram_dout <= mem[a_addr];
+  a_dout <= a_ram_dout;
+end
+always_ff @(posedge clk) begin   // Port B: doc dich cu / ghi ket qua
+  if (b_en) begin
+    if (b_we) mem[b_addr] <= b_din;
+    b_ram_dout <= mem[b_addr];
+  end
+  b_dout <= b_ram_dout;
+end
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=2pt, thick, align=center, font=\footnotesize, inner sep=5pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+  \node[blk, fill=gray!15] (mux) at (0,0) {MUX\\ Host/Ctrl\\ (chọn theo \texttt{busy\_eff})};
+  \node[blk, fill=red!8, minimum width=60mm, minimum height=38mm] (ram) at (7,0) {};
+  \node[font=\footnotesize\bfseries, anchor=north] at (ram.north) {\texttt{fb\_ram\_tdp} (True Dual-Port BRAM)};
+  \node[blk, fill=red!20] (arr1) at (7,0.7) {Mảng nhớ 16 bit\\ (RAMB36E1)};
+  \node[blk, fill=orange!20] (reg1) at (7,-1.0) {Thanh ghi ngõ ra\\ \texttt{DOA\_REG}/\texttt{DOB\_REG}};
+  \draw[arr] (arr1) -- node[right, font=\scriptsize]{độ trễ đọc 2 chu kỳ} (reg1);
+  \draw[arr] ([yshift=4mm]mux.east) -- node[above, font=\scriptsize]{Port A: a\_en, a\_addr} ([yshift=7mm]ram.west);
+  \draw[arr] ([yshift=-4mm]mux.east) -- node[below, font=\scriptsize]{Port B: b\_en, b\_we, b\_addr, b\_din} ([yshift=-3mm]ram.west);
+  \draw[arr] ([yshift=3mm]ram.east) -- ++(1.6,0) node[right, font=\scriptsize, align=left]{\texttt{a\_dout}\\(pixel nguồn)};
+  \draw[arr] ([yshift=-3mm]ram.east) -- ++(1.6,0) node[right, font=\scriptsize, align=left]{\texttt{b\_dout}\\(đích cũ, RMW)};
+\end{tikzpicture}}
+\caption{Phân công hai cổng của framebuffer True Dual-Port BRAM: Port A chỉ đọc nguồn, Port B đọc/ghi đích.}
+\label{fig:tdp}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Port A (chỉ đọc):} khi lõi chạy, đọc pixel nguồn (\code{a_en}, \code{a_addr}$\to$\code{a_dout}); khi rảnh, cổng host dùng Port A để đọc kiểm tra framebuffer.
+  \item \textbf{Port B (đọc/ghi):} khi lõi chạy, ghi kết quả vào đích (\code{b_en}, \code{b_we}, \code{b_addr}, \code{b_din}) và đọc giá trị đích cũ (\code{b_dout}) cho Read-Modify-Write; khi rảnh, cổng host dùng Port B để nạp ảnh.
+\end{itemize}
+
+Như đã nêu ở Chương~2, nếu hai cổng truy cập cùng địa chỉ trong cùng chu kỳ mà một cổng ghi thì dữ liệu đọc ở cổng kia không xác định \cite{ug473}. Thiết kế loại trừ rủi ro này bằng ba cơ chế phối hợp:
+
+\begin{enumerate}
+  \item \textbf{Phân tách theo thời gian trên Port B:} Với lệnh RMW, đọc đích và ghi kết quả đều đi qua Port B nhưng không bao giờ rơi vào cùng một chu kỳ, vì lịch phát pixel được thiết kế sao cho khe đọc và khe ghi so le nhau (chi tiết ở mục~\ref{sec:pipe}). Trong mã nguồn, nhánh ghi còn được ưu tiên hơn nhánh đọc (\code{if (write_fire) ... else if (issue_ok && use_dst)}), nên ngay cả khi lịch bị phá vỡ thì cổng cũng không phát ra hai giao dịch cùng lúc.
+  \item \textbf{Phân tách theo địa chỉ nhờ hướng quét:} Khi nguồn và đích chồng lấn trong cùng buffer, quy tắc ở mục~\ref{sec:scandir} bảo đảm không pixel nguồn nào có địa chỉ bằng địa chỉ đích của một pixel được xử lý \emph{trước} nó. Do đó ở chu kỳ Port B ghi pixel $k$, Port A đang đọc nguồn của một pixel muộn hơn và không bao giờ trùng địa chỉ ghi.
+  \item \textbf{Giám sát bằng assertion:} Thuộc tính \code{a_no_rw_collision} báo lỗi ngay nếu Port A đọc và Port B ghi cùng địa chỉ trong cùng chu kỳ.
+\end{enumerate}
+
+\section{MÁY TRẠNG THÁI ĐIỀU KHIỂN}
+\label{sec:fsm}
+
+Bộ điều khiển trong \code{bitblt_ctrl} là máy trạng thái 7 trạng thái (Hình~\ref{fig:fsm}, Bảng~\ref{tab:fsm}). Việc tách phần thiết lập thành bốn trạng thái CLIP, SETUP, MUL, ADDR, mỗi trạng thái chỉ một bước tính toán, nhằm giữ đường tổ hợp ngắn: cắt biên, chọn hướng quét, phép nhân và cộng địa chỉ không nằm chung trong một chu kỳ. Đường tới hạn sau đặt tuyến của bản cuối là 13 mức logic, 9,3\,ns (mục~\ref{sec:timing}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=2pt, thick, minimum width=17mm, minimum height=8mm, font=\footnotesize\bfseries, fill=blue!10},
+  pst/.style={st, fill=green!15},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  err/.style={-{Stealth[length=2.2mm]}, thick, dashed, red!60!black},
+  lab/.style={font=\tiny, align=center}]
+  \node[st] (idle) at (0,0) {IDLE};
+  \node[st] (clip) at (3.6,0) {CLIP};
+  \node[st] (setup) at (7.2,0) {SETUP};
+  \node[st] (mul) at (10.8,0) {MUL};
+  \node[st] (done) at (0,-3.4) {DONE};
+  \node[pst] (pipe) at (7.2,-3.4) {PIPE};
+  \node[st] (addr) at (10.8,-3.4) {ADDR};
+  \draw[arr] (idle) -- node[above=1pt, lab]{start\_acc,\\lệnh hợp lệ} (clip);
+  \draw[arr] (clip) -- (setup);
+  \draw[arr] (setup) -- node[above=1pt, lab]{$W_e,H_e>0$} (mul);
+  \draw[arr] (mul) -- (addr);
+  \draw[arr] (addr) -- node[above=1pt, lab]{không lỗi} (pipe);
+  \draw[arr] (pipe) -- node[above=1pt, lab]{ống dẫn rỗng} (done);
+  \draw[arr] (done) -- (idle);
+  \draw[err] (idle.south) ++(-4mm,0) -- node[left, lab, red!60!black]{CMD/ROP sai\\ ERR\_CODE=2} ([xshift=-4mm]done.north);
+  \draw[err] (setup.south west) -- node[above=1pt, lab, red!60!black, sloped, pos=0.45]{$W_e{=}0$ hoặc $H_e{=}0$ (CLIPPED nếu $W,H>0$)} (done.north east);
+  \draw[err] (addr.south) -- ++(0,-1.2) -| node[below, lab, red!60!black, pos=0.25]{chồng lấn không hỗ trợ: ERR\_CODE=3} (done.south);
+\end{tikzpicture}
+\caption{Sơ đồ chuyển trạng thái của \texttt{bitblt\_ctrl} (nét đứt: các đường kết thúc sớm do lỗi hoặc vùng rỗng).}
+\label{fig:fsm}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Chức năng các trạng thái của Controller FSM.}
+\label{tab:fsm}
+\footnotesize
+\begin{tabular}{@{}l l L{9.4cm}@{}}
+\toprule
+Trạng thái & Mã & Nhiệm vụ và điều kiện chuyển \\ \midrule
+IDLE & 3'd0 & Chờ \code{start_acc}. Chốt toàn bộ cấu hình vào thanh ghi nội bộ; kiểm tra CMD và ROP\_MODE; nếu không hợp lệ đi thẳng DONE với ERR\_CODE $=2$ (không bật BUSY). \\
+CLIP & 3'd1 & Tính và đăng ký bốn cận $i_{min}, i_{max}, j_{min}, j_{max}$. \\
+SETUP & 3'd2 & Tính $W_e$, $H_e$ và cờ CLIPPED; tính các toán hạng tọa độ của phép nhân. Nếu $W_e=0$ hoặc $H_e=0$ đi thẳng DONE. \\
+MUL & 3'd3 & Tính và đăng ký $S_{min}$, $D_{min}$, hai độ dài khoảng địa chỉ và cờ \code{lin_ok} trên DSP48E1. \\
+ADDR & 3'd4 & Tính $S_{max}$, $D_{max}$; chọn hướng quét và địa chỉ pixel đầu tiên; kiểm tra chồng lấn không hỗ trợ (nếu có: DONE với ERR\_CODE $=3$); khởi tạo bộ đếm và cờ valid. \\
+PIPE & 3'd5 & Chạy ống dẫn pixel 3 tầng cho tới khi phát hết $W_eH_e$ pixel và ống dẫn rỗng. \\
+DONE & 3'd6 & Phát cờ DONE trong một chu kỳ, hạ BUSY rồi về IDLE. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Đồ thị chuyển trạng thái không có chu trình nào ngoài vòng lớn IDLE$\to\cdots\to$DONE$\to$IDLE, và mọi trạng thái ngoại trừ PIPE và IDLE đều thoát sau đúng một chu kỳ. Trạng thái PIPE chỉ thoát khi ba cờ \code{s0_active}, \code{s1_valid}, \code{s2_valid} cùng bằng 0; cờ đầu tiên hạ xuống sau khi hai bộ đếm \code{col_cnt}, \code{row_cnt} chạm giá trị cuối, tức sau đúng $W_eH_e$ lần phát pixel, và hai cờ còn lại hạ theo sau nó. Vì vậy FSM luôn kết thúc (không có khả năng treo), và thời gian chạy hữu hạn, tính được bằng công thức ở mục~\ref{sec:pipe}. Bất kỳ lúc nào, ghi SOFT\_RESET vào CONTROL sẽ đưa FSM về IDLE, xóa BUSY, các cờ và ống dẫn.
+
+\section{BỘ TẠO ĐỊA CHỈ 2D TỐI ƯU PHÉP NHÂN}
+\label{sec:addrgen}
+
+Phép nhân là phần tốn kém nhất nếu đưa vào vòng lặp pixel, vì mỗi pixel đều cần $y\cdot S$. Bộ tạo địa chỉ tránh việc này bằng cách làm việc theo hai giai đoạn.
+
+\paragraph{Giai đoạn một: một lần cho mỗi lệnh} (trạng thái MUL và ADDR). Ở MUL, lõi tính địa chỉ nhỏ nhất của mỗi vùng, ứng với pixel $(i_{min},j_{min})$:
+\begin{align}
+S_{min} &= B_s+(y_s+j_{min})\,S_s+(x_s+i_{min}),\label{eq:as0}\\
+D_{min} &= B_d+(y_d+j_{min})\,S_d+(x_d+i_{min}),\label{eq:ad0}
+\end{align}
+cùng hai độ dài $L_s=(H_e-1)S_s+(W_e-1)$ và $L_d=(H_e-1)S_d+(W_e-1)$. Ở ADDR chỉ còn một phép cộng cho mỗi địa chỉ lớn nhất, $S_{max}=S_{min}+L_s$ và $D_{max}=D_{min}+L_d$. Quét thuận bắt đầu từ $(S_{min},D_{min})$, quét ngược bắt đầu từ $(S_{max},D_{max})$; giá trị chọn được nạp vào $A_{s,row}$, $A_{d,row}$. Việc đăng ký $S_{min}$, $D_{min}$ ngay sau phép nhân tách chuỗi ``cộng ba toán hạng, cộng độ dài, so sánh'' thành hai chu kỳ mà không thêm trạng thái. Vivado ánh xạ phần này vào sáu DSP48E1 \cite{ug479}: bốn phép nhân và hai phép cộng nối tầng. Sau cắt biên, tọa độ hàng nằm trong $[0,H_{FB})$ nên toán hạng nhân theo hàng chỉ cần $\lceil\log_2H_{FB}\rceil+1=9$ bit (hằng \code{YW} trong mã nguồn).
+
+\paragraph{Giai đoạn hai: trong vòng lặp pixel} chỉ dùng phép cộng:
+\begin{align}
+\text{sang cột kế:}\quad & A_s\leftarrow A_s\pm1,\quad A_d\leftarrow A_d\pm1,\label{eq:nextcol}\\
+\text{sang hàng kế:}\quad & A_{s,row}\leftarrow A_{s,row}\pm S_s,\ A_s\leftarrow A_{s,row};\quad A_{d,row}\leftarrow A_{d,row}\pm S_d,\ A_d\leftarrow A_{d,row}.\label{eq:nextrow}
+\end{align}
+Dấu $+$ ứng với quét thuận, dấu $-$ ứng với quét ngược. Số học địa chỉ là modulo $2^{ADDR\_W}$; kết quả vẫn đúng vì mọi địa chỉ hợp lệ nằm trong phạm vi bộ nhớ. Nhờ cách làm này, trong vòng lặp pixel không có phép nhân nào, và các khối DSP chỉ làm việc trong giai đoạn thiết lập của mỗi lệnh.
+
+\section{THUẬT TOÁN CẮT BIÊN PHẦN CỨNG}
+\label{sec:clip}
+
+Gọi $(i,j)$ là chỉ số pixel tương đối so với góc trên trái của vùng yêu cầu $W\times H$, với $0\le i<W$ và $0\le j<H$. Để pixel nằm trong khung ở cả đích lẫn nguồn (nếu lệnh dùng nguồn) cần có
+\begin{align}
+-x_d\le i<W_{FB}-x_d,\qquad & -x_s\le i<W_{FB}-x_s,\label{eq:clipx}\\
+-y_d\le j<H_{FB}-y_d,\qquad & -y_s\le j<H_{FB}-y_s.\label{eq:clipy}
+\end{align}
+Giao các khoảng này với $[0,W)$ và $[0,H)$ cho khoảng chỉ số hiệu dụng:
+\begin{align}
+i_{min}&=\max(0,\,-x_d,\,[-x_s]), & i_{max}&=\min(W,\,W_{FB}-x_d,\,[W_{FB}-x_s]),\label{eq:imin}\\
+j_{min}&=\max(0,\,-y_d,\,[-y_s]), & j_{max}&=\min(H,\,H_{FB}-y_d,\,[H_{FB}-y_s]),\label{eq:jmin}
+\end{align}
+trong đó số hạng trong ngoặc vuông chỉ áp dụng khi lệnh dùng nguồn (trong RTL, tọa độ nguồn được ép về 0 khi \code{use_src}$=0$, và bộ so sánh tự bỏ qua). Kích thước hiệu dụng là $W_e=\max(0,i_{max}-i_{min})$, $H_e=\max(0,j_{max}-j_{min})$ và
+\begin{equation}
+\mathrm{CLIPPED}=(W>0)\wedge(H>0)\wedge\bigl((W_e\neq W)\vee(H_e\neq H)\bigr).
+\label{eq:clipped}
+\end{equation}
+Phép tính dùng số học có dấu 20 bit (\code{CW}$=20$). Tọa độ 16 bit có dấu nằm trong $[-32768, 32767]$, kích thước nằm trong $[0, 2^{19})$ sau khi bỏ bit dấu, và $W_{FB}\le 320$, nên mọi biểu thức trung gian như $W_{FB}-x_d$ có giá trị tuyệt đối dưới $2^{17}$, không thể tràn 20 bit.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.6, every node/.style={font=\footnotesize, align=center}]
+  \draw[thick, fill=blue!6] (4,2.5) rectangle (13,9);
+  \node[anchor=south] at (8.5,9.05) {Framebuffer $W_{FB}\times H_{FB}$};
+  \draw[thick, dashed, orange!80!black] (0,0) rectangle (9,6);
+  \draw[thick, orange!80!black, fill=orange!30] (4,2.5) rectangle (9,6);
+  \node at (6.5,4.25) {Vùng hiệu dụng\\$R_{eff}=R_{req}\cap R_{fb}$};
+  \node[red!60!black] at (2,4.25) {bị cắt\\(biên trái)};
+  \node[red!60!black] at (6.5,1.3) {bị cắt (biên dưới)};
+  \node[orange!80!black, anchor=north] at (4.5,-0.2) {Vùng yêu cầu $R_{req}$ (nét đứt) tràn ra biên trái và biên dưới};
+\end{tikzpicture}
+\caption{Cắt biên: giao của vùng yêu cầu với framebuffer cho khoảng chỉ số hiệu dụng.}
+\label{fig:clip}
+\end{figure}
+
+\paragraph{Ví dụ tính tay:} Xét FILL vùng $W=120$, $H=80$ tại $(x_d,y_d)=(-40,190)$ trên framebuffer $320\times240$ (đây chính là kịch bản của Hình~\ref{fig:vis_clip}). Vì FILL không dùng nguồn nên chỉ cần xét đích:
+\begin{align*}
+i_{min}&=\max(0,40)=40, & i_{max}&=\min(120,\;320+40)=120 &\Rightarrow\ W_e&=80,\\
+j_{min}&=\max(0,-190)=0, & j_{max}&=\min(80,\;240-190)=50 &\Rightarrow\ H_e&=50.
+\end{align*}
+Lõi sẽ chỉ tô $80\times50=4\,000$ pixel, đặt CLIPPED $=1$ và CNT\_PIXEL $=4000$; phần 40 cột ở bên trái và 30 hàng ở bên dưới bị cắt. Pixel đầu tiên được ghi là pixel có $i=40$, ứng với tọa độ đích $x=0$, $y=190$.
+
+\section{CHỌN HƯỚNG QUÉT VÀ XỬ LÝ CHỒNG LẤN}
+
+\subsection{Quy tắc chọn hướng quét khi hai vùng cùng stride}
+\label{sec:scandir}
+
+Đặt $\mathrm{lin\_ok}=(S_s=S_d=S)\wedge(W_e\le S)$. Khi điều kiện này đúng, địa chỉ tăng nghiêm ngặt theo thứ tự raster và độ lệch $\Delta=D_{min}-S_{min}$ giữa pixel đích và pixel nguồn là hằng số, \emph{kể cả khi hai vùng khác base}. Bài toán trở thành bài toán \emph{memmove} một chiều: nếu lệnh dùng nguồn và $D_{min}>S_{min}$ thì quét ngược cả hàng và cột (\code{rev_scan}$=1$), ngược lại quét thuận (Hình~\ref{fig:scan}, vẽ cho trường hợp cùng base). Trong RTL, quy tắc này chỉ vài dòng (Mã nguồn~\ref{lst:dir}); điểm khó không nằm ở việc viết mà ở việc chứng minh nó đúng.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[scale=0.42, every node/.style={font=\scriptsize, align=center}]
+  \tikzset{src/.style={draw, thick, fill=blue!15}, dst/.style={draw, thick, dashed, orange!80!black, fill=orange!10, fill opacity=0.6}}
+  % (a)
+  \begin{scope}[xshift=0cm]
+    \draw[src] (0,0) rectangle (6,3); \draw[dst] (2,0) rectangle (8,3);
+    \node at (1,2.6) {nguồn}; \node[orange!80!black] at (7,0.4) {đích};
+    \draw[-{Stealth}, thick, red!70!black] (6.5,-0.7) -- (1,-0.7);
+    \node[red!70!black] at (3.7,-1.5) {quét mỗi hàng PHẢI$\to$TRÁI};
+    \node at (4,3.9) {(a) $x_d>x_s,\ y_d=y_s$};
+  \end{scope}
+  % (b)
+  \begin{scope}[xshift=11cm]
+    \draw[src] (2,0) rectangle (8,3); \draw[dst] (0,0) rectangle (6,3);
+    \node at (7,2.6) {nguồn}; \node[orange!80!black] at (1,0.4) {đích};
+    \draw[-{Stealth}, thick, red!70!black] (0.5,-0.7) -- (7,-0.7);
+    \node[red!70!black] at (3.7,-1.5) {quét mỗi hàng TRÁI$\to$PHẢI};
+    \node at (4,3.9) {(b) $x_d<x_s,\ y_d=y_s$};
+  \end{scope}
+  % (c)
+  \begin{scope}[yshift=-9cm]
+    \draw[src] (0,1.5) rectangle (6,4.5); \draw[dst] (0,0) rectangle (6,3);
+    \node at (1,4.1) {nguồn}; \node[orange!80!black] at (1,0.4) {đích};
+    \draw[-{Stealth}, thick, red!70!black] (7,0) -- (7,4.5);
+    \node[red!70!black, anchor=west] at (7.3,2.2) {quét DƯỚI$\to$TRÊN};
+    \node at (3,5.4) {(c) $y_d>y_s$};
+  \end{scope}
+  % (d)
+  \begin{scope}[xshift=11cm, yshift=-9cm]
+    \draw[src] (0,1.5) rectangle (6,4.5); \draw[dst] (2,0) rectangle (8,3);
+    \node at (1,4.1) {nguồn}; \node[orange!80!black] at (7,0.4) {đích};
+    \draw[-{Stealth}, thick, red!70!black] (9,0) -- (9,4.5);
+    \node[red!70!black, anchor=west] at (9.3,2.2) {quét DƯỚI$\to$TRÊN};
+    \node at (4,5.4) {(d) $x_d>x_s$ và $y_d>y_s$ (2D)};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Các trường hợp chồng lấn và hướng quét tương ứng. Khi đích nằm sau nguồn, lõi quét ngược cả thứ tự hàng lẫn thứ tự cột.}
+\label{fig:scan}
+\end{figure}
+
+\begin{lstlisting}[caption={Chọn hướng quét và kiểm tra chồng lấn (\texttt{bitblt\_ctrl.sv}).}, label={lst:dir}]
+// chot tai ST_MUL:  lin_ok <= (r_sstride == r_dstride) && (r_we <= r_sstride);
+assign s_max_addr = s_min_addr + s_span;
+assign d_max_addr = d_min_addr + d_span;
+assign ovl_unsup  = !lin_ok && use_src &&
+                    (s_min_addr <= d_max_addr) && (d_min_addr <= s_max_addr);
+assign w_rev      = lin_ok && use_src && (d_min_addr > s_min_addr);
+\end{lstlisting}
+
+\begin{proposition}[Tính đúng của quy tắc chọn hướng quét]\label{prop:scan}
+Giả sử $S_s=S_d=S\ge W_e$ và hai base bất kỳ. Với quy tắc trên, không điểm ảnh nguồn nào bị ghi đè trước khi được đọc, và không điểm ảnh đích nào bị ghi trước khi được đọc cho Read-Modify-Write. Do đó kết quả bằng kết quả sao chép từ snapshot của vùng nguồn ban đầu.
+\end{proposition}
+
+\begin{proof}
+Đánh số các pixel hiệu dụng theo thứ tự raster $k=0,\dots,W_eH_e-1$. Địa chỉ nguồn là $s(k)$, địa chỉ đích là $d(k)=s(k)+\Delta$ với $\Delta=D_{min}-S_{min}$ không đổi. Trong một hàng, $s$ tăng 1 đơn vị; sang hàng kế, $s$ nhảy từ $s_{0}+W_e-1$ lên $s_{0}+S$ với $S\ge W_e$. Vậy $s$ tăng nghiêm ngặt theo $k$. Lỗi chỉ xảy ra khi tồn tại pixel $j$ được xử lý \emph{trước} pixel $k$ mà $d(j)=s(k)$.
+\begin{enumerate}
+  \item $\Delta\le0$, quét thuận: $j<k$ nên $d(j)=s(j)+\Delta\le s(j)<s(k)$.
+  \item $\Delta>0$, quét ngược: $j$ được xử lý trước $k$ nghĩa là $j>k$ nên $d(j)=s(j)+\Delta>s(j)>s(k)$.
+\end{enumerate}
+Cả hai trường hợp đều có $d(j)\ne s(k)$. Với RMW, $d$ đơn điệu nghiêm ngặt nên là đơn ánh, do đó giá trị đích được đọc chưa bị pixel nào khác của cùng lệnh ghi đè.
+\end{proof}
+
+\paragraph{Tương tác với ống dẫn:} Trong ống dẫn, pixel thứ $m+2$ được đọc trong khi pixel thứ $m$ (theo thứ tự quét) đang được ghi. Đọc sớm hơn không thể trả về dữ liệu đã bị ghi đè, vì chứng minh trên loại trừ mọi cặp $d(j)=s(k)$ với $j$ đứng trước $k$. Cùng lý do đó, Port A đọc và Port B ghi không bao giờ trùng địa chỉ trong cùng một chu kỳ.
+
+\paragraph{Tiền điều kiện:} Điều kiện $W_e\le S$ được phần cứng kiểm tra qua \code{lin_ok}; nếu không thỏa mà hai khoảng địa chỉ giao nhau thì lệnh bị từ chối. Phần mềm vẫn nên dùng $S\ge W_{FB}$ để các hàng của một vùng không gối lên nhau (Phụ lục~\ref{app:prog}).
+
+Để kiểm tra độc lập với RTL, mô hình Python \code{bitblt_hw_scan} mô phỏng đúng thuật toán quét tuần tự trên bộ nhớ dùng chung (nghĩa là \emph{không} có snapshot) và cho kết quả trùng golden snapshot trên 600 lệnh ngẫu nhiên; một test đối chứng cho thấy quét sai hướng thì kết quả sai (mục~\ref{sec:pymodel}). Trường hợp khác base được kiểm thêm trên RTL bằng 60 kịch bản (7 directed, 53 ngẫu nhiên), trong đó 34 kịch bản có khoảng địa chỉ giao nhau và 14 kịch bản thật sự dùng chung ô nhớ.
+
+\subsection{Chồng lấn giữa hai vùng khác stride}
+\label{sec:ovl_diff}
+
+Khi hai stride khác nhau, độ lệch giữa đích và nguồn thay đổi theo hàng nên không có hướng quét nào đúng cho mọi trường hợp. Bộ điều khiển \emph{kiểm tra} khoảng địa chỉ tuyến tính mà mỗi vùng chiếm:
+\begin{align}
+[S_{min},\,S_{max}] &= [S_{min},\;S_{min}+L_s],\label{eq:smin}\\
+[D_{min},\,D_{max}] &= [D_{min},\;D_{min}+L_d].\label{eq:dmin}
+\end{align}
+Nếu \code{!lin_ok} và $S_{min}\le D_{max}\wedge D_{min}\le S_{max}$ thì lệnh bị từ chối với ERR\_CODE $=3$ và không ghi ô nhớ nào. Nếu hai khoảng rời nhau thì không ô nhớ nào bị cả đọc lẫn ghi trong lệnh nên quét thuận cho kết quả đúng snapshot.
+
+\paragraph{Độ rộng bit và tiền điều kiện:} Các giá trị ở \eqref{eq:smin}--\eqref{eq:dmin} được tính với độ rộng $\mathrm{OW}=\code{ADDR_W}+2$ bit (19 bit khi tổng hợp, 21 bit khi mô phỏng). Nếu phần mềm nạp stride lớn bất thường (địa chỉ vượt \code{MEM_DEPTH}) thì các tích bị cắt theo modulo và phép kiểm tra có thể sai; phần cứng không kiểm tra điều này.
+
+\paragraph{Giới hạn:} Đây là một kiểm tra \emph{bảo toàn}: khoảng địa chỉ là bao lồi của một hình chữ nhật trải theo hàng, nên với hai stride khác nhau, các hàng có thể đan xen mà không thật sự chia sẻ ô nhớ và lõi vẫn từ chối (dương tính giả). Đổi lại, lõi không chấp nhận một lệnh có thể ghi sai.
+
+\section{ĐƯỜNG ỐNG XỬ LÝ ĐIỂM ẢNH}
+\label{sec:pipe}
+
+\subsection{Cấu trúc ba tầng}
+
+Datapath tổ chức theo chuỗi Address $\to$ Memory Read $\to$ ROP/ColorKey $\to$ Memory Write thành ống dẫn 3 tầng (Hình~\ref{fig:pipe}), mỗi tầng có tín hiệu \code{valid} theo dõi giao dịch pixel:
+\begin{itemize}
+  \item \textbf{S0 (Address):} bộ đếm $(i,j)$ và địa chỉ nguồn/đích phát lệnh đọc lên BRAM.
+  \item \textbf{S1 (Memory Read):} BRAM đọc mảng nhớ và chốt vào thanh ghi ngõ ra (độ trễ 2 chu kỳ tính từ lúc đưa địa chỉ).
+  \item \textbf{S2 (Execute/Write):} ROP ALU, so sánh Color Key và ghi Port B nếu pixel hợp lệ và không bị bỏ qua.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=2pt, thick, align=center, font=\footnotesize, minimum width=40mm, minimum height=16mm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}, sig/.style={font=\scriptsize, align=center}]
+  \node[blk, fill=orange!15] (s0) at (0,0) {\textbf{S0: Địa chỉ}\\ bộ đếm $(i,j)$, địa chỉ\\ nguồn/đích, cờ valid};
+  \node[blk, fill=red!10] (s1) at (5.2,0) {\textbf{S1: Đọc BRAM}\\ mảng nhớ + thanh ghi\\ ngõ ra (2 chu kỳ)};
+  \node[blk, fill=green!12] (s2) at (10.4,0) {\textbf{S2: Thực thi + ghi}\\ ROP ALU, so Color Key,\\ ghi Port B nếu hợp lệ};
+  \draw[arr] (s0) -- node[above, sig]{valid} (s1);
+  \draw[arr] (s1) -- node[above, sig]{valid} (s2);
+  \node[sig, below=3mm of s0] {\texttt{a\_en, a\_addr} (Port A)\\ \texttt{b\_en, b\_addr} (đọc đích, RMW)};
+  \node[sig, below=3mm of s1] {\texttt{a\_dout, b\_dout}\\ (sau 2 chu kỳ)};
+  \node[sig, below=3mm of s2] {\texttt{b\_en, b\_we, b\_addr, b\_din}\\ (Port B ghi)};
+\end{tikzpicture}
+\caption{Ống dẫn pixel 3 tầng và các tín hiệu BRAM tương ứng.}
+\label{fig:pipe}
+\end{figure}
+
+\subsection{Lịch truy cập hai cổng}
+
+Với pixel $k$ được phát ở chu kỳ $t_k$ của trạng thái PIPE, dữ liệu đọc của nó có mặt ở S2 vào chu kỳ $t_k+2$, và đó cũng là chu kỳ nó được ghi (nếu có ghi).
+
+\paragraph{Nhóm II $=1$} (FILL, CLEAR, SET, COPY, COLORKEY\_COPY, NOT\_SRC, ROP\_NOOP). Port A chỉ đọc nguồn, Port B chỉ ghi nên mỗi cổng có tối đa một giao dịch mỗi chu kỳ. S0 phát một pixel mỗi chu kỳ: $t_k=k$. Port A đọc nguồn của pixel $k+2$ trong khi Port B ghi kết quả của pixel $k$ (Hình~\ref{fig:timing}a).
+
+\paragraph{Nhóm II $=2$} (AND, OR, XOR, NOT\_DST). Port B phải vừa đọc đích cũ vừa ghi kết quả, nên mỗi pixel chiếm \emph{hai} khe trên Port B. Lõi dùng một bộ đếm 2 bit \code{rmw_cnt} chạy tự do trong trạng thái PIPE và cho phép phát pixel khi bit cao của nó bằng 0 (\code{issue_ok = s0_active \&\& (!use_dst || !rmw_cnt[1])}). Bộ đếm có chu kỳ 4, trong đó hai chu kỳ đầu cho phép phát và hai chu kỳ sau thì không. Kết quả là một mẫu lặp lại rất đều:
+
+\begin{itemize}
+  \item chu kỳ $4m$ và $4m+1$: Port B đọc đích của hai pixel liên tiếp ($2m$, $2m+1$), đồng thời Port A đọc nguồn của chúng;
+  \item chu kỳ $4m+2$ và $4m+3$: dữ liệu của hai pixel đó lần lượt có mặt ở S2 và Port B \emph{ghi} chúng, còn S0 tạm dừng phát (đây là hai chu kỳ ``bubble'' được đếm vào CNT\_STALL).
+\end{itemize}
+
+Cơ sở của mẫu này là độ trễ đọc đúng bằng 2 chu kỳ, bằng một nửa chu kỳ của bộ đếm: dữ liệu của pixel phát ở chu kỳ $c$ có mặt ở chu kỳ $c+2$, tức rơi đúng vào nửa ``dành cho ghi'' của chu kỳ 4. Nhờ vậy khe đọc và khe ghi trên Port B luôn so le nhau mà không cần bộ phân xử (Hình~\ref{fig:timing}b). Về thông lượng, hai pixel được xử lý trong 4 chu kỳ, vậy $\mathrm{II}=2$, đúng bằng cận $\IImin=\lceil3/2\rceil=2$ của AND/OR/XOR trong Bảng~\ref{tab:iimin}.
+
+\begin{remark}
+Lịch ``hai đọc rồi hai ghi'' chỉ cần một bộ đếm 2 bit, không cần biến trạng thái phụ thuộc dữ liệu, và tránh xung đột nhờ độ trễ đọc cố định bằng 2. Hệ quả cần lưu ý là sự đúng đắn của lịch phụ thuộc vào độ trễ BRAM đúng bằng 2: nếu thay đổi cấu hình BRAM (ví dụ bỏ thanh ghi ngõ ra) thì phải thiết kế lại chu kỳ của bộ đếm. Assertion \code{a_rmw_no_portb_conflict} khóa giả định này, và nếu một lần đọc đích bị bỏ lỡ do trùng khe với một lần ghi thì kết quả RMW cũng sẽ khác golden.
+\end{remark}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.95cm, y=0.8cm, font=\scriptsize]
+  \tikzset{cell/.style={draw, minimum width=0.85cm, minimum height=0.55cm, inner sep=0pt},
+           ca/.style={cell, fill=blue!15}, cw/.style={cell, fill=green!25}, cr/.style={cell, fill=orange!25}}
+  % ---- (a) COPY
+  \node[anchor=west, font=\small\bfseries] at (-3,3.0) {(a) COPY, II $=1$: pixel $k$ đọc ở chu kỳ $k$, ghi ở chu kỳ $k+2$};
+  \foreach \c in {0,...,9} \node at (\c,2.4) {\c};
+  \node[anchor=east] at (-0.6,1.6) {Port A: \texttt{a\_addr}};
+  \node[anchor=east] at (-0.6,0.8) {\texttt{a\_dout}};
+  \node[anchor=east] at (-0.6,0.0) {Port B: ghi};
+  \foreach \k in {0,...,7} {
+    \node[ca] at (\k,1.6) {A\k};
+    \pgfmathtruncatemacro{\kk}{\k+2}
+    \node[ca] at (\kk,0.8) {S\k};
+    \node[cw] at (\kk,0.0) {W\k};
+  }
+  % ---- (b) RMW
+  \begin{scope}[yshift=-4.6cm]
+  \node[anchor=west, font=\small\bfseries] at (-3,3.0) {(b) AND/OR/XOR (RMW), II $=2$: hai đọc rồi hai ghi, lặp sau mỗi 4 chu kỳ};
+  \foreach \c in {0,...,11} \node at (\c,2.4) {\c};
+  \node[anchor=east] at (-0.6,1.6) {Port A: đọc nguồn};
+  \node[anchor=east] at (-0.6,0.8) {Port B: đọc đích};
+  \node[anchor=east] at (-0.6,0.0) {Port B: ghi};
+  \foreach \c/\k in {0/0,1/1,4/2,5/3,8/4,9/5} {
+    \node[ca] at (\c,1.6) {A\k};
+    \node[cr] at (\c,0.8) {R\k};
+  }
+  \foreach \c/\k in {2/0,3/1,6/2,7/3,10/4,11/5} {
+    \node[cw] at (\c,0.0) {W\k};
+  }
+  \end{scope}
+\end{tikzpicture}
+\caption{Biểu đồ thời gian của lịch truy cập hai cổng. (a) COPY với II $=1$; (b) lệnh RMW với II $=2$: tại mọi chu kỳ mỗi cổng có tối đa một giao dịch. Cột số là chỉ số chu kỳ trong trạng thái PIPE.}
+\label{fig:timing}
+\end{figure}
+
+\subsection{Mô hình chu kỳ giải tích}
+\label{sec:cyclemodel}
+
+Có thể đếm chính xác số chu kỳ BUSY từ FSM. Bốn trạng thái thiết lập (CLIP, SETUP, MUL, ADDR) tốn 4 chu kỳ. Với lệnh II $=1$ và $N$ pixel, pixel $k$ được phát ở chu kỳ $k$ của PIPE, pixel cuối $N-1$ có mặt ở S2 tại chu kỳ $N+1$, và FSM nhận thấy ống dẫn rỗng ở chu kỳ $N+2$; vậy PIPE kéo dài $N+3$ chu kỳ (3 chu kỳ đổ/xả ống dẫn cộng $N$ chu kỳ phát). Cuối cùng trạng thái DONE tốn 1 chu kỳ (BUSY vẫn bật trong chu kỳ này). Tổng:
+\begin{equation}
+N_{cycle}^{(\mathrm{II}=1)}=4+(N+3)+1=N+8.
+\label{eq:ncycle1}
+\end{equation}
+Với lệnh II $=2$, pixel $k$ được phát ở chu kỳ $4\lfloor k/2\rfloor+(k \bmod 2)$. Pixel cuối $N-1$ có mặt ở S2 sau đó 2 chu kỳ, và PIPE kéo dài $2N+1$ chu kỳ nếu $N$ chẵn (hoặc $2N+2$ nếu $N$ lẻ), do đó
+\begin{equation}
+N_{cycle}^{(\mathrm{II}=2)}=2N+6+(N\bmod 2).
+\label{eq:ncycle2}
+\end{equation}
+Với $N=2400$ (chẵn), \eqref{eq:ncycle1} cho 2\,408 chu kỳ và \eqref{eq:ncycle2} cho 4\,806 chu kỳ; hai giá trị này \emph{trùng khít} với số đo từ mô phỏng ở Chương~4. Hằng số $+8$ và $+6$ là chi phí cố định mỗi lệnh; theo \eqref{eq:cycle_model} chúng chỉ ảnh hưởng đáng kể khi vùng ảnh nhỏ.
+
+\section{HỆ THỐNG BỘ ĐẾM HIỆU NĂNG PHẦN CỨNG}
+
+Khối \code{bitblt_perf} có bảy bộ đếm 32 bit, xóa đồng bộ tại cạnh chấp nhận lệnh \code{start_acc} và giữ giá trị sau DONE:
+\begin{itemize}
+  \item \textbf{CNT\_CYCLE} tăng 1 ở mỗi chu kỳ BUSY; \textbf{CNT\_PIXEL} tăng 1 cho mỗi pixel của $R_{eff}$ được xử lý (kể cả pixel bị bỏ qua và NOOP).
+  \item \textbf{CNT\_SRC\_RD}, \textbf{CNT\_DST\_RD}: số giao dịch đọc nguồn ở Port A và đọc đích cũ ở Port B (RMW).
+  \item \textbf{CNT\_DST\_WR}: số giao dịch ghi thực sự xuống Port B; \textbf{CNT\_SKIP}: số pixel bị hủy ghi do trùng Color Key.
+  \item \textbf{CNT\_STALL}: số chu kỳ mà S0 muốn phát nhưng không được, tức các chu kỳ trống (bubble) của ống dẫn. Với lệnh II $=2$ đó là hai chu kỳ giữa hai cặp pixel liên tiếp; vì cặp cuối không còn phải chờ nên với $N$ chẵn, CNT\_STALL $=N-2$ (ví dụ 2\,398 với $N=2400$), còn với lệnh II $=1$ thì bằng 0. Các giá trị này suy ra từ định nghĩa trong RTL và được testbench đối chiếu tự động trên mọi lệnh hợp lệ của bộ 433 kịch bản (kể cả số $N$ lẻ). Khi cố ý đặt sai hằng số trong công thức kỳ vọng (dùng $N-1$ thay cho $N-2$), 82 test RMW báo FAIL còn các test khác vẫn đạt, chứng tỏ phép so thực sự phân biệt được.
+\end{itemize}
+Các bộ đếm này cho phép đối chiếu trực tiếp số giao dịch thực tế với $\Nacc$ trong \eqref{eq:nacc}. Chẳng hạn với AND trên 2\,400 pixel, CNT\_SRC\_RD $=$ CNT\_DST\_RD $=$ CNT\_DST\_WR $=2400$, tổng $\Nacc=3$ giao dịch mỗi pixel; còn với COPY thì CNT\_DST\_RD $=0$. Testbench dùng chính các giá trị này để kiểm tra kết quả (mục~\ref{sec:tb}). Thao tác xóa bộ đếm được viết là điều kiện đồng bộ trong khối \code{always_ff}, không dùng reset bất đồng bộ điều khiển bởi mạch tổ hợp, nhằm tránh nguy cơ glitch và ràng buộc recovery/removal phát sinh thêm \cite{cummings2002}.
+
+\section{HIỆN THỰC RTL}
+
+\subsection{Cấu trúc mã nguồn}
+
+Thiết kế viết bằng SystemVerilog theo IEEE 1800-2017 \cite{ieee1800}, gồm 7 tệp RTL (tổng cộng khoảng 860 dòng) cùng 3 tệp kiểm chứng (Bảng~\ref{tab:files}).
+
+\begin{table}[H]
+\centering
+\caption{Các tệp mã nguồn RTL và kiểm chứng.}
+\label{tab:files}
+\small
+\begin{tabular}{@{}l r L{8.0cm}@{}}
+\toprule
+Tệp & Dòng & Nội dung \\ \midrule
+\code{bitblt_pkg.sv} & 58 & Hằng số mã lệnh CMD, ROP\_MODE, ERR\_CODE, offset thanh ghi và các hàm \code{rop_needs_src()}, \code{rop_needs_dst()}. \\
+\code{bitblt_regs.sv} & 135 & 15 thanh ghi cấu hình/trạng thái, STATUS, logic đồng bộ START và từ chối lệnh khi BUSY. \\
+\code{bitblt_ctrl.sv} & 443 & Chốt cấu hình, cắt biên 20 bit có dấu, chọn hướng quét, kiểm tra chồng lấn, FSM, bộ tạo địa chỉ 2D và ống dẫn pixel. \\
+\code{bitblt_rop_alu.sv} & 32 & ALU tổ hợp 16 bit cho chín ROP và bộ ghép kênh màu tô FILL. \\
+\code{bitblt_perf.sv} & 46 & Bảy bộ đếm hiệu năng 32 bit. \\
+\code{fb_ram_tdp.sv} & 37 & True Dual-Port BRAM với thanh ghi ngõ ra, chỉ thị \code{(* ram_style = "block" *)}. \\
+\code{bitblt_top.sv} & 107 & Module đỉnh: ghép khối con và MUX Port A/B giữa \code{bitblt_ctrl} và cổng host. \\ \midrule
+\code{tb_bitblt.sv} & 359 & Testbench tự kiểm tra. \\
+\code{bitblt_sva.sv} & 113 & Các SystemVerilog Assertion. \\
+\code{bitblt_cov.sv} & 194 & Bộ đếm functional coverage. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cơ chế xử lý START và đồng bộ cấu hình}
+
+Khi CPU ghi CONTROL.START $=1$, cấu hình mới (CMD, CK\_EN) và cờ kích hoạt xuất hiện cùng một cạnh xung nhịp. Để \code{bitblt_ctrl} luôn chốt được giá trị ổn định và tránh tranh đua tín hiệu, \code{bitblt_regs} trì hoãn kích hoạt một chu kỳ bằng thanh ghi trung gian \code{start_pend}:
+\begin{itemize}
+  \item \textbf{Chu kỳ ghi START khi lõi rảnh:} \code{start_pend} lên 1, đồng thời DONE và ERROR của lệnh trước bị xóa.
+  \item Tín hiệu bận hiệu dụng \code{busy_eff = busy | start_pend} được đưa ra STATUS, nên CPU đọc STATUS ở chu kỳ kế tiếp luôn thấy BUSY $=1$, DONE $=0$ (không có trạng thái mơ hồ); một START thứ hai ngay sau đó bị từ chối đúng.
+  \item \textbf{Chu kỳ kế tiếp:} \code{start_acc} kích hoạt \code{bitblt_ctrl} chốt các tham số vào thanh ghi riêng (\code{r_sbase}, \code{r_dbase}, \code{r_sx}, \dots, \code{r_cmd}); thay đổi thanh ghi cấu hình trong lúc chạy không ảnh hưởng lệnh hiện tại (kiểm tra bằng \code{a_cfg_stable}).
+\end{itemize}
+Reset mềm (SOFT\_RESET) và xóa bộ đếm khi nhận lệnh là đồng bộ; chỉ \code{rst_n} dùng reset bất đồng bộ.
+
+\subsection{Trích đoạn mã nguồn tiêu biểu}
+
+\begin{lstlisting}[caption={Tính khoảng chỉ số hiệu dụng (\texttt{bitblt\_ctrl.sv}).}, label={lst:clip}]
+n_imin = '0;
+if (-dx_e > n_imin) n_imin = -dx_e;
+if (-sx_e > n_imin) n_imin = -sx_e;
+n_imax = w_e;
+if ((WFB_S - dx_e) < n_imax) n_imax = WFB_S - dx_e;
+if ((WFB_S - sx_e) < n_imax) n_imax = WFB_S - sx_e;
+// n_jmin, n_jmax tuong tu voi dy_e, sy_e, h_e, HFB_S
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Điều khiển hai cổng BRAM: ghi được ưu tiên hơn đọc đích (\texttt{bitblt\_ctrl.sv}).}, label={lst:ports}]
+assign issue_ok = s0_active && (!use_dst || !rmw_cnt[1]);
+...
+a_en   = (state == ST_PIPE) && issue_ok && use_src;   // Port A: doc nguon
+b_en = 1'b0; b_we = 1'b0;
+if (state == ST_PIPE) begin
+  if (write_fire) begin                               // Port B: ghi ket qua
+    b_en = 1'b1; b_we = 1'b1; b_addr = s2_dst_addr;
+  end else if (issue_ok && use_dst) begin             // Port B: doc dich cu
+    b_en = 1'b1; b_we = 1'b0; b_addr = d_cur_addr;
+  end
+end
+\end{lstlisting}
+
+\subsection{Các quyết định thiết kế và cơ sở kỹ thuật}
+
+\begin{table}[H]
+\centering
+\caption{Các quyết định thiết kế kiến trúc và lý do.}
+\label{tab:decisions}
+\footnotesize
+\begin{tabular}{@{}L{4.0cm} L{9.6cm}@{}}
+\toprule
+Quyết định & Cơ sở kỹ thuật \\ \midrule
+Chỉ số tương đối $(i,j)$ & Đơn giản hóa phép giao cắt biên, quy tắc hướng quét và biểu thức assertion. \\
+Chốt cấu hình khi nhận START & Bảo vệ lệnh đang chạy khỏi thay đổi thanh ghi; loại bỏ tranh đua tại cạnh START. \\
+Tách thiết lập thành CLIP, SETUP, MUL, ADDR & Mỗi trạng thái một bước tính toán để giữ đường tới hạn ngắn (đường tới hạn 9,4\,ns ở ràng buộc 10\,ns, mục~\ref{sec:timing}); đổi lại 4 chu kỳ khởi tạo mỗi lệnh. \\
+Cô lập phép nhân ở trạng thái MUL & Vòng lặp pixel chỉ dùng phép cộng $\pm1$ và $\pm S$; sáu DSP48E1 chỉ phục vụ giai đoạn thiết lập. \\
+Thanh ghi ngõ ra BRAM (độ trễ đọc 2) & Cắt đường tổ hợp từ BRAM tới so sánh Color Key và ALU; đổi lại một tầng ống dẫn. \\
+Phân công cố định Port A (nguồn), Port B (đích) & Khai thác băng thông song song để đạt II $=1$ cho lệnh không đọc đích, không cần bộ phân xử; đánh đổi: NOT\_DST có II $=2$. \\
+Lịch RMW bằng bộ đếm 2 bit & Đơn giản, không phụ thuộc dữ liệu; đúng nhờ độ trễ BRAM cố định bằng 2. \\
+Chọn hướng quét theo địa chỉ tuyến tính & Xử lý đúng mọi trường hợp cùng stride, kể cả khác base, không cần thêm bộ nhớ đệm. \\
+Kiểm tra khoảng địa chỉ khi khác stride & Biến giả định ``hai vùng tách rời'' thành điều kiện kiểm tra được; từ chối thay vì ghi sai. \\
+Đọc thanh ghi đồng bộ & Cắt đường tổ hợp từ địa chỉ ra \code{rdata}; giá một chu kỳ trễ đọc. \\
+Reset mềm và xóa bộ đếm đồng bộ & Tránh reset bất đồng bộ điều khiển bởi mạch tổ hợp \cite{cummings2002}. \\
+Cổng host trực tiếp & Nạp/đọc framebuffer khi lõi rảnh; giữ đường quan sát ra chân khi tổng hợp. \\ \bottomrule
+\end{tabular}
+\end{table}

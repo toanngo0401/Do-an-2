@@ -1,0 +1,266 @@
+#-----------------------------------------------------------
+# xsim v2026.1 (64-bit)
+# SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
+# IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+# SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+# Start of session at: Tue Dec 22 13:36:59 2026
+# Process ID         : 6936
+# Current directory  : C:/Users/ngoth/Documents/Doan2/newcode
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/sim_snap/xsim_script.tcl}
+# Log file           : C:/Users/ngoth/Documents/Doan2/newcode/xsim.log
+# Journal file       : C:/Users/ngoth/Documents/Doan2/newcode\xsim.jou
+# Running On         : ToanPC
+# Platform           : Windows 11
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen 7 8745H with Radeon 780M Graphics
+# CPU Frequency      : 3793 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 16438 MB
+# Swap memory        : 10737 MB
+# Total Virtual      : 27175 MB
+# Available Virtual  : 16965 MB
+#-----------------------------------------------------------
+source xsim.dir/sim_snap/xsim_script.tcl
+# xsim {sim_snap} -testplusarg DIR=tests -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+[PASS] host port write/read
+WARNING: file tests/t0000/init.hex could not be opened
+WARNING: file tests/t0001/init.hex could not be opened
+WARNING: file tests/t0002/init.hex could not be opened
+WARNING: file tests/t0003/init.hex could not be opened
+WARNING: file tests/t0004/init.hex could not be opened
+WARNING: file tests/t0005/init.hex could not be opened
+WARNING: file tests/t0006/init.hex could not be opened
+WARNING: file tests/t0007/init.hex could not be opened
+WARNING: file tests/t0009/init.hex could not be opened
+WARNING: file tests/t0010/init.hex could not be opened
+[FAIL] t0010 rop_AND: cycle=99 ky vong 189
+WARNING: file tests/t0011/init.hex could not be opened
+[FAIL] t0011 rop_OR: cycle=99 ky vong 189
+WARNING: file tests/t0012/init.hex could not be opened
+[FAIL] t0012 rop_XOR: cycle=99 ky vong 189
+WARNING: file tests/t0013/init.hex could not be opened
+WARNING: file tests/t0014/init.hex could not be opened
+[FAIL] t0014 rop_NOT_DST: cycle=99 ky vong 189
+WARNING: file tests/t0015/init.hex could not be opened
+WARNING: file tests/t0016/init.hex could not be opened
+WARNING: file tests/t0017/init.hex could not be opened
+WARNING: file tests/t0018/init.hex could not be opened
+[FAIL] t0018 rop_xor_ck: cycle=264 ky vong 518
+WARNING: file tests/t0019/init.hex could not be opened
+[FAIL] t0019 rop_and_ck_allmatch: cycle=72 ky vong 134
+WARNING: file tests/t0020/init.hex could not be opened
+WARNING: file tests/t0021/init.hex could not be opened
+WARNING: file tests/t0022/init.hex could not be opened
+WARNING: file tests/t0023/init.hex could not be opened
+WARNING: file tests/t0024/init.hex could not be opened
+WARNING: file tests/t0025/init.hex could not be opened
+WARNING: file tests/t0026/init.hex could not be opened
+WARNING: file tests/t0027/init.hex could not be opened
+WARNING: file tests/t0028/init.hex could not be opened
+WARNING: file tests/t0029/init.hex could not be opened
+WARNING: file tests/t0030/init.hex could not be opened
+WARNING: file tests/t0031/init.hex could not be opened
+WARNING: file tests/t0032/init.hex could not be opened
+WARNING: file tests/t0033/init.hex could not be opened
+WARNING: file tests/t0034/init.hex could not be opened
+WARNING: file tests/t0035/init.hex could not be opened
+WARNING: file tests/t0036/init.hex could not be opened
+WARNING: file tests/t0037/init.hex could not be opened
+[FAIL] t0037 ovl_xor_2d: cycle=608 ky vong 1206
+WARNING: file tests/t0038/init.hex could not be opened
+WARNING: file tests/t0039/init.hex could not be opened
+WARNING: file tests/t0040/init.hex could not be opened
+WARNING: file tests/t0041/init.hex could not be opened
+WARNING: file tests/t0042/init.hex could not be opened
+WARNING: file tests/t0043/init.hex could not be opened
+[PASS] t0043              perf_fill pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0044/init.hex could not be opened
+[PASS] t0044              perf_copy pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0045/init.hex could not be opened
+[PASS] t0045              perf_ck50 pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0046/init.hex could not be opened
+[PASS] t0046           perf_not_src pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0047/init.hex could not be opened
+[FAIL] t0047 perf_not_dst: cycle=2408 ky vong 4806
+WARNING: file tests/t0048/init.hex could not be opened
+[FAIL] t0048 perf_and: cycle=2408 ky vong 4806
+WARNING: file tests/t0049/init.hex could not be opened
+[FAIL] t0049 perf_or: cycle=2408 ky vong 4806
+WARNING: file tests/t0050/init.hex could not be opened
+[FAIL] t0050 perf_xor: cycle=2408 ky vong 4806
+[FAIL] t0052 random_0001: cycle=680 ky vong 1350
+[FAIL] t0057 random_0006: cycle=4067 ky vong 8125
+[FAIL] t0060 random_0009: cycle=278 ky vong 546
+[FAIL] t0073 random_0022: cycle=212 ky vong 414
+[FAIL] t0087 random_0036: cycle=3068 ky vong 6126
+[FAIL] t0088 random_0037: cycle=63 ky vong 117
+[FAIL] t0097 random_0046: cycle=8333 ky vong 16657
+[FAIL] t0098 random_0047: cycle=243 ky vong 477
+[FAIL] t0102 random_0051: cycle=5000 ky vong 9990
+[FAIL] t0107 random_0056: cycle=2183 ky vong 4357
+[FAIL] t0115 random_0064: cycle=1083 ky vong 2157
+[FAIL] t0137 random_0086: cycle=416 ky vong 822
+[FAIL] t0146 random_0095: cycle=3285 ky vong 6561
+[FAIL] t0154 random_0103: cycle=814 ky vong 1618
+[FAIL] t0158 random_0107: cycle=143 ky vong 277
+[FAIL] t0177 random_0126: cycle=4193 ky vong 8377
+[FAIL] t0188 random_0137: cycle=288 ky vong 566
+[FAIL] t0193 random_0142: cycle=5003 ky vong 9997
+[FAIL] t0202 random_0151: cycle=694 ky vong 1378
+[FAIL] t0206 random_0155: cycle=75 ky vong 141
+[FAIL] t0214 random_0163: cycle=1963 ky vong 3917
+[FAIL] t0215 random_0164: cycle=567 ky vong 1125
+[FAIL] t0222 random_0171: cycle=9204 ky vong 18398
+[FAIL] t0225 random_0174: cycle=2241 ky vong 4473
+[FAIL] t0252 random_0201: cycle=12748 ky vong 25486
+[FAIL] t0255 random_0204: cycle=34 ky vong 58
+[FAIL] t0266 random_0215: cycle=3203 ky vong 6397
+[FAIL] t0269 random_0218: cycle=1378 ky vong 2746
+[FAIL] t0273 random_0222: cycle=154 ky vong 298
+[FAIL] t0279 random_0228: cycle=3879 ky vong 7749
+[FAIL] t0283 random_0232: cycle=4334 ky vong 8658
+[FAIL] t0284 random_0233: cycle=413 ky vong 817
+[FAIL] t0290 random_0239: cycle=558 ky vong 1106
+[FAIL] t0297 random_0246: cycle=20488 ky vong 40966
+[FAIL] t0303 random_0252: cycle=2600 ky vong 5190
+[FAIL] t0306 random_0255: cycle=25133 ky vong 50257
+[FAIL] t0311 random_0260: cycle=608 ky vong 1206
+[FAIL] t0314 random_0263: cycle=5706 ky vong 11402
+[FAIL] t0315 random_0264: cycle=11075 ky vong 22141
+[FAIL] t0318 random_0267: cycle=4913 ky vong 9817
+[FAIL] t0319 random_0268: cycle=5912 ky vong 11814
+[FAIL] t0323 random_0272: cycle=8946 ky vong 17882
+[FAIL] t0331 random_0280: cycle=41 ky vong 73
+[FAIL] t0333 random_0282: cycle=2114 ky vong 4218
+[FAIL] t0346 random_0295: cycle=12332 ky vong 24654
+[FAIL] t0347 random_0296: cycle=2600 ky vong 5190
+[FAIL] t0349 random_0298: cycle=6413 ky vong 12817
+WARNING: file tests/t0351/init.hex could not be opened
+WARNING: file tests/t0352/init.hex could not be opened
+WARNING: file tests/t0353/init.hex could not be opened
+WARNING: file tests/t0354/init.hex could not be opened
+WARNING: file tests/t0355/init.hex could not be opened
+WARNING: file tests/t0356/init.hex could not be opened
+[FAIL] t0356 ovl_rop_h: cycle=104 ky vong 198
+WARNING: file tests/t0357/init.hex could not be opened
+[FAIL] t0357 ovl_rop_v: cycle=104 ky vong 198
+WARNING: file tests/t0358/init.hex could not be opened
+WARNING: file tests/t0359/init.hex could not be opened
+WARNING: file tests/t0360/init.hex could not be opened
+WARNING: file tests/t0361/init.hex could not be opened
+WARNING: file tests/t0362/init.hex could not be opened
+WARNING: file tests/t0363/init.hex could not be opened
+WARNING: file tests/t0364/init.hex could not be opened
+WARNING: file tests/t0365/init.hex could not be opened
+WARNING: file tests/t0366/init.hex could not be opened
+WARNING: file tests/t0367/init.hex could not be opened
+WARNING: file tests/t0368/init.hex could not be opened
+WARNING: file tests/t0369/init.hex could not be opened
+WARNING: file tests/t0370/init.hex could not be opened
+[FAIL] t0370 ovl_base_rev_xor: cycle=1808 ky vong 3606
+WARNING: file tests/t0371/init.hex could not be opened
+[FAIL] t0371 ovl_base_fwd_xor: cycle=1808 ky vong 3606
+WARNING: file tests/t0372/init.hex could not be opened
+WARNING: file tests/t0373/init.hex could not be opened
+[FAIL] t0373 ovl_base_rand00: cycle=269 ky vong 529
+WARNING: file tests/t0374/init.hex could not be opened
+WARNING: file tests/t0375/init.hex could not be opened
+WARNING: file tests/t0376/init.hex could not be opened
+WARNING: file tests/t0377/init.hex could not be opened
+WARNING: file tests/t0378/init.hex could not be opened
+[FAIL] t0378 ovl_base_rand05: cycle=101 ky vong 193
+WARNING: file tests/t0379/init.hex could not be opened
+WARNING: file tests/t0380/init.hex could not be opened
+WARNING: file tests/t0381/init.hex could not be opened
+WARNING: file tests/t0382/init.hex could not be opened
+[FAIL] t0382 ovl_base_rand09: cycle=232 ky vong 454
+WARNING: file tests/t0383/init.hex could not be opened
+WARNING: file tests/t0384/init.hex could not be opened
+WARNING: file tests/t0385/init.hex could not be opened
+WARNING: file tests/t0386/init.hex could not be opened
+WARNING: file tests/t0387/init.hex could not be opened
+[FAIL] t0387 ovl_base_rand14: cycle=173 ky vong 337
+WARNING: file tests/t0388/init.hex could not be opened
+WARNING: file tests/t0389/init.hex could not be opened
+[FAIL] t0389 ovl_base_rand16: cycle=376 ky vong 742
+WARNING: file tests/t0390/init.hex could not be opened
+WARNING: file tests/t0391/init.hex could not be opened
+WARNING: file tests/t0392/init.hex could not be opened
+WARNING: file tests/t0393/init.hex could not be opened
+[FAIL] t0393 ovl_base_rand20: cycle=128 ky vong 246
+WARNING: file tests/t0394/init.hex could not be opened
+WARNING: file tests/t0395/init.hex could not be opened
+[FAIL] t0395 ovl_base_rand22: cycle=44 ky vong 78
+WARNING: file tests/t0396/init.hex could not be opened
+WARNING: file tests/t0397/init.hex could not be opened
+[FAIL] t0397 ovl_base_rand24: cycle=62 ky vong 114
+WARNING: file tests/t0398/init.hex could not be opened
+WARNING: file tests/t0399/init.hex could not be opened
+WARNING: file tests/t0400/init.hex could not be opened
+WARNING: file tests/t0401/init.hex could not be opened
+[FAIL] t0401 ovl_base_rand28: cycle=372 ky vong 734
+WARNING: file tests/t0402/init.hex could not be opened
+[FAIL] t0402 ovl_base_rand29: cycle=260 ky vong 510
+WARNING: file tests/t0403/init.hex could not be opened
+WARNING: file tests/t0404/init.hex could not be opened
+WARNING: file tests/t0405/init.hex could not be opened
+WARNING: file tests/t0406/init.hex could not be opened
+[FAIL] t0406 ovl_base_rand33: cycle=854 ky vong 1698
+WARNING: file tests/t0407/init.hex could not be opened
+WARNING: file tests/t0408/init.hex could not be opened
+[FAIL] t0408 ovl_base_rand35: cycle=255 ky vong 501
+WARNING: file tests/t0409/init.hex could not be opened
+WARNING: file tests/t0410/init.hex could not be opened
+WARNING: file tests/t0411/init.hex could not be opened
+WARNING: file tests/t0412/init.hex could not be opened
+[FAIL] t0412 ovl_base_rand39: cycle=637 ky vong 1265
+WARNING: file tests/t0413/init.hex could not be opened
+WARNING: file tests/t0414/init.hex could not be opened
+[FAIL] t0414 ovl_base_rand41: cycle=58 ky vong 106
+WARNING: file tests/t0415/init.hex could not be opened
+WARNING: file tests/t0416/init.hex could not be opened
+WARNING: file tests/t0417/init.hex could not be opened
+WARNING: file tests/t0418/init.hex could not be opened
+WARNING: file tests/t0419/init.hex could not be opened
+WARNING: file tests/t0420/init.hex could not be opened
+[FAIL] t0420 ovl_base_rand47: cycle=228 ky vong 446
+WARNING: file tests/t0421/init.hex could not be opened
+[FAIL] t0421 ovl_base_rand48: cycle=39 ky vong 69
+WARNING: file tests/t0422/init.hex could not be opened
+WARNING: file tests/t0423/init.hex could not be opened
+WARNING: file tests/t0424/init.hex could not be opened
+WARNING: file tests/t0425/init.hex could not be opened
+WARNING: file tests/t0426/init.hex could not be opened
+[FAIL] t0426 ovl_base_rand53: cycle=617 ky vong 1225
+WARNING: file tests/t0427/init.hex could not be opened
+WARNING: file tests/t0428/init.hex could not be opened
+WARNING: file tests/t0429/init.hex could not be opened
+WARNING: file tests/t0430/init.hex could not be opened
+WARNING: file tests/t0431/init.hex could not be opened
+WARNING: file tests/t0432/init.hex could not be opened
+[FAIL] t0432 ovl_base_rand59: cycle=44 ky vong 78
+============================================================
+FUNCTIONAL COVERAGE REPORT
+  Command (4)    : COPY=114 FILL=58 CK=72 ROP=181
+  ROP (9)        : COPY=15 AND=22 OR=27 XOR=24 ~S=24 ~D=27 CLR=13 SET=10 NOP=19
+  ColorKey (3)   : no_match=20 partial=60 all_match=4
+  Size (5)       : 1x1=4 m_row=376 m_col=373 zero=24 >FB=60
+  Clipping (5)   : L=43 R=134 T=42 B=123 none=170
+  Overlap (6)    : none=222 H=16 V=13 2D=30 dst_after=32 dst_before=27
+  Stride (2)     : same=214 diff=84
+  Error (3)      : START_BUSY=3 OVL_UNSUP=3 INVALID_OP=2
+  Single Bins    : 37 / 37 (100.0%)
+  Cross Bins     : 24 / 24 (100.0%)
+  TOTAL COVERAGE : 61 / 61 (100.0%)
+============================================================
+------------------------------------------------------------
+TESTS: 433  PASS: 353  FAIL: 80  SVA violations: 0
+SOME TESTS FAILED
+$finish called at time : 12733765 ns : File "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 358
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:28 . Memory (MB): peak = 236.645 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 22520 KB (Peak: 22520 KB), Simulation CPU Usage: 27343 ms
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 13:37:29 2026...

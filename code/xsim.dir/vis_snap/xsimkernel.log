@@ -1,0 +1,7 @@
+Running: xsim.dir/vis_snap/xsimk.exe -runall -simmode gui -testplusarg DIR=visual -testplusarg DUMP=1 -testplusarg VERBOSE=1 -wdb vis_snap.wdb -simrunnum 0 -socket 52433
+Design successfully loaded
+Design Loading Memory Usage: 22020 KB (Peak: 22020 KB)
+Design Loading CPU Usage: 92 ms
+Simulation completed
+Simulation Memory Usage: 24036 KB (Peak: 24036 KB)
+Simulation CPU Usage: 2796 ms

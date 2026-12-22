@@ -1,0 +1,24 @@
+Vivado Simulator v2026.1
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/AMDDesignTools/2026.1/Vivado/bin/unwrapped/win64.o/xelab.exe -debug typical -timescale 1ns/1ps tb_bitblt -s sim_snap 
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling package work.bitblt_pkg
+Compiling module work.bitblt_regs
+Compiling module work.bitblt_rop_alu
+Compiling module work.bitblt_ctrl_default
+Compiling module work.bitblt_perf
+Compiling module work.fb_ram_tdp(DEPTH=307200,AW=19)
+Compiling module work.bitblt_top(MEM_DEPTH=307200)
+Compiling module work.bitblt_sva(WFB=320,HFB=240,AW=19...
+Compiling module work.bitblt_cov(WFB=320,HFB=240)
+Compiling module work.tb_bitblt
+WARNING: [XSIM 43-3373] "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 322. System function $value$plusargs is used as system task. This system function should have a LHS e.g. x=$value$plusargs().
+WARNING: [XSIM 43-3373] "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 328. System function $fscanf is used as system task. This system function should have a LHS e.g. x=$fscanf().
+Built simulation snapshot sim_snap

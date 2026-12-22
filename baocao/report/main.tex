@@ -1,0 +1,146 @@
+\documentclass[a4paper, oneside, 12pt]{book}
+
+\usepackage{hmcutethesis}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}
+\fi
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{etoolbox}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc, backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\tikzset{every node/.append style={align=center}}
+\hypersetup{hidelinks}
+\usepackage{cite}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\thepage}
+
+\renewcommand{\baselinestretch}{1.25}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{1cm}
+\usepackage{indentfirst}
+
+\titleformat*{\section}{\fontsize{16pt}{0pt}\selectfont\bfseries}
+\titleformat*{\subsection}{\fontsize{14pt}{0pt}\selectfont\bfseries}
+\titleformat*{\subsubsection}{\fontsize{13pt}{0pt}\selectfont\bfseries}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\subsection}{0pt}{12pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{6pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\renewcommand{\theequation}{\thechapter.\arabic{equation}}
+\renewcommand{\contentsname}{Mục Lục}
+\renewcommand{\listfigurename}{Danh sách hình}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\proofname}{Chứng minh}
+\captionsetup{font=small, labelfont=bf}
+\setlength{\tabcolsep}{4pt}
+
+\newtheoremstyle{vietit}{6pt}{6pt}{\itshape}{}{\bfseries}{:}{0.5em}{}
+\newtheoremstyle{vietup}{6pt}{6pt}{}{}{\bfseries}{:}{0.5em}{}
+\theoremstyle{vietit}
+\newtheorem{proposition}{Mệnh đề}[chapter]
+\theoremstyle{vietup}
+\newtheorem{remark}{Nhận xét}[chapter]
+\renewenvironment{proof}[1][\proofname]{\par\noindent\textbf{#1:} }{\hfill$\square$\par\medskip}
+
+% ---- tiện ích -------------------------------------------------------------
+\usepackage{seqsplit}
+\newcommand{\code}[1]{\texttt{\expandafter\seqsplit\expandafter{\detokenize{#1}}}}
+\emergencystretch=3em
+\newcommand{\tbd}[1]{{\color{red}\textbf{[#1]}}}
+\newcommand{\Nacc}{N_{\mathrm{acc}}}
+\newcommand{\IImin}{\mathrm{II}_{\min}}
+
+\definecolor{codebg}{gray}{0.96}
+\definecolor{svkw}{rgb}{0.1,0.2,0.6}
+\definecolor{svcm}{rgb}{0.1,0.45,0.1}
+\lstdefinelanguage{SV}{
+  morekeywords={module,endmodule,input,output,logic,assign,always_ff,always_comb,
+    begin,end,if,else,case,endcase,default,parameter,localparam,typedef,enum,int,
+    posedge,negedge,import,property,assert,disable,iff,signed,function,endfunction},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+\lstset{language=SV, basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{codebg},
+  keywordstyle=\color{svkw}\bfseries, commentstyle=\color{svcm}\itshape,
+  frame=single, rulecolor=\color{gray!50}, breaklines=true, columns=fullflexible,
+  numbers=left, numberstyle=\tiny\color{gray}, xleftmargin=1.6em, aboveskip=8pt,
+  belowskip=6pt, captionpos=b}
+\renewcommand{\lstlistingname}{Mã nguồn}
+\def\thelstlisting{\thechapter.\arabic{lstlisting}}
+
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---- thông tin đề tài -----------------------------------------------------
+\cthesis{ĐỒ ÁN MÔN HỌC 2}
+\ctname{THIẾT KẾ, KIỂM CHỨNG VÀ ĐÁNH GIÁ LÕI TĂNG TỐC ĐỒ HỌA 2D BitBLT Ở MỨC RTL BẰNG SYSTEMVERILOG}
+\cstuname{NGÔ THIỆN TOÀN}
+\cmssv{23119114}
+\creport{ĐỒ ÁN MÔN HỌC 2}
+\cnganh{NGÀNH CÔNG NGHỆ KỸ THUẬT MÁY TÍNH}
+\csSuperviseA{TS. Huỳnh Thế Thiện}
+\cttime{12/2026}
+
+\thesislayout
+\setstretch{1.25}
+
+\begin{document}
+\coverpage
+\subcoverpage
+
+\frontmatter
+\include{chapters/frontmatter}
+\tableofcontents
+\listoffigures
+\listoftables
+\include{chapters/abbrev}
+
+\mainmatter
+\include{chapters/chapter1}
+\include{chapters/chapter2}
+\include{chapters/chapter3}
+\include{chapters/chapter4}
+\include{chapters/chapter5}
+
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\appendix
+\include{chapters/appendix}
+\end{document}

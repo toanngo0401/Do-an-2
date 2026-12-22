@@ -1,0 +1,9 @@
+idx,name,cmd,rop,ck,pixel,cycles,skip
+0,vis_copy,0,0,0,8000,8008,0
+1,vis_fill,1,0,0,4800,4808,0
+2,vis_ck,2,0,0,4096,4104,1643
+3,vis_nokey,0,0,0,4096,4104,0
+4,vis_xor,3,3,0,15000,30006,0
+5,vis_clip,1,0,0,4000,4008,0
+6,vis_overlap,0,0,0,60000,60008,0
+7,vis_notdst,3,5,0,10800,21606,0

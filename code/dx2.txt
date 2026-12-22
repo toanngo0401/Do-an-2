@@ -1,0 +1,10 @@
+So dong [SVA]: 152
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Error: [SVA] va cham doc/ghi BRAM cung dia chi
+Log day du: sim/probe_dx2.log. RTL da duoc khoi phuc (kiem tra: git diff --stat rtl\).

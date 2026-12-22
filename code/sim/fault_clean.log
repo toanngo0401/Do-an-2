@@ -1,0 +1,176 @@
+
+****** xsim v2026.1 (64-bit)
+  **** SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
+  **** IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+  **** SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+  **** Start of session at: Tue Dec 22 13:38:07 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/sim_snap/xsim_script.tcl
+# xsim {sim_snap} -testplusarg DIR=tests -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+[PASS] host port write/read
+WARNING: file tests/t0000/init.hex could not be opened
+WARNING: file tests/t0001/init.hex could not be opened
+WARNING: file tests/t0002/init.hex could not be opened
+WARNING: file tests/t0003/init.hex could not be opened
+WARNING: file tests/t0004/init.hex could not be opened
+WARNING: file tests/t0005/init.hex could not be opened
+WARNING: file tests/t0006/init.hex could not be opened
+WARNING: file tests/t0007/init.hex could not be opened
+WARNING: file tests/t0009/init.hex could not be opened
+WARNING: file tests/t0010/init.hex could not be opened
+WARNING: file tests/t0011/init.hex could not be opened
+WARNING: file tests/t0012/init.hex could not be opened
+WARNING: file tests/t0013/init.hex could not be opened
+WARNING: file tests/t0014/init.hex could not be opened
+WARNING: file tests/t0015/init.hex could not be opened
+WARNING: file tests/t0016/init.hex could not be opened
+WARNING: file tests/t0017/init.hex could not be opened
+WARNING: file tests/t0018/init.hex could not be opened
+WARNING: file tests/t0019/init.hex could not be opened
+WARNING: file tests/t0020/init.hex could not be opened
+WARNING: file tests/t0021/init.hex could not be opened
+WARNING: file tests/t0022/init.hex could not be opened
+WARNING: file tests/t0023/init.hex could not be opened
+WARNING: file tests/t0024/init.hex could not be opened
+WARNING: file tests/t0025/init.hex could not be opened
+WARNING: file tests/t0026/init.hex could not be opened
+WARNING: file tests/t0027/init.hex could not be opened
+WARNING: file tests/t0028/init.hex could not be opened
+WARNING: file tests/t0029/init.hex could not be opened
+WARNING: file tests/t0030/init.hex could not be opened
+WARNING: file tests/t0031/init.hex could not be opened
+WARNING: file tests/t0032/init.hex could not be opened
+WARNING: file tests/t0033/init.hex could not be opened
+WARNING: file tests/t0034/init.hex could not be opened
+WARNING: file tests/t0035/init.hex could not be opened
+WARNING: file tests/t0036/init.hex could not be opened
+WARNING: file tests/t0037/init.hex could not be opened
+WARNING: file tests/t0038/init.hex could not be opened
+WARNING: file tests/t0039/init.hex could not be opened
+WARNING: file tests/t0040/init.hex could not be opened
+WARNING: file tests/t0041/init.hex could not be opened
+WARNING: file tests/t0042/init.hex could not be opened
+WARNING: file tests/t0043/init.hex could not be opened
+[PASS] t0043              perf_fill pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0044/init.hex could not be opened
+[PASS] t0044              perf_copy pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0045/init.hex could not be opened
+[PASS] t0045              perf_ck50 pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0046/init.hex could not be opened
+[PASS] t0046           perf_not_src pixel=2400 cycles=2408 CPP=1.00
+WARNING: file tests/t0047/init.hex could not be opened
+[PASS] t0047           perf_not_dst pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0048/init.hex could not be opened
+[PASS] t0048               perf_and pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0049/init.hex could not be opened
+[PASS] t0049                perf_or pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0050/init.hex could not be opened
+[PASS] t0050               perf_xor pixel=2400 cycles=4806 CPP=2.00
+WARNING: file tests/t0351/init.hex could not be opened
+WARNING: file tests/t0352/init.hex could not be opened
+WARNING: file tests/t0353/init.hex could not be opened
+WARNING: file tests/t0354/init.hex could not be opened
+WARNING: file tests/t0355/init.hex could not be opened
+WARNING: file tests/t0356/init.hex could not be opened
+WARNING: file tests/t0357/init.hex could not be opened
+WARNING: file tests/t0358/init.hex could not be opened
+WARNING: file tests/t0359/init.hex could not be opened
+WARNING: file tests/t0360/init.hex could not be opened
+WARNING: file tests/t0361/init.hex could not be opened
+WARNING: file tests/t0362/init.hex could not be opened
+WARNING: file tests/t0363/init.hex could not be opened
+WARNING: file tests/t0364/init.hex could not be opened
+WARNING: file tests/t0365/init.hex could not be opened
+WARNING: file tests/t0366/init.hex could not be opened
+WARNING: file tests/t0367/init.hex could not be opened
+WARNING: file tests/t0368/init.hex could not be opened
+WARNING: file tests/t0369/init.hex could not be opened
+WARNING: file tests/t0370/init.hex could not be opened
+WARNING: file tests/t0371/init.hex could not be opened
+WARNING: file tests/t0372/init.hex could not be opened
+WARNING: file tests/t0373/init.hex could not be opened
+WARNING: file tests/t0374/init.hex could not be opened
+WARNING: file tests/t0375/init.hex could not be opened
+WARNING: file tests/t0376/init.hex could not be opened
+WARNING: file tests/t0377/init.hex could not be opened
+WARNING: file tests/t0378/init.hex could not be opened
+WARNING: file tests/t0379/init.hex could not be opened
+WARNING: file tests/t0380/init.hex could not be opened
+WARNING: file tests/t0381/init.hex could not be opened
+WARNING: file tests/t0382/init.hex could not be opened
+WARNING: file tests/t0383/init.hex could not be opened
+WARNING: file tests/t0384/init.hex could not be opened
+WARNING: file tests/t0385/init.hex could not be opened
+WARNING: file tests/t0386/init.hex could not be opened
+WARNING: file tests/t0387/init.hex could not be opened
+WARNING: file tests/t0388/init.hex could not be opened
+WARNING: file tests/t0389/init.hex could not be opened
+WARNING: file tests/t0390/init.hex could not be opened
+WARNING: file tests/t0391/init.hex could not be opened
+WARNING: file tests/t0392/init.hex could not be opened
+WARNING: file tests/t0393/init.hex could not be opened
+WARNING: file tests/t0394/init.hex could not be opened
+WARNING: file tests/t0395/init.hex could not be opened
+WARNING: file tests/t0396/init.hex could not be opened
+WARNING: file tests/t0397/init.hex could not be opened
+WARNING: file tests/t0398/init.hex could not be opened
+WARNING: file tests/t0399/init.hex could not be opened
+WARNING: file tests/t0400/init.hex could not be opened
+WARNING: file tests/t0401/init.hex could not be opened
+WARNING: file tests/t0402/init.hex could not be opened
+WARNING: file tests/t0403/init.hex could not be opened
+WARNING: file tests/t0404/init.hex could not be opened
+WARNING: file tests/t0405/init.hex could not be opened
+WARNING: file tests/t0406/init.hex could not be opened
+WARNING: file tests/t0407/init.hex could not be opened
+WARNING: file tests/t0408/init.hex could not be opened
+WARNING: file tests/t0409/init.hex could not be opened
+WARNING: file tests/t0410/init.hex could not be opened
+WARNING: file tests/t0411/init.hex could not be opened
+WARNING: file tests/t0412/init.hex could not be opened
+WARNING: file tests/t0413/init.hex could not be opened
+WARNING: file tests/t0414/init.hex could not be opened
+WARNING: file tests/t0415/init.hex could not be opened
+WARNING: file tests/t0416/init.hex could not be opened
+WARNING: file tests/t0417/init.hex could not be opened
+WARNING: file tests/t0418/init.hex could not be opened
+WARNING: file tests/t0419/init.hex could not be opened
+WARNING: file tests/t0420/init.hex could not be opened
+WARNING: file tests/t0421/init.hex could not be opened
+WARNING: file tests/t0422/init.hex could not be opened
+WARNING: file tests/t0423/init.hex could not be opened
+WARNING: file tests/t0424/init.hex could not be opened
+WARNING: file tests/t0425/init.hex could not be opened
+WARNING: file tests/t0426/init.hex could not be opened
+WARNING: file tests/t0427/init.hex could not be opened
+WARNING: file tests/t0428/init.hex could not be opened
+WARNING: file tests/t0429/init.hex could not be opened
+WARNING: file tests/t0430/init.hex could not be opened
+WARNING: file tests/t0431/init.hex could not be opened
+WARNING: file tests/t0432/init.hex could not be opened
+============================================================
+FUNCTIONAL COVERAGE REPORT
+  Command (4)    : COPY=114 FILL=58 CK=72 ROP=181
+  ROP (9)        : COPY=15 AND=22 OR=27 XOR=24 ~S=24 ~D=27 CLR=13 SET=10 NOP=19
+  ColorKey (3)   : no_match=20 partial=60 all_match=4
+  Size (5)       : 1x1=4 m_row=376 m_col=373 zero=24 >FB=60
+  Clipping (5)   : L=43 R=134 T=42 B=123 none=170
+  Overlap (6)    : none=222 H=16 V=13 2D=30 dst_after=32 dst_before=27
+  Stride (2)     : same=214 diff=84
+  Error (3)      : START_BUSY=3 OVL_UNSUP=3 INVALID_OP=2
+  Single Bins    : 37 / 37 (100.0%)
+  Cross Bins     : 24 / 24 (100.0%)
+  TOTAL COVERAGE : 61 / 61 (100.0%)
+============================================================
+------------------------------------------------------------
+TESTS: 433  PASS: 433  FAIL: 0  SVA violations: 0
+ALL TESTS PASSED
+$finish called at time : 12733765 ns : File "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 358
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:28 . Memory (MB): peak = 238.461 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 22508 KB (Peak: 22508 KB), Simulation CPU Usage: 28015 ms
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 13:38:37 2026...

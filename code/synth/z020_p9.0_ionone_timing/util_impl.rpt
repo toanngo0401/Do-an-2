@@ -1,0 +1,34 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Tue Dec 22 13:20:32 2026
+| Host         : ToanPC running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file synth/z020_p9.0_ionone_timing/util_impl.rpt
+| Design       : bitblt_top
+| Device       : xc7z020clg484-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++----------------+-------------+------------+------------+---------+------+------+--------+--------+------------+
+|    Instance    |    Module   | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++----------------+-------------+------------+------------+---------+------+------+--------+--------+------------+
+| bitblt_top     |       (top) |       1795 |       1795 |       0 |    0 | 1193 |     48 |      0 |          6 |
+|   (bitblt_top) |       (top) |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|   u_ctrl       | bitblt_ctrl |       1250 |       1250 |       0 |    0 |  456 |      0 |      0 |          6 |
+|   u_fb         |  fb_ram_tdp |         42 |         42 |       0 |    0 |   54 |     48 |      0 |          0 |
+|   u_perf       | bitblt_perf |        320 |        320 |       0 |    0 |  224 |      0 |      0 |          0 |
+|   u_regs       | bitblt_regs |        186 |        186 |       0 |    0 |  459 |      0 |      0 |          0 |
++----------------+-------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

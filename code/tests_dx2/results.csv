@@ -1,0 +1,2 @@
+idx,name,cmd,rop,ck,pixel,cycles,skip
+0,ovl_copy_dx2,0,0,0,160,168,0

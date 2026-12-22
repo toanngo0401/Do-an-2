@@ -1,0 +1,209 @@
+\chapter{HƯỚNG DẪN TÁI LẬP KẾT QUẢ}
+\label{app:repro}
+
+Các lệnh dưới đây tái lập kiểm chứng và tổng hợp từ thư mục \code{code/bitblt} của kho mã. Môi trường cần có Python 3 (\code{numpy}, \code{pillow}, \code{matplotlib}, \code{pytest}) và Vivado v2026.1 (XSim). Các dòng chú thích không dấu là để tương thích với giao diện dòng lệnh.
+
+\begin{lstlisting}[language={}, caption={Trình tự lệnh tái lập kiểm chứng, tổng hợp và công suất.}]
+# 1. Cai dat thu vien Python
+pip install numpy pillow matplotlib pytest
+
+# 2. Kiem tra mo hinh tham chieu (9/9 test)
+python -m pytest tests_py -q
+
+# 3. Sinh bo kich ban (433 kich ban) va chay hoi quy XSim
+python model/gen_tests.py --out tests --random 300 --seed 2026
+python model/add_extra_tests.py      # cac ca bo sung (stride, chong lan, loi)
+python scripts/regress.py --skip-gen
+
+# 4. Sau thi nghiem chen loi (log: sim/fault_1..6.log, fault_clean.log)
+python scripts/run_fault_inject.py
+python scripts/probe_dx2.py          # chay rieng ovl_copy_dx2 tren RTL co loi 3
+
+# 5. Anh truc quan 320x240 (Before | After RTL | After golden | Diff)
+python model/gen_visual.py --out visual
+python scripts/run_visual.py
+python model/fb2png.py visual/t0000 --width 320 --height 240
+
+# 6. Tong hop, dat tuyen (xc7z020clg484-1) va quet 3 chu ky x 4 chien luoc
+vivado -mode batch -source scripts/synth_z020.tcl -tclargs 10.0 none
+scripts\sweep.bat                    # ket qua: synth/sweep_v2.csv
+
+# 7. Cong suat bang SAIF: mo phong netlist sau trien khai roi doc SAIF
+#    xvlog impl_funcsim.v ; xvlog -sv tb/tb_power.sv ; xvlog glbl.v
+#    xelab -L unisims_ver tb_power glbl -s pwr ; xsim pwr -tclbatch scripts/saif.tcl
+vivado -mode batch -source scripts/power_saif.tcl
+\end{lstlisting}
+
+Thư mục \code{tests} sau bước 3 có 433 thư mục con và tệp \code{count.txt} ghi số 433; testbench đọc số này để biết cần chạy bao nhiêu kịch bản. Khi mô phỏng trong giao diện Vivado, đặt \code{DIR} bằng \code{-testplusarg} nếu thư mục kịch bản không nằm ở vị trí mặc định.
+
+\chapter{TRÌNH TỰ LẬP TRÌNH ĐIỀU KHIỂN THANH GHI}
+\label{app:prog}
+
+Để chạy một tác vụ đồ họa, phần mềm điều khiển thực hiện:
+\begin{enumerate}
+  \item Đọc STATUS (0x04), bảo đảm BUSY (bit 0) bằng 0. Mọi lần đọc thanh ghi đều đồng bộ: đặt \code{rd_en}$=1$ cùng địa chỉ, dữ liệu \code{rdata} hợp lệ sau một chu kỳ.
+  \item Ghi SRC\_BASE (0x08), DST\_BASE (0x0C).
+  \item Ghi SRC\_X (0x10), SRC\_Y (0x14), DST\_X (0x18), DST\_Y (0x1C).
+  \item Ghi WIDTH (0x20), HEIGHT (0x24), SRC\_STRIDE (0x28), DST\_STRIDE (0x2C). \emph{Phần mềm phải bảo đảm stride $\ge W_{FB}$} (xem mục~\ref{sec:scandir}); phần cứng không kiểm tra điều này.
+  \item Ghi COLOR\_KEY (0x30), FILL\_COLOR (0x34), ROP\_MODE (0x38).
+  \item Ghi CONTROL (0x00): bit 0 $=1$ (START), bit[4:2] $=$ CMD, bit 5 $=$ CK\_EN.
+  \item Thăm dò STATUS (0x04) cho đến khi DONE (bit 1) $=1$; kiểm tra ERROR (bit 2), ERR\_CODE (bit[7:4]) và CLIPPED (bit 3).
+  \item Đọc các bộ đếm từ 0x40 đến 0x58 (CNT\_CYCLE, CNT\_PIXEL, CNT\_SRC\_RD, CNT\_DST\_RD, CNT\_DST\_WR, CNT\_SKIP, CNT\_STALL).
+\end{enumerate}
+
+Dưới dạng mã giả (ngôn ngữ C), một lệnh COPY có nguồn $(x_s,y_s)$ đến đích $(x_d,y_d)$ trong cùng framebuffer $320\times240$ như sau:
+
+\begin{lstlisting}[language={}, caption={Mã giả điều khiển một lệnh COPY (giả định các hàm reg\_write/reg\_read; reg\_read tự chờ 1 chu kỳ trễ đọc).}]
+#define CMD_COPY 0
+while (reg_read(0x04) & 1) ;            // doi het BUSY
+reg_write(0x08, 0);   reg_write(0x0C, 0);       // SRC_BASE, DST_BASE
+reg_write(0x10, xs);  reg_write(0x14, ys);      // SRC_X, SRC_Y
+reg_write(0x18, xd);  reg_write(0x1C, yd);      // DST_X, DST_Y
+reg_write(0x20, w);   reg_write(0x24, h);       // WIDTH, HEIGHT
+reg_write(0x28, 320); reg_write(0x2C, 320);     // stride = 320 (>= WFB)
+reg_write(0x00, (CMD_COPY << 2) | 1);           // CMD=COPY, START=1
+uint32_t st;
+do { st = reg_read(0x04); } while (!(st & 2));  // cho DONE
+if (st & 4) handle_error((st >> 4) & 0xF);      // ERROR, ERR_CODE
+uint32_t cycles = reg_read(0x40);               // CNT_CYCLE
+reg_write(0x04, 2);                             // xoa DONE (W1C)
+\end{lstlisting}
+
+\chapter{QUY TRÌNH CHÈN LỖI VÀ GHI NHẬN BẰNG CHỨNG}
+\label{app:mut}
+
+Sáu thí nghiệm chèn lỗi ở Bảng~\ref{tab:mut} được chạy tự động bằng \code{python scripts/run_fault_inject.py} (chạy tại thư mục \code{code/bitblt}, cần \code{xvlog/xelab/xsim} trong \code{PATH} và thư mục \code{tests} đã được sinh). Script thực hiện, với mỗi lỗi: giữ bản gốc của tệp RTL cần sửa (\code{bitblt_ctrl.sv} hoặc \code{bitblt_perf.sv}) trong bộ nhớ, thay các biểu thức như Bảng~\ref{tab:mutdetail} bằng \code{re.subn} (báo lỗi nếu không tìm thấy mẫu), chạy \code{scripts/regress.py --skip-gen}, lưu \code{sim/fault\_N.log}, và cuối cùng \emph{luôn} khôi phục tệp gốc trong khối \code{finally} rồi chạy lại hồi quy sạch (\code{sim/fault\_clean.log}). Sau lần chạy, \code{git diff rtl/} không được còn thay đổi nào.
+
+\begin{table}[H]
+\centering
+\caption{Sáu lỗi chèn và thông báo quan sát được.}
+\label{tab:mutdetail}
+\footnotesize
+\begin{tabular}{@{}L{3.0cm} L{5.4cm} L{5.4cm}@{}}
+\toprule
+Lỗi & Sửa RTL (tạm thời) & Thông báo quan sát được \\ \midrule
+1. Bỏ cắt biên & Gán \code{imin}, \code{jmin} bằng \code{'0}; \code{imax}, \code{jmax} bằng \code{w_e}, \code{h_e} & \texttt{[SVA] ghi ngoai framebuffer x=-2 y=14} \\
+2. Bỏ chặn ghi Color Key & Bỏ \code{!skip_pixel} khỏi biểu thức \code{write_fire} & \texttt{[SVA] ghi destination khi color key match}; \texttt{[SVA] pixel skip van ghi} \\
+3. Luôn quét thuận & Gán \code{w_rev} bằng \code{1'b0} & \texttt{[FAIL] t0029 ovl\_copy\_h\_dst\_after: 540 o nho sai}; \texttt{[FAIL] t0038 ovl\_ck\_h: skip=29 ky vong 143} \\
+4. Ống dẫn & \code{s2_dst_addr <= d_cur_addr} & \texttt{[FAIL] t0001 copy\_multi: 152 o nho sai} \\
+5. Bộ đếm & Trong \code{bitblt_perf}, đổi \code{if (busy)} thành \code{if (busy && !ev_stall)} & \texttt{[FAIL] t0010 rop\_AND: cycle=99 ky vong 189} \\
+6. FSM thoát sớm & Điều kiện rời PIPE chỉ còn \code{!s0_active} & \texttt{[SVA] DONE som: pix\_cnt=0 total=1} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dòng tổng kết của từng lần chạy} (trích từ log):
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\scriptsize]
+fault_1.log:     TESTS: 433  PASS: 202  FAIL: 231  SVA violations: 1482658
+fault_2.log:     TESTS: 433  PASS: 369  FAIL: 64   SVA violations: 39836
+fault_3.log:     TESTS: 433  PASS: 402  FAIL: 31   SVA violations: 1892
+fault_4.log:     TESTS: 433  PASS: 144  FAIL: 289  SVA violations: 0
+fault_5.log:     TESTS: 433  PASS: 353  FAIL: 80   SVA violations: 0
+fault_6.log:     TESTS: 433  PASS: 124  FAIL: 309  SVA violations: 309
+fault_clean.log: TESTS: 433  PASS: 433  FAIL: 0    SVA violations: 0
+\end{lstlisting}
+
+\chapter{PHÂN TÍCH TỪNG CHU KỲ MỘT LỆNH NHỎ}
+\label{app:trace}
+
+Để minh họa mô hình chu kỳ của mục~\ref{sec:cyclemodel}, xét hai lệnh rất nhỏ với $N=2$ pixel, với chu kỳ tính từ lúc \code{start_acc} được chấp nhận (chu kỳ 1 là chu kỳ BUSY đầu tiên).
+
+\begin{table}[H]
+\centering
+\caption{Lệnh COPY $N=2$ (II $=1$): tổng $N+8=10$ chu kỳ BUSY.}
+\small
+\begin{tabular}{@{}c l L{9cm}@{}}
+\toprule
+Chu kỳ & Trạng thái & Sự kiện \\ \midrule
+1 & CLIP & Tính bốn cận $i_{min},i_{max},j_{min},j_{max}$. \\
+2 & SETUP & Tính $W_e,H_e$, CLIPPED và các toán hạng tọa độ của phép nhân. \\
+3 & MUL & Tính $S_{min}$, $D_{min}$, độ dài khoảng địa chỉ và \code{lin_ok} trên DSP48E1. \\
+4 & ADDR & Tính $S_{max}$, $D_{max}$; chọn hướng quét và địa chỉ đầu; kiểm tra chồng lấn. \\
+5 & PIPE 0 & S0 phát pixel 0: Port A đọc $A(0)$. \\
+6 & PIPE 1 & S0 phát pixel 1: Port A đọc $A(1)$. \\
+7 & PIPE 2 & Dữ liệu pixel 0 có mặt ở S2: Port B ghi $W(0)$. \\
+8 & PIPE 3 & Pixel 1 ở S2: Port B ghi $W(1)$. \\
+9 & PIPE 4 & Ống dẫn rỗng (cờ valid đều bằng 0) $\Rightarrow$ chuyển DONE. \\
+10 & DONE & Xung DONE, hạ BUSY. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Lệnh COPY có PIPE kéo dài $N+3=5$ chu kỳ (chu kỳ 5--9) nên $N_{cycle}=4+5+1=10$, đúng như \eqref{eq:ncycle1}.
+
+\begin{table}[H]
+\centering
+\caption{Lệnh XOR $N=2$ (II $=2$): tổng $2N+6=10$ chu kỳ BUSY.}
+\small
+\begin{tabular}{@{}c l L{9cm}@{}}
+\toprule
+Chu kỳ & Trạng thái & Sự kiện (\code{rmw_cnt} chạy $0,1,2,3,0,\dots$ trong PIPE) \\ \midrule
+1--4 & CLIP...ADDR & Thiết lập như trên. \\
+5 & PIPE, \code{rmw_cnt}=0 & Phát pixel 0: Port A đọc nguồn, Port B đọc đích. \\
+6 & PIPE, \code{rmw_cnt}=1 & Phát pixel 1: Port A đọc nguồn, Port B đọc đích; \code{s0_active} hạ xuống. \\
+7 & PIPE, \code{rmw_cnt}=2 & Pixel 0 ở S2: Port B ghi $W(0)$. \\
+8 & PIPE, \code{rmw_cnt}=3 & Pixel 1 ở S2: Port B ghi $W(1)$. \\
+9 & PIPE, \code{rmw_cnt}=0 & Ống dẫn rỗng $\Rightarrow$ chuyển DONE. \\
+10 & DONE & Xung DONE. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Ở lệnh XOR này, PIPE chỉ kéo dài 5 chu kỳ nên $N_{cycle}=10$; công thức $2N+6$ cho $2\times2+6=10$ cũng khớp. Với $N$ lớn hơn, các cặp đọc--ghi lặp lại sau mỗi 4 chu kỳ, dẫn tới $2N+6$.
+
+\chapter{HAI ASSERTION BỔ SUNG}
+\label{app:sva_extra}
+
+\paragraph{a\_ovl\_err\_no\_write:} Tính chất ``khi lệnh bị từ chối vì chồng lấn khác stride thì không ô nhớ nào bị ghi'' ban đầu chỉ được kiểm bằng so sánh framebuffer. Để kiểm trực tiếp ở mức tín hiệu, \code{bitblt_sva} có thêm cổng \code{ovl_err}, nối trong testbench bằng \code{dut.err_pulse \&\& (dut.err_code == 4'd3)} (không đổi cổng của \code{bitblt_top}). Cờ \code{ovl_flag} được đặt khi có \code{ovl_err} và xóa khi lõi rảnh:
+
+\begin{lstlisting}[caption={Assertion kiểm tra không ghi sau khi báo lỗi chồng lấn.}]
+logic ovl_flag;
+always_ff @(posedge clk or negedge rst_n)
+  if (!rst_n)       ovl_flag <= 1'b0;
+  else if (ovl_err) ovl_flag <= 1'b1;
+  else if (!busy)   ovl_flag <= 1'b0;
+
+a_ovl_err_no_write: assert property (@(posedge clk) disable iff (!rst_n)
+    (ovl_err || ovl_flag) |-> !mem_we)
+  else begin viol++; $error("[SVA] ghi o nho sau khi bao loi chong lan"); end
+\end{lstlisting}
+
+\paragraph{a\_rmw\_no\_portb\_conflict:} Trong \code{bitblt_ctrl}, nhánh \code{if (write_fire)} được ưu tiên hơn nhánh \code{else if (issue_ok \&\& use_dst)} (Mã nguồn~\ref{lst:ports}); nếu ai đó đổi độ trễ đọc BRAM thì lượt đọc đích sẽ bị nuốt âm thầm. Assertion này khóa giả định đó. Tín hiệu \code{rmw\_conflict} được nối bằng tham chiếu phân cấp \code{dut.u_ctrl.write_fire \&\& dut.u_ctrl.issue_ok \&\& dut.u_ctrl.use_dst}:
+
+\begin{lstlisting}[caption={Assertion khóa lịch RMW và độ trễ đọc BRAM bằng 2 chu kỳ.}]
+a_rmw_no_portb_conflict: assert property (@(posedge clk) disable iff (!rst_n)
+    !rmw_conflict)
+  else begin viol++; $error("[SVA] xung dot doc/ghi Port B (lich RMW)"); end
+\end{lstlisting}
+
+Cả hai assertion đạt trong hồi quy sạch: \texttt{TESTS: 433 PASS: 433 FAIL: 0 SVA violations: 0}.
+
+\chapter{MA TRẬN ĐỐI CHIẾU YÊU CẦU ĐỀ CƯƠNG}
+\label{app:matrix}
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu yêu cầu của đề cương với minh chứng trong báo cáo.}
+\footnotesize
+\begin{tabular}{@{}L{4.2cm} L{3.0cm} L{6.6cm}@{}}
+\toprule
+Yêu cầu của đề cương & Vị trí & Minh chứng \\ \midrule
+Sao chép khối ảnh 2D (COPY) & Mục 2.2, 3.3 & Test \code{copy_1x1}, \code{copy_multi}; Hình~\ref{fig:vis_copy} \\
+Di chuyển vùng nguồn/đích chồng lấn & Mục 2.4, 3.9 & Mệnh đề~\ref{prop:scan}; test \code{ovl_*}; Hình~\ref{fig:vis_overlap} \\
+Tô màu hình chữ nhật (FILL) & Mục 2.2 & Test \code{fill}, \code{perf_fill}; Hình~\ref{fig:vis_fill} \\
+Transparent Color Keying & Mục 2.2 & Test \code{ck_*}, \code{ovl_ck_h}; Hình~\ref{fig:vis_ck}, \ref{fig:vis_nokey} \\
+Raster Operations (6 ROP tối thiểu, CLEAR, SET, NOOP) & Mục 2.2, Bảng~\ref{tab:rop} & Test \code{rop_*}; Hình~\ref{fig:vis_xor}, \ref{fig:vis_notdst} \\
+Clipping, không truy cập ngoài phạm vi & Mục 2.5, 3.8 & Công thức \eqref{eq:imin}--\eqref{eq:jmin}; test \code{clip_*}; \code{a_no_oob_write}; Hình~\ref{fig:vis_clip} \\
+Tự động tính địa chỉ pixel 2D & Mục 2.1, 3.7 & Công thức \eqref{eq:addr_word}, \eqref{eq:as0}--\eqref{eq:nextrow} \\
+Theo dõi trạng thái và hiệu năng & Mục 3.3, 3.11, 4.3 & STATUS, 7 bộ đếm; Bảng~\ref{tab:perf} \\
+Tham số độ rộng pixel PW; stride khác chiều rộng & Mục 2.1, Bảng~\ref{tab:params} & PW $=16$; test \code{copy_diff_stride}, \code{copy_stride_2w} \\
+Register interface đủ 15 thanh ghi; command set & Mục 3.3 & Bảng~\ref{tab:regmap}, \ref{tab:encode} \\
+Read-Modify-Write; kiến trúc bộ nhớ, chức năng port, xử lý xung đột & Mục 2.3, 3.5 & Hình~\ref{fig:tdp}; \code{a_no_rw_collision}; Bảng~\ref{tab:perf} \\
+Không tuyên bố 1 pixel/clock khi thiếu băng thông & Mục 2.3, 4.3 & Bảng~\ref{tab:iimin}, \ref{tab:perf} \\
+Pixel pipeline với valid signal; Controller FSM & Mục 3.6, 3.10 & Hình~\ref{fig:pipe}, \ref{fig:timing}, \ref{fig:fsm}; Bảng~\ref{tab:fsm} \\
+STATUS; START khi BUSY; width/height bằng 0 & Mục 3.4 & Test \code{start_while_busy}, \code{zero_width}, \code{zero_height} \\
+Mô hình tham chiếu Python; testbench tự kiểm tra & Mục 4.1 & \code{bitblt_ref.py}; pytest 9/9; Bảng~\ref{tab:regress} \\
+SVA (7 yêu cầu tối thiểu) & Mục 4.1 & Bảng~\ref{tab:sva} (13 thuộc tính), Bảng~\ref{tab:mut} \\
+Functional coverage (11 nhóm tối thiểu) & Mục 4.1, 4.2 & Bảng~\ref{tab:cov} (61/61 bin) \\
+Visual verification Before $\to$ After & Mục 4.2 & Hình~\ref{fig:vis_copy}--\ref{fig:vis_notdst} \\
+Đo cycles/pixel; giải thích theo memory access & Mục 4.3 & Bảng~\ref{tab:perf}, Hình~\ref{fig:cppbar} \\
+Synthesis: LUT, FF, BRAM, critical path, Fmax, throughput & Mục 4.4 & Bảng~\ref{tab:util}, \ref{tab:timing}, \ref{tab:sweep}, \ref{tab:power}, \ref{tab:tput} \\ \bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,70 @@
+\chapter{TỔNG QUAN}
+
+\section{GIỚI THIỆU}
+
+Hãy nghĩ đến màn hình của một máy đo y tế cầm tay, bảng đồng hồ ô tô hay giao diện điều khiển công nghiệp (HMI). Mỗi khi con trỏ di chuyển, một biểu tượng sáng lên, một cửa sổ được kéo hoặc nội dung được cuộn, hệ thống phải cập nhật một vùng nhớ gọi là bộ nhớ đệm khung hình (framebuffer). Những thao tác quen thuộc là chép biểu tượng (sprite) lên nền, tô một ô màu, cuộn một danh sách, hoặc trộn hai lớp hình bằng phép logic \cite{foley1990, ay2013}.
+
+Nếu giao việc này cho CPU chạy bằng phần mềm thì với từng điểm ảnh, bộ xử lý phải đổi tọa độ $(x,y)$ thành địa chỉ tuyến tính, kiểm tra vượt biên, đọc pixel nguồn, tính toán rồi ghi vào pixel đích. Vòng lặp này mất hàng chục chu kỳ cho mỗi pixel, trong khi một khung hình QVGA $320\times240$ đã có 76\,800 pixel. Ngoài thời gian CPU, mỗi truy cập còn chiếm băng thông bus. Vì vậy các nghiên cứu về hệ thống đồ họa nhúng đều hướng tới việc chuyển phần truy cập framebuffer sang một bộ tăng tốc chuyên dụng để giảm tải cho bộ xử lý, giảm điện năng và diện tích \cite{ay2013, oh2021}.
+
+Lời giải kinh điển là bộ tăng tốc \emph{Bit Block Transfer} (BitBLT). CPU chỉ cần ghi vào thanh ghi vị trí và kích thước vùng nguồn, vùng đích, phép toán cần làm, rồi phát lệnh START; phần cứng lo phần còn lại. Khái niệm này có từ đồ họa bitmap đầu những năm 1980. Pike và cộng sự đã phân tích đánh đổi giữa phần cứng và phần mềm cho thao tác bit-blit trên thiết bị đầu cuối Blit của Bell Labs \cite{pike1985}; Guibas và Stolfi hình thức hóa các phép thao tác bitmap \cite{guibas1982}; Pike dùng chúng để xây dựng hệ cửa sổ chồng lớp \cite{pike1983}. Đến nay BitBLT vẫn hiện diện ở nhiều tầng của hệ sinh thái đồ họa: giao diện GDI của Windows định nghĩa các mã Raster Operation (ROP) quy định cách trộn pixel nguồn và đích \cite{msgdi, msbitblt}; vi điều khiển STM32 tích hợp bộ tăng tốc Chrom-ART (DMA2D) với các chế độ tô màu, sao chép bộ nhớ--bộ nhớ, đổi định dạng và hòa trộn \cite{an4943}; các hãng IP như Xylon bán lõi logiBITBLT cho FPGA \cite{xylon}.
+
+\section{VẤN ĐỀ ĐẶT RA}
+
+Khái niệm BitBLT đã quen thuộc, nhưng để thiết kế một lõi vừa đúng vừa hiệu quả vẫn còn ba vấn đề đáng bàn.
+
+\paragraph{Tính đúng đắn về ngữ nghĩa:} Lõi phải có hành vi xác định trong mọi trường hợp biên: vùng có kích thước bằng không, vùng nằm một phần hay hoàn toàn ngoài framebuffer, lệnh không hợp lệ, lệnh phát ra khi lõi đang bận. Khó nhất là khi vùng nguồn và vùng đích chồng lấn trong cùng một framebuffer. Nếu quét theo một thứ tự cố định, pixel nguồn có thể bị ghi đè trước khi kịp được đọc. Kết quả đúng phải như thể dữ liệu được chép từ một bản chụp (snapshot) của vùng nguồn ban đầu, giống ngữ nghĩa của hàm \emph{memmove} trong chuẩn C \cite{iso9899}. Một số lõi xử lý bằng cách cho chọn góc và hướng bắt đầu \cite{ay2013}, nhưng việc \emph{chứng minh} quy tắc chọn hướng, nhất là khi bộ nhớ có độ trễ đọc nhiều chu kỳ và ống dẫn xử lý song song nhiều pixel, hiếm khi được trình bày rõ.
+
+\paragraph{Thông lượng:} Khi framebuffer nằm trong bộ nhớ trên chip, tốc độ của logic số học hiếm khi là điểm nghẽn. Nút thắt là số giao dịch bộ nhớ mỗi pixel cần và số cổng mà khối RAM cung cấp. Đây là hiện tượng ``bức tường bộ nhớ'' đã được chỉ ra trong kiến trúc máy tính \cite{wulf1995} và được mô hình hóa trực quan bằng mô hình Roofline, trong đó hiệu năng đạt được bị chặn bởi băng thông bộ nhớ nhân cường độ tính toán \cite{williams2009}. Với BitBLT, các phép phụ thuộc đích như AND, OR, XOR phải đọc giá trị đích cũ trước khi ghi (Read-Modify-Write), đẩy số giao dịch từ hai lên ba mỗi pixel. Vì thế không thể mặc định mọi lệnh đạt 1 pixel/chu kỳ; cần một phân tích định lượng nối số giao dịch, số cổng RAM và khoảng cách khởi tạo của ống dẫn \cite{rau1994} với số đo lấy từ RTL.
+
+\paragraph{Kiểm chứng:} Lỗi của BitBLT thường chỉ lộ ra ở những tổ hợp hiếm: cắt biên cộng chồng lấn hai chiều, stride khác nhau, trùng khóa màu đúng ở pixel biên. Nhìn dạng sóng bằng mắt chỉ phù hợp để gỡ lỗi chứ không đủ để nghiệm thu một khối IP. Thực hành hiện nay kết hợp mô hình tham chiếu, kiểm thử có định hướng và ngẫu nhiên có ràng buộc, khẳng định (assertion) và đo độ bao phủ chức năng \cite{bergeron2006, piziali2004, ieee1800}. Chất lượng của chính bộ kiểm thử còn có thể được thử bằng cách cố ý chèn lỗi vào thiết kế và xem bộ kiểm thử có bắt được không, tương tự kỹ thuật kiểm thử đột biến (mutation testing) trong công nghệ phần mềm \cite{demillo1978, jia2011}.
+
+Ba vấn đề trên là động lực chính của đồ án: cần một lõi BitBLT có đặc tả biên rõ ràng và cơ chế chồng lấn có chứng minh; hiệu năng từng lệnh được giải thích theo kiến trúc bộ nhớ và đối chiếu số đo; và toàn bộ kết quả được kiểm chứng tự động rồi đánh giá trên FPGA thực với số liệu tài nguyên, thời gian, công suất.
+
+\section{MỤC TIÊU}
+
+Mục tiêu tổng quát là thiết kế, kiểm chứng và đánh giá một lõi IP BitBLT 2D tổng hợp được bằng SystemVerilog, tự xử lý các vùng ảnh chữ nhật trong framebuffer sau khi CPU cấu hình qua thanh ghi, đồng thời làm rõ quan hệ định lượng giữa kiến trúc bộ nhớ và thông lượng của từng lệnh. Cụ thể gồm bốn mục tiêu:
+
+\begin{itemize}
+  \item \textbf{Thiết kế RTL:} Xây dựng các khối \code{bitblt_regs}, \code{bitblt_ctrl}, \code{bitblt_rop_alu}, \code{bitblt_perf}, \code{fb_ram_tdp} và module đỉnh \code{bitblt_top}. Lõi hỗ trợ COPY, FILL, COLORKEY\_COPY cùng chín Raster Operation, tự tính địa chỉ với stride độc lập cho nguồn và đích, cắt biên theo kích thước framebuffer và xử lý chồng lấn. Mọi trường hợp biên đều có hành vi xác định.
+  \item \textbf{Kiểm chứng:} Xây dựng môi trường tự động nhiều lớp: mô hình tham chiếu Python theo ngữ nghĩa snapshot, bộ sinh kịch bản directed/random, testbench tự kiểm tra so sánh toàn bộ framebuffer, SystemVerilog Assertion, 61 điểm đo functional coverage và công cụ xuất ảnh đối chiếu; đánh giá độ nhạy của bộ kiểm thử bằng thí nghiệm chèn lỗi.
+  \item \textbf{Hiệu năng:} Đo số chu kỳ trên pixel (CPP) và thông lượng của tám lệnh chuẩn; giải thích sự khác biệt theo số giao dịch bộ nhớ và phân công cổng RAM; khảo sát sự hội tụ của CPP theo kích thước vùng ảnh.
+  \item \textbf{Triển khai FPGA:} Tổng hợp và đặt tuyến bằng Vivado v2026.1 trên Zynq-7000 xc7z020clg484-1; báo cáo tài nguyên, độ dự trữ thời gian, $F_{\max}$ ước lượng, công suất; phân tích tiến trình tối ưu timing qua ba phiên bản RTL.
+\end{itemize}
+
+\section{PHƯƠNG PHÁP NGHIÊN CỨU}
+
+Đồ án kết hợp phân tích lý thuyết, thiết kế phần cứng, kiểm chứng tự động và đánh giá thực nghiệm trên công cụ tổng hợp, theo năm bước:
+
+\begin{enumerate}
+  \item \textbf{Khảo sát:} Tìm hiểu nguồn gốc BitBLT, các mã ROP chuẩn, các bộ tăng tốc thương mại (DMA2D, logiBITBLT) và công trình học thuật về tăng tốc 2D trên FPGA, từ đó xác định các phép cần hỗ trợ và những điểm phải đặc tả chặt (chồng lấn, cắt biên).
+  \item \textbf{Đặc tả hành vi và giao diện} trước khi viết RTL: tham số cấu hình, bản đồ thanh ghi, mã hóa lệnh và chín quy tắc hành vi biên. Đặc tả này là cơ sở chung cho cả RTL lẫn mô hình tham chiếu.
+  \item \textbf{Phân tích kiến trúc bộ nhớ và thiết kế ống dẫn:} Mô hình hóa số giao dịch $\Nacc$ mỗi pixel, số cổng RAM và khoảng cách khởi tạo tối thiểu; từ đó chọn True Dual-Port BRAM có thanh ghi ngõ ra, phân công cổng cố định và ống dẫn ba tầng. Quy tắc chọn hướng quét được dẫn ra và chứng minh.
+  \item \textbf{Hiện thực RTL hướng tới timing:} Tách phần thiết lập thành các trạng thái, mỗi trạng thái một bước tính toán, cô lập phép nhân vào trạng thái riêng và dùng reset đồng bộ cho tín hiệu điều khiển bằng mạch tổ hợp \cite{cummings2002}.
+  \item \textbf{Kiểm chứng và đo đạc:} Sinh kịch bản bằng Python, mô phỏng trên Vivado XSim \cite{ug900}, so toàn bộ framebuffer với mô hình tham chiếu, giám sát bằng SVA, đo coverage, đối chiếu ảnh; đo CPP bằng chính bộ đếm phần cứng; tổng hợp và đặt tuyến bằng Vivado rồi trích tài nguyên, timing, công suất từ báo cáo của công cụ \cite{ug901, ug906, ug907}.
+\end{enumerate}
+
+\section{GIỚI HẠN NGHIÊN CỨU}
+
+Để người đọc hiểu đúng phạm vi của kết quả, các giới hạn hiện tại được nêu ngay từ đầu:
+
+\begin{itemize}
+  \item \textbf{Định dạng pixel, bộ nhớ và giao tiếp:} Lõi chỉ hỗ trợ pixel 16 bit RGB565; mọi phép ROP và so khóa màu làm trên cả từ 16 bit, không tách kênh, nên chưa có hòa trộn alpha \cite{porter1984}. Thiết kế dùng một miền xung nhịp, bus thanh ghi đơn giản và cổng host truy cập framebuffer khi lõi rảnh; chưa có AXI4 \cite{axi} hay DMA, và framebuffer nằm trong BRAM trên chip chứ không phải bộ nhớ ngoài.
+  \item \textbf{Chồng lấn:} Khi hai vùng đệm cùng stride (cùng hoặc khác base), lõi chọn hướng quét theo địa chỉ tuyến tính như \emph{memmove}. Khi khác stride, lõi chỉ kiểm tra khoảng địa chỉ: giao nhau thì từ chối lệnh (\code{ERR_OVL_UNSUP}), không giao thì chạy bình thường. Vì khoảng địa chỉ là bao lồi nên trường hợp khác stride có thể bị từ chối nhầm (dương tính giả).
+  \item \textbf{Mức triển khai:} Đồ án dừng ở thiết kế RTL, mô phỏng, tổng hợp và đặt tuyến; thiết kế chưa nạp lên bo mạch và chưa xuất hình ra màn hình thật. Do đó số liệu timing và công suất là kết quả của công cụ chứ không đo trên mạch, và $F_{\max}$ chỉ là ước lượng từ độ dự trữ thời gian ở một ràng buộc duy nhất.
+  \item \textbf{Đo coverage:} Độ bao phủ chức năng đo bằng bộ đếm bin tự cài đặt thay vì covergroup của trình mô phỏng, nên không có báo cáo coverage do công cụ sinh ra.
+\end{itemize}
+
+\section{ĐÓNG GÓP CHÍNH}
+
+Từ các mục tiêu trên, đồ án kỳ vọng đóng góp:
+\begin{enumerate}
+  \item Một đặc tả hành vi biên đầy đủ, được kiểm thử bằng cả directed test lẫn random test.
+  \item Quy tắc chọn hướng quét chống ghi đè kèm chứng minh (Mệnh đề~\ref{prop:scan}), xét cả tương tác với ống dẫn có độ trễ đọc 2 chu kỳ, cùng cơ chế từ chối an toàn khi hai vùng đệm khác stride có khoảng địa chỉ giao nhau.
+  \item Công thức khoảng cách khởi tạo theo phân công cổng, $\mathrm{II}=\max(1, r_s, r_d+w)$, đối chiếu với số đo RTL cho cả tám lệnh chuẩn.
+  \item Mô hình chu kỳ giải tích $N_{\mathrm{cycle}}=N_{\mathrm{pixel}}+8$ cho lệnh II $=1$ và $2N_{\mathrm{pixel}}+6$ cho lệnh II $=2$, được suy ra từ FSM và khớp chính xác với số đo.
+  \item Môi trường kiểm chứng nhiều lớp có bằng chứng về độ nhạy (chèn lỗi), cùng số liệu tối ưu timing qua ba phiên bản thiết kế.
+\end{enumerate}
+
+\section{BỐ CỤC BÁO CÁO}
+
+Báo cáo gồm năm chương. Chương~1 giới thiệu bài toán, mục tiêu và giới hạn. Chương~2 trình bày cơ sở lý thuyết: framebuffer, các phép toán đồ họa, mô hình băng thông bộ nhớ, chồng lấn, cắt biên, chỉ số hiệu năng, khảo sát các giải pháp hiện có và cơ sở kiểm chứng. Chương~3 mô tả chi tiết thiết kế: yêu cầu, kiến trúc, thanh ghi, các quy tắc biên, bộ nhớ, FSM, bộ tạo địa chỉ, cắt biên, hướng quét, ống dẫn, bộ đếm và hiện thực RTL. Chương~4 báo cáo kết quả kiểm chứng, đo hiệu năng, tổng hợp trên FPGA và thảo luận. Chương~5 kết luận và nêu hướng phát triển. Các phụ lục gồm hướng dẫn tái lập kết quả, trình tự lập trình thanh ghi, quy trình chèn lỗi, phân tích từng chu kỳ và ma trận đối chiếu yêu cầu.

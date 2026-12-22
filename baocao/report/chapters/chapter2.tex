@@ -1,0 +1,204 @@
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+Chương này gom những kiến thức nền mà phần thiết kế ở Chương~3 dựa vào: cách một ảnh 2D được đặt trong bộ nhớ tuyến tính, các phép toán mà lõi hỗ trợ, mô hình băng thông bộ nhớ dùng để dự đoán thông lượng, nguyên lý xử lý chồng lấn, chỉ số đánh giá, tình hình các giải pháp hiện có và cơ sở của phương pháp kiểm chứng.
+
+\section{FRAMEBUFFER, ĐỊNH DẠNG ĐIỂM ẢNH VÀ ÁNH XẠ ĐỊA CHỈ 2D}
+
+Framebuffer là vùng nhớ lưu màu của các điểm ảnh trên màn hình kích thước $W_{FB}\times H_{FB}$, nhưng bộ nhớ vốn là một dãy ô nhớ một chiều. Vì vậy ảnh được ``trải'' theo từng hàng: hết hàng 0 thì đến hàng 1, và cứ thế. Khoảng cách địa chỉ giữa hai hàng liên tiếp gọi là \emph{stride} (hay \emph{pitch}), ký hiệu $S_{FB}$, luôn thỏa $S_{FB}\ge W_{FB}$. Cho phép stride lớn hơn chiều rộng có một lợi ích thực tế: ta có thể cắt một cửa sổ con ra khỏi ảnh lớn mà không phải sao chép dữ liệu, vì cửa sổ con có chiều rộng $W$ nhỏ hơn nhưng vẫn dùng stride của ảnh lớn \cite{foley1990}.
+
+Với bộ nhớ định địa chỉ theo byte, độ rộng pixel $P_W$ bit, mỗi pixel chiếm $B_{pp}=P_W/8$ byte và pixel $(x,y)$ nằm ở
+\begin{equation}
+A(x,y)=A_{base}+y\cdot S_{FB}+x\cdot B_{pp}.
+\label{eq:addr_byte}
+\end{equation}
+Trong thiết kế này, mỗi ô nhớ của BRAM chứa đúng một pixel 16 bit nên đơn vị địa chỉ là \emph{một pixel}, $B_{pp}=1$ và stride tính theo pixel:
+\begin{equation}
+A(x,y)=A_{base}+y\cdot S_{FB}+x.
+\label{eq:addr_word}
+\end{equation}
+Hai biểu thức tương đương nhau sau khi quy đổi đơn vị; đồ án dùng \eqref{eq:addr_word}. Ví dụ với khung QVGA $320\times240$ và $A_{base}=0$, pixel $(10,5)$ nằm ở địa chỉ $5\times320+10=1610$, còn pixel cuối cùng $(319,239)$ nằm ở $239\times320+319=76\,799$, tức khung hình chiếm đúng 76\,800 ô nhớ.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.55, every node/.style={font=\small, align=center}]
+  % ảnh lớn
+  \draw[thick, fill=blue!6] (0,0) rectangle (12,7);
+  \node[anchor=south] at (6,7.05) {Framebuffer: $W_{FB}$ cột, stride $S_{FB}\ge W_{FB}$};
+  % cửa sổ con
+  \draw[thick, fill=orange!20] (3,2) rectangle (8,5);
+  \node at (5.5,3.5) {Cửa sổ con $W\times H$};
+  \draw[<->] (3,1.5) -- (8,1.5) node[midway, below] {$W$};
+  \draw[<->] (8.6,2) -- (8.6,5) node[midway, right] {$H$};
+  \draw[dashed] (0,2) -- (3,2); \draw[dashed] (3,0) -- (3,2);
+  \node[anchor=east] at (-0.1,3.5) {$y_0$};
+  \node[anchor=north] at (3,-0.1) {$x_0$};
+  \fill (3,5) circle (2pt);
+  \node[anchor=south east] at (3,5) {$A(x_0,y_0)$};
+\end{tikzpicture}
+\caption{Cửa sổ con nằm trong framebuffer: chiều rộng vùng thao tác $W$ có thể nhỏ hơn stride.}
+\label{fig:subwindow}
+\end{figure}
+
+Định dạng RGB565 gồm 5 bit đỏ ở các bit $[15{:}11]$, 6 bit lục ở $[10{:}5]$ và 5 bit lam ở $[4{:}0]$. Vì mọi phép ROP và phép so sánh khóa màu trong đồ án đều tác động lên cả từ 16 bit nên datapath không cần giải mã từng kênh màu, giúp mạch gọn hơn. Cái giá phải trả là chưa làm được những phép cần tách kênh như hòa trộn alpha (nêu ở mục giới hạn).
+
+\section{CÁC PHÉP TOÁN ĐỒ HỌA 2D}
+
+Lõi hỗ trợ bốn nhóm phép toán trên vùng chữ nhật. Gọi $S$ và $D$ là pixel nguồn và pixel đích hiện tại, $(i,j)$ là chỉ số tương đối so với góc trên trái của vùng yêu cầu.
+
+\begin{enumerate}
+  \item \textbf{COPY:} $D(x_d+i,\,y_d+j)\leftarrow S(x_s+i,\,y_s+j)$ với mọi $(i,j)$ trong vùng hợp lệ. Phép này đọc nguồn, không đọc đích.
+  \item \textbf{FILL:} $D(x_d+i,\,y_d+j)\leftarrow C_{fill}$. Phép này không đọc nguồn nên là phép đơn giản nhất cho đường ghi và là chuẩn để đo thông lượng ghi tối đa.
+  \item \textbf{Transparent Color Keying:} Với pixel nguồn $S$ và màu khóa $C_{key}$, giá trị đích mới là
+  \begin{equation}
+  D'=\begin{cases} D, & S=C_{key},\\ S, & S\neq C_{key}.\end{cases}
+  \label{eq:colorkey}
+  \end{equation}
+  Khi $S=C_{key}$, lõi chỉ đơn giản \emph{không ghi}, thay vì đọc đích rồi ghi lại đúng giá trị cũ; nhờ vậy không có giao dịch ghi thừa. Kỹ thuật này giúp sprite có nền ``trong suốt'' mà không cần một mặt nạ (mask) riêng \cite{ay2013}.
+  \item \textbf{Raster Operation (ROP):} bộ ALU nhận $S$ và $D$ rồi tính kết quả $R$ theo Bảng~\ref{tab:rop}.
+\end{enumerate}
+
+Các ROP của đồ án là tập con \emph{hai ngôi} (chỉ gồm $S$ và $D$) của họ mã ROP \emph{ba ngôi} $(P,S,D)$ do GDI của Windows định nghĩa, trong đó mỗi mã mô tả một phép Boolean giữa pixel của cọ (brush/pattern), nguồn và đích \cite{msgdi, msbitblt}. Cột cuối của Bảng~\ref{tab:rop} đối chiếu từng phép với tên gọi quen thuộc trong GDI, cho thấy chín chế độ được chọn đã bao phủ các thao tác BitBLT thường dùng nhất. Các cột $r_s, r_d, w$ cho biết mỗi pixel cần đọc nguồn, đọc đích và ghi đích bao nhiêu lần; chúng là đầu vào của mô hình băng thông ở mục sau.
+
+\begin{table}[H]
+\centering
+\caption{Các Raster Operation, nhu cầu truy cập bộ nhớ trên mỗi pixel và tên tương đương trong GDI \cite{msgdi}.}
+\label{tab:rop}
+\small
+\begin{tabular}{@{}c l l c c c c l@{}}
+\toprule
+Mã & Tên & Biểu thức & $r_s$ & $r_d$ & $w$ & $\Nacc$ & Tên GDI \\ \midrule
+0 & ROP\_COPY    & $R=S$ & 1&0&1&2 & SRCCOPY \\
+1 & ROP\_AND     & $R=S\wedge D$ & 1&1&1&3 & SRCAND \\
+2 & ROP\_OR      & $R=S\vee D$ & 1&1&1&3 & SRCPAINT \\
+3 & ROP\_XOR     & $R=S\oplus D$ & 1&1&1&3 & SRCINVERT \\
+4 & ROP\_NOT\_SRC & $R=\lnot S$ & 1&0&1&2 & NOTSRCCOPY \\
+5 & ROP\_NOT\_DST & $R=\lnot D$ & 0&1&1&2 & DSTINVERT \\
+6 & ROP\_CLEAR   & $R=0$ & 0&0&1&1 & BLACKNESS \\
+7 & ROP\_SET     & $R=\texttt{0xFFFF}$ & 0&0&1&1 & WHITENESS \\
+8 & ROP\_NOOP    & $R=D$ (không ghi) & 0&0&0&0 & giữ nguyên đích \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{READ-MODIFY-WRITE VÀ BĂNG THÔNG KIẾN TRÚC RAM}
+
+\subsection{Khối BRAM của FPGA 7-series}
+
+Thông lượng của một bộ tăng tốc có framebuffer đặt trên chip bị giới hạn trực tiếp bởi băng thông của khối nhớ. Block RAM của FPGA 7-series có thể chạy ở chế độ single-port, simple dual-port hoặc true dual-port. Ở chế độ true dual-port, hai cổng A và B có địa chỉ, dữ liệu và tín hiệu cho phép ghi hoàn toàn độc lập, và mỗi cổng làm được tối đa một giao dịch mỗi chu kỳ \cite{ug473}. Mỗi cổng còn có thể bật thêm thanh ghi ngõ ra (\code{DOA_REG}/\code{DOB_REG}) để cắt đường tổ hợp từ mảng nhớ ra logic bên ngoài, đổi lại độ trễ đọc tăng từ 1 lên 2 chu kỳ. Khi hai cổng truy cập cùng một địa chỉ trong cùng một chu kỳ và có ít nhất một cổng ghi thì dữ liệu đọc ở cổng còn lại có thể không xác định \cite{ug473}; đây là điều kiện mà thiết kế phải loại trừ bằng cấu trúc (mục~\ref{sec:hazard}).
+
+Một khối RAMB36E1 có dung lượng 36\,Kb, cấu hình được với nhiều tỷ lệ rộng--sâu (từ $32\text{K}\times1$ đến $1\text{K}\times36$) \cite{ug473}. Thiết bị mục tiêu Zynq-7000 xc7z020 có 140 khối như vậy ở phần logic khả trình \cite{ds190}, đủ để chứa một framebuffer $320\times240$ RGB565 như phân tích ở mục~\ref{sec:resource}.
+
+\subsection{Mô hình giao dịch bộ nhớ và khoảng cách khởi tạo tối thiểu}
+
+Gọi $r_s,r_d,w\in\{0,1\}$ lần lượt là số lần đọc nguồn, đọc đích và ghi đích trên mỗi pixel. Tổng số giao dịch bộ nhớ trên mỗi pixel là
+\begin{equation}
+\Nacc=r_s+r_d+w.
+\label{eq:nacc}
+\end{equation}
+Các lệnh phụ thuộc đích (AND, OR, XOR, NOT\_DST) phải làm Read-Modify-Write: đọc giá trị đích cũ $D$ rồi mới ghi kết quả $R$ vào cùng địa chỉ. Với $P$ cổng, mỗi cổng làm tối đa một giao dịch mỗi chu kỳ, nên khoảng cách khởi tạo tối thiểu (số chu kỳ giữa hai pixel liên tiếp đi vào ống dẫn) bị chặn dưới bởi
+\begin{equation}
+\IImin=\left\lceil \frac{\Nacc}{P}\right\rceil.
+\label{eq:iimin}
+\end{equation}
+Biểu thức \eqref{eq:iimin} là một dạng của cận dưới theo tài nguyên (\emph{resource-constrained minimum initiation interval}) trong lý thuyết lập lịch ống dẫn modulo: khoảng cách khởi tạo của một vòng lặp không thể nhỏ hơn số lần dùng một tài nguyên chia cho số đơn vị tài nguyên đó \cite{rau1994}. Về tinh thần, nó cũng giống mô hình Roofline: hiệu năng tối đa bằng giá trị nhỏ hơn giữa năng lực tính toán và tích của băng thông bộ nhớ với cường độ tính toán \cite{williams2009}. Ở đây năng lực tính toán là một pixel mỗi chu kỳ của ống dẫn, còn băng thông là $P$ giao dịch mỗi chu kỳ; mỗi pixel cần $\Nacc$ giao dịch nên thông lượng không thể vượt quá $\min(1, P/\Nacc)$ pixel/chu kỳ. Đây chính là nhận định quen thuộc của kiến trúc máy tính \cite{wulf1995, hennessy2019}: khi bộ nhớ là tài nguyên khan hiếm, hiệu năng do lượng truy cập bộ nhớ quyết định chứ không phải tốc độ tính toán.
+
+\begin{table}[H]
+\centering
+\caption{Khoảng cách khởi tạo tối thiểu lý thuyết và giá trị hiện thực của lõi.}
+\label{tab:iimin}
+\small
+\begin{tabular}{@{}L{4.6cm} c c c L{4.4cm}@{}}
+\toprule
+Nhóm phép toán & $\Nacc$ & $\IImin$ ($P{=}1$) & $\IImin$ ($P{=}2$) & II hiện thực \\ \midrule
+FILL, CLEAR, SET & 1 & 1 & 1 & 1 \\
+COPY, COLORKEY\_COPY, NOT\_SRC & 2 & 2 & 1 & 1 (đọc ở Port A, ghi ở Port B) \\
+NOT\_DST & 2 & 2 & 1 & 2 (đọc và ghi đích cùng ở Port B) \\
+AND, OR, XOR & 3 & 3 & 2 & 2 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ảnh hưởng của phân công cổng cố định}
+
+Giới hạn \eqref{eq:iimin} giả định các giao dịch có thể được chia đều lên các cổng. Thiết kế của đồ án không làm vậy mà \emph{phân công cố định}: Port A chỉ đọc nguồn; Port B lo mọi giao dịch trên vùng đích (đọc đích cũ và ghi kết quả). Lý do là tránh phải có bộ phân xử cổng, vừa tốn logic vừa kéo dài đường tổ hợp. Khi đó mỗi cổng chịu một số giao dịch riêng và khoảng cách khởi tạo thực tế được quyết định bởi cổng bận nhất:
+\begin{equation}
+\mathrm{II}=\max\bigl(1,\; r_s,\; r_d+w\bigr).
+\label{eq:ii}
+\end{equation}
+Áp dụng \eqref{eq:ii}: FILL, CLEAR, SET có $(r_s, r_d{+}w)=(0,1)$ nên $\mathrm{II}=1$; COPY, COLORKEY\_COPY, NOT\_SRC có $(1,1)$ nên $\mathrm{II}=1$; AND, OR, XOR có $(1,2)$ nên $\mathrm{II}=2$; riêng NOT\_DST có $(0,2)$ nên $\mathrm{II}=2$, dù cận lý thuyết \eqref{eq:iimin} cho phép $\mathrm{II}=1$. Đó là một đánh đổi có chủ ý (Bảng~\ref{tab:iimin}). Với AND, OR, XOR thì $\Nacc=3>P=2$, nên dù ống dẫn sâu đến đâu cũng không thể vượt 0,5 pixel/chu kỳ. Đây là lý do đồ án không tuyên bố 1 pixel/chu kỳ cho mọi lệnh. Các số đo ở mục~\ref{sec:perf} được đối chiếu trực tiếp với \eqref{eq:ii}.
+
+\section{CHỒNG LẤN NGUỒN/ĐÍCH THEO NGUYÊN LÝ MEMMOVE}
+
+Khi nguồn và đích nằm trong cùng một framebuffer (cùng base và cùng stride) và hai hình chữ nhật giao nhau, tức là $|x_d-x_s|<W$ và $|y_d-y_s|<H$, việc quét theo một thứ tự cố định có thể ghi đè pixel nguồn trước khi nó được đọc. Cách hình dung dễ nhất là kéo cả một khối ảnh sang phải một chút: nếu quét từ trái sang phải, cột đầu tiên vừa chép sang đã đè lên cột nguồn kế tiếp chưa kịp đọc, và kết quả là một cột bị lặp lại thay vì cả khối dịch đi.
+
+Chuẩn ngôn ngữ C yêu cầu hàm \code{memmove} cho kết quả \emph{như thể} dữ liệu nguồn được chép vào một mảng tạm không chồng lấn rồi mới chép sang đích \cite{iso9899}. Ngữ nghĩa snapshot này chính là ngữ nghĩa đúng của BitBLT khi chồng lấn. Để khỏi cần bộ đệm trung gian, bộ điều khiển chọn hướng tăng hoặc giảm của chỉ số cột $i$ và hàng $j$ sao cho mọi pixel nguồn được đọc trước khi bị ghi đè; hướng đi phải chọn theo vị trí tương đối giữa nguồn và đích, giống cách một số lõi BitBLT trên FPGA chọn góc xuất phát của phép truyền \cite{ay2013}. Quy tắc cụ thể và chứng minh tính đúng nằm ở mục~\ref{sec:scandir}.
+
+\section{CẮT BIÊN BẢO VỆ BỘ NHỚ}
+
+Vùng yêu cầu có thể tràn ra ngoài khung $[0,W_{FB})\times[0,H_{FB})$ do tọa độ âm hoặc vượt kích thước. Nếu không kiểm soát biên, địa chỉ tuyến tính sai sẽ quấn sang hàng kế hoặc ghi đè vùng dữ liệu khác, một lỗi vừa khó thấy vừa nguy hiểm. Lõi tính giao hình học
+\begin{equation}
+R_{eff}=R_{req}\cap R_{fb},
+\label{eq:reff}
+\end{equation}
+áp dụng đồng thời cho nguồn và đích (với lệnh dùng nguồn) bằng \emph{cùng một} độ dời $(i,j)$ để giữ tương ứng một--một giữa pixel nguồn và pixel đích. Nhờ đó không có truy cập nào ra ngoài phạm vi hợp lệ; biểu thức cụ thể của các cận được dẫn ở mục~\ref{sec:clip}.
+
+\section{CHỈ SỐ ĐÁNH GIÁ HIỆU NĂNG}
+
+Hiệu năng được đánh giá bằng số chu kỳ trung bình trên mỗi điểm ảnh (CPP) và thông lượng quy đổi:
+\begin{equation}
+\mathrm{CPP}=\frac{N_{cycle}}{N_{pixel}},\qquad \text{Throughput}=\frac{f_{clk}}{\mathrm{CPP}}\ \ [\text{pixel/s}].
+\label{eq:cpp}
+\end{equation}
+Trong đó $N_{cycle}$ là số chu kỳ BUSY của lệnh và $N_{pixel}$ là số pixel của vùng hiệu dụng (kể cả pixel bị bỏ qua do khớp Color Key). Với vùng đủ lớn,
+\begin{equation}
+N_{cycle}\approx N_{setup}+\mathrm{II}\cdot N_{pixel}+L_{pipe}\ \Rightarrow\ \mathrm{CPP}=\mathrm{II}+\frac{N_{setup}+L_{pipe}}{N_{pixel}},
+\label{eq:cycle_model}
+\end{equation}
+nên CPP hội tụ về II khi $N_{pixel}\to\infty$. Vì thế các phép đo chuẩn dùng vùng 2\,400 pixel để chi phí cố định không che mất khoảng cách khởi tạo, và có thêm khảo sát theo kích thước vùng ảnh ở mục~\ref{sec:cppsize}. Ở Chương~3 mô hình \eqref{eq:cycle_model} sẽ được cụ thể hóa thành các công thức chính xác bằng cách đếm trạng thái của FSM.
+
+\section{CƠ SỞ THIẾT KẾ SỐ ĐỒNG BỘ TRÊN FPGA}
+
+Một số kiến thức về công cụ và kiểu mã hóa ảnh hưởng trực tiếp đến các quyết định ở Chương~3.
+
+\paragraph{Slack và tần số tối đa:} Với xung nhịp ràng buộc có chu kỳ $T_{clk}$, \emph{setup slack} của một đường là $T_{clk}$ trừ đi độ trễ của đường đó (cộng điều chỉnh về skew và thời gian thiết lập); WNS là slack nhỏ nhất trên mọi đường \cite{ug906}. Nếu WNS $\ge 0$ thì mọi ràng buộc được thỏa. Từ đó có thể \emph{ước lượng} chu kỳ tối thiểu $T_{min}\approx T_{clk}-\mathrm{WNS}$ và $F_{\max}\approx 1/T_{min}$. Đây là ước lượng bảo thủ, vì công cụ đặt tuyến chỉ cố gắng thỏa ràng buộc đã cho chứ không tối ưu đến cực hạn; chạy với ràng buộc chặt hơn có thể cho kết quả khác. Vì vậy báo cáo luôn ghi $F_{\max}$ là ước lượng.
+
+\paragraph{Reset đồng bộ cho tín hiệu điều khiển:} Cummings chỉ ra rằng reset bất đồng bộ được điều khiển bởi mạch tổ hợp có nguy cơ glitch, và việc tháo reset (recovery/removal) phải được kiểm tra thêm về timing \cite{cummings2002}. Vì vậy thiết kế chỉ dùng chân \code{rst_n} làm reset bất đồng bộ (đi thẳng từ chân vào), còn reset mềm và xóa bộ đếm theo lệnh được viết thành điều kiện đồng bộ trong khối \code{always_ff}.
+
+\paragraph{Suy luận BRAM và DSP:} Vivado tự suy ra BRAM từ mảng nhớ được mô tả đúng mẫu (đọc/ghi đồng bộ, có thể kèm thanh ghi ngõ ra), và có thể ép bằng thuộc tính \code{(* ram_style = "block" *)} \cite{ug901, ug473}. Phép nhân $18\times25$ có dấu được ánh xạ vào khối DSP48E1 \cite{ug479}; đưa các phép nhân vào một trạng thái riêng của FSM, với toán hạng đã được đăng ký, giúp công cụ dùng được các thanh ghi tích hợp sẵn trong DSP và tránh để bộ nhân nằm trong đường tới hạn.
+
+\paragraph{Khoảng cách giữa FPGA và ASIC:} Số liệu tài nguyên và tần số trên FPGA không thể đem so trực tiếp với ASIC; Kuon và Rose đã đo rằng mạch trên FPGA thường tốn diện tích, công suất và chậm hơn đáng kể so với chuẩn-cell ASIC \cite{kuon2007}. Do đó đồ án chỉ dùng kết quả FPGA như một thước đo tương đối giữa các phiên bản thiết kế, không suy ra cho công nghệ khác.
+
+\section{KHẢO SÁT CÁC GIẢI PHÁP BỘ TĂNG TỐC ĐỒ HỌA 2D HIỆN CÓ}
+
+Bảng~\ref{tab:survey} tổng hợp các công trình và sản phẩm liên quan mà tác giả đã khảo sát. Số liệu được trích từ tài liệu gốc; vì nền tảng và kiến trúc bộ nhớ khác nhau nên chúng chỉ mang tính tham chiếu, không phải so sánh trực tiếp.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp các giải pháp BitBLT/đồ họa 2D liên quan.}
+\label{tab:survey}
+\footnotesize
+\begin{tabular}{@{}L{2.2cm} L{2.9cm} L{4.0cm} L{3.7cm}@{}}
+\toprule
+Giải pháp & Nền tảng, bộ nhớ & Chức năng chính & Số liệu công bố \\ \midrule
+Blit \cite{pike1985} & Thiết bị đầu cuối bitmap của Bell Labs & Bit blit là thao tác nền của đồ họa bitmap; phân tích đánh đổi phần cứng/phần mềm & Công trình lịch sử, định nghĩa bài toán \\
+STM32 DMA2D (Chrom-ART) \cite{an4943, st_dma2d} & Vi điều khiển; truy cập bộ nhớ hệ thống qua bus & Tô màu, sao chép bộ nhớ--bộ nhớ, đổi định dạng pixel, hòa trộn & Tài liệu hãng nêu thông lượng một pixel mỗi chu kỳ \\
+logiBITBLT (Xylon) \cite{xylon} & IP trên FPGA (thiết kế tham chiếu cho ZedBoard) & Truyền đối tượng đồ họa giữa các vùng bộ nhớ video & Số liệu chi tiết tác giả chưa tiếp cận được \\
+Ay và Doğan \cite{ay2013} & Virtex-II Pro, PowerPC, bus PLB, DDR ngoài & 19 loại thao tác (184 cấu hình): tô màu, truyền, AND/OR/XOR, trong suốt, alpha, chọn góc quét & 3\,270 slice (kèm PLB IPIF), 1\,752 slice (không kèm); thao tác dài nhất 91 chu kỳ/pixel; tô màu 200\,ns/pixel tại 100\,MHz \\
+Oh và cs. \cite{oh2021} & FPGA xc7z010clg400; tổng hợp Synopsys DC (180\,nm) & Gia tốc 2D dựa trên vẽ đường Bresenham, khử răng cưa, alpha-blending & Tập trung vẽ đường, không phải truyền khối \\
+\textbf{Đồ án này} & Zynq xc7z020; BRAM TDP trên chip & COPY, FILL, Color Key, 9 ROP, cắt biên, chồng lấn có chứng minh & CPP 1,003 và 2,003; 1\,761 LUT, 48 BRAM; đạt 111\,MHz (ràng buộc 9\,ns) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Từ khảo sát có thể rút ra ba nhận xét. \emph{Thứ nhất}, các lõi BitBLT trên FPGA trong tài liệu thường đặt framebuffer ở bộ nhớ ngoài và truy cập qua bus dùng chung. Chẳng hạn trong lõi của Ay và Doğan, một giao dịch đọc đơn của bus PLB tốn 17 chu kỳ và một giao dịch ghi đơn tốn 19 chu kỳ, nên chi phí trên mỗi pixel bị giao thức bus chi phối \cite{ay2013}. Ngược lại, đồ án này đặt framebuffer trong BRAM hai cổng ngay trên chip, khai thác được hai giao dịch song song mỗi chu kỳ và phân tích băng thông bằng số cổng RAM. \emph{Thứ hai}, các công trình trên mô tả phạm vi chức năng và tài nguyên nhưng ít đưa ra một mô hình định lượng liên hệ số giao dịch bộ nhớ, số cổng và CPP của từng lệnh như \eqref{eq:ii}. \emph{Thứ ba}, trong các tài liệu tác giả tiếp cận, việc chọn hướng quét khi chồng lấn được nêu như một tính năng, nhưng chưa thấy chứng minh tính đúng, cũng chưa thấy môi trường kiểm chứng đo độ bao phủ cho các tổ hợp biên. Đó là những khoảng trống mà đồ án hướng tới.
+
+\section{CƠ SỞ KIỂM CHỨNG PHẦN CỨNG}
+
+Kiểm chứng một khối IP số không thể dựa vào việc nhìn dạng sóng. Thực hành hiện đại tổ chức kiểm chứng thành nhiều lớp bổ sung cho nhau \cite{bergeron2006, spear2012}:
+
+\begin{itemize}
+  \item \textbf{Mô hình tham chiếu (golden model):} Một mô hình hành vi độc lập với RTL, viết ở mức trừu tượng cao hơn (ở đây là Python), cho kết quả kỳ vọng của mọi kịch bản. RTL được so với mô hình, thay vì kiểm tra tay. Tính độc lập quan trọng: nếu hai bên cùng sai theo cùng một cách thì kiểm thử không phát hiện được.
+  \item \textbf{Kiểm thử directed và ngẫu nhiên có ràng buộc:} Kịch bản directed nhắm vào từng trường hợp biên đã biết; kịch bản ngẫu nhiên có ràng buộc khám phá các tổ hợp mà người thiết kế không dự đoán trước.
+  \item \textbf{Khẳng định (SystemVerilog Assertion):} Các thuộc tính về giao thức và an toàn được giám sát ở mọi chu kỳ và báo lỗi ngay tại thời điểm vi phạm, thay vì đợi đến khi so kết quả cuối \cite{ieee1800}.
+  \item \textbf{Độ bao phủ chức năng (functional coverage):} Đo xem các tổ hợp đầu vào quan trọng đã thực sự xảy ra chưa. Điều này cho biết một kết quả ``pass'' có ý nghĩa hay chỉ là chưa thử đủ \cite{piziali2004}.
+  \item \textbf{Chèn lỗi có chủ đích:} Cố ý đưa lỗi vào RTL rồi chạy lại hồi quy để chứng minh bộ kiểm thử và assertion thực sự phát hiện được lỗi, tránh trường hợp mọi thứ cùng ``pass'' một cách tầm thường. Ý tưởng này tương tự kiểm thử đột biến trong công nghệ phần mềm, nơi các biến thể lỗi của chương trình được tạo ra để đánh giá chất lượng bộ kiểm thử \cite{demillo1978, jia2011}.
+\end{itemize}
+
+Chương~3 và Chương~4 áp dụng bộ khung này cho lõi BitBLT.

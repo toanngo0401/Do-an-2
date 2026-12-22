@@ -1,0 +1,19 @@
+> xvlog -sv rtl/bitblt_pkg.sv rtl/bitblt_rop_alu.sv rtl/fb_ram_tdp.sv rtl/bitblt_perf.sv rtl/bitblt_regs.sv rtl/bitblt_ctrl.sv rtl/bitblt_top.sv tb/bitblt_sva.sv tb/bitblt_cov.sv tb/tb_bitblt.sv
+> xelab -debug typical -timescale 1ns/1ps tb_bitblt -s sim_snap
+> xsim sim_snap -R -testplusarg "DIR=tests"
+[PASS] host port write/read
+[PASS] t0043              perf_fill pixel=2400 cycles=2408 CPP=1.00
+[PASS] t0044              perf_copy pixel=2400 cycles=2408 CPP=1.00
+[PASS] t0045              perf_ck50 pixel=2400 cycles=2408 CPP=1.00
+[PASS] t0046           perf_not_src pixel=2400 cycles=2408 CPP=1.00
+[PASS] t0047           perf_not_dst pixel=2400 cycles=4806 CPP=2.00
+[PASS] t0048               perf_and pixel=2400 cycles=4806 CPP=2.00
+[PASS] t0049                perf_or pixel=2400 cycles=4806 CPP=2.00
+[PASS] t0050               perf_xor pixel=2400 cycles=4806 CPP=2.00
+FUNCTIONAL COVERAGE REPORT
+  Error (3)      : START_BUSY=3 OVL_UNSUP=3 INVALID_OP=2
+  TOTAL COVERAGE : 61 / 61 (100.0%)
+TESTS: 433  PASS: 433  FAIL: 0  SVA violations: 0
+ALL TESTS PASSED
+
+==> REGRESSION PASS

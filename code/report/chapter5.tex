@@ -1,0 +1,27 @@
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{KẾT LUẬN}
+
+Đồ án đã đi trọn quy trình thiết kế RTL, kiểm chứng tự động nhiều lớp và đánh giá trên FPGA cho một lõi tăng tốc đồ họa 2D BitBLT viết bằng SystemVerilog. Các kết quả chính như sau.
+
+\paragraph{Về kiến trúc:} Lõi hỗ trợ COPY, FILL, COLORKEY\_COPY và chín ROP; cắt biên bằng số học 20 bit có dấu; xử lý chồng lấn bằng quy tắc hướng quét (Mệnh đề~\ref{prop:scan}), áp dụng cho mọi trường hợp hai vùng đệm cùng stride kể cả khi khác base, và chỉ từ chối an toàn khi chồng lấn giữa hai vùng đệm khác stride hoặc có hàng gối lên nhau. Framebuffer dùng True Dual-Port BRAM có thanh ghi ngõ ra, kết hợp ống dẫn pixel ba tầng và một lịch truy cập hai cổng được thiết kế để đọc và ghi trên Port B không bao giờ trùng chu kỳ.
+
+\paragraph{Về kiểm chứng:} Hồi quy đạt 433/433 kịch bản (67 directed, 300 random và 66 kịch bản chồng lấn khác base), 13 assertion không vi phạm, 61/61 điểm đo functional coverage và ảnh trực quan khớp từng pixel trên tám kịch bản; mô hình Python được kiểm chéo bằng 9 bài pytest. Các bộ đếm \code{CNT_CYCLE} và \code{CNT_STALL} được đối chiếu tự động với mô hình chu kỳ giải tích trên mọi lệnh hợp lệ. Sáu lỗi chèn có chủ đích (cắt biên, Color Key, hướng quét, ống dẫn, bộ đếm, FSM) đều bị phát hiện (231, 64, 31, 289, 80 và 309 test FAIL), và test COPY dịch phải 2 pixel chứng minh assertion \code{a_no_rw_collision} bắt được lỗi hướng quét mà so sánh dữ liệu bỏ sót.
+
+\paragraph{Về hiệu năng:} Các lệnh không đọc đích (FILL, COPY, COLORKEY\_COPY, NOT\_SRC) đạt CPP $=1{,}0033$ ($\approx1$ pixel/chu kỳ) và các lệnh RMW (AND, OR, XOR, NOT\_DST) đạt CPP $=2{,}0025$ ($\approx0{,}5$ pixel/chu kỳ), khớp với công thức $\mathrm{II}=\max(1,r_s,r_d+w)$ rút ra từ phân công cổng. Số chu kỳ đo được trùng khít với mô hình giải tích suy ra từ FSM: $N+8$ cho lệnh II $=1$ và $2N+6+(N\bmod2)$ cho lệnh II $=2$, kể cả khi vùng ảnh thay đổi từ 64 đến 76\,800 pixel.
+
+\paragraph{Về triển khai:} Sau tổng hợp và đặt tuyến trên Zynq-7000 xc7z020clg484-1, mạch dùng \textbf{[LUT]} LUT, \textbf{[FF]} FF, \textbf{[BRAM]} BRAM và \textbf{[DSP]} DSP48E1; đạt ràng buộc 100\,MHz với WNS $=$ \textbf{[WNS]}\,ns, tương ứng thông lượng 99,67\,Mpixel/s cho COPY. Do bộ đặt tuyến là giải thuật heuristic, $F_{\max}$ được báo cáo theo khoảng \textbf{[min--max]}\,MHz qua nhiều chu kỳ ràng buộc và chiến lược đặt tuyến. Công suất ước lượng từ hoạt động chuyển mạch mô phỏng là \textbf{[P]}\,W.
+
+\paragraph{Thông điệp chung:} Kết quả cho thấy trực tiếp mối quan hệ đánh đổi giữa chức năng đồ họa, băng thông bộ nhớ và hiệu năng: thông lượng của từng lệnh được quyết định bởi số giao dịch bộ nhớ trên mỗi pixel và số cổng RAM, chứ không phải bởi tốc độ logic xử lý. Điều này giải thích vì sao có thể dự đoán trước hiệu năng của từng lệnh chỉ từ bảng $(r_s, r_d, w)$ và cách phân công cổng, trước khi chạy bất kỳ mô phỏng nào.
+
+\section{HƯỚNG PHÁT TRIỂN}
+\label{sec:future}
+
+\begin{enumerate}
+  \item \textbf{Giao tiếp SoC:} Bọc \code{bitblt_regs} bằng AXI4-Lite slave để ARM Cortex-A9 của Zynq cấu hình lõi; thêm AXI master burst và bộ đệm hàng để thao tác trên framebuffer đặt ở DDR \cite{axi, ug585}.
+  \item \textbf{Hàng đợi lệnh và ngắt:} Thêm FIFO lệnh và tín hiệu ngắt khi hoàn tất, để CPU nạp nhiều lệnh liên tiếp mà không phải thăm dò STATUS.
+  \item \textbf{Tăng thông lượng:} Mở rộng bus bộ nhớ để xử lý 2 hoặc 4 pixel mỗi chu kỳ; cho NOT\_DST đọc đích bằng Port A, và nhân bản framebuffer để AND/OR/XOR đạt II $=1$ (đổi lại tốn BRAM).
+  \item \textbf{Hòa trộn alpha:} Mở rộng datapath cho định dạng ARGB và bộ nhân $R=\alpha S+(1-\alpha)D$ theo phép hợp thành của Porter và Duff \cite{porter1984}.
+  \item \textbf{Thêm phép đồ họa:} Tô mẫu (pattern fill), vẽ đường thẳng theo giải thuật Bresenham, phóng to/thu nhỏ và chuyển đổi định dạng màu.
+  \item \textbf{Trình diễn trên bo mạch:} Thêm bộ điều khiển VGA/HDMI và double buffering để hiển thị hiệu ứng trên màn hình, đồng thời đo công suất và tần số thực.
+\end{enumerate}

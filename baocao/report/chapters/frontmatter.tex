@@ -1,0 +1,39 @@
+\chapter*{Lời Cam Đoan}
+Tôi tên là Ngô Thiện Toàn, mã số sinh viên 23119114, sinh viên ngành Công nghệ Kỹ thuật Máy tính, Khoa Điện -- Điện tử, Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh. Tôi xin cam đoan những điều sau về báo cáo Đồ án Môn học 2.
+
+Thứ nhất, toàn bộ mã nguồn RTL SystemVerilog, mô hình tham chiếu Python, môi trường kiểm chứng (testbench, SystemVerilog Assertions, bộ đo độ bao phủ chức năng, công cụ đối chiếu ảnh) và các số liệu thực nghiệm trong báo cáo là kết quả làm việc của cá nhân tôi, dưới sự hướng dẫn chuyên môn của giảng viên hướng dẫn. Mã nguồn và dữ liệu được lưu trữ công khai tại kho \texttt{github.com/toanngo0401/Do-an-2} để có thể tái lập.
+
+Thứ hai, các số liệu về tài nguyên, thời gian và công suất được trích từ báo cáo do Vivado Design Suite sinh ra. Những đại lượng chỉ là ước lượng (tần số tối đa $F_{\max}$, công suất) đều được ghi rõ là ước lượng và nêu cách tính. Kiến thức, kết quả của các tác giả khác được trích dẫn đầy đủ trong phần Tài liệu tham khảo.
+
+Tôi xin chịu hoàn toàn trách nhiệm về tính trung thực của nội dung báo cáo; nếu có vi phạm quy chế học thuật, tôi chấp nhận mọi hình thức xử lý theo quy định của Nhà trường.
+
+\vspace{0.6cm}
+\begin{flushright}
+TP. Hồ Chí Minh, ngày \tbd{..} tháng \tbd{..} năm 2026\\[2pt]
+\textbf{Sinh viên thực hiện}\\
+\textit{(Ký và ghi rõ họ tên)}\\[1.6cm]
+\textbf{Ngô Thiện Toàn}
+\end{flushright}
+
+\chapter*{Lời Cảm Tạ}
+Đồ án Môn học 2 là lần đầu tiên tôi đi trọn một vòng thiết kế vi mạch số: từ đặc tả, viết RTL, xây dựng môi trường kiểm chứng cho đến đo đạc trên công cụ tổng hợp. Làm được điều đó là nhờ sự giúp đỡ của nhiều người, và tôi xin được cảm ơn họ ở đây.
+
+Trước hết, tôi xin gửi lời tri ân đến quý Thầy Cô Khoa Điện -- Điện tử và Bộ môn Kỹ thuật Máy tính -- Viễn thông, Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh. Những kiến thức nền về thiết kế số, kiến trúc máy tính và hệ thống nhúng mà Thầy Cô truyền đạt là nền tảng để tôi dám bắt tay vào đề tài này. Tôi đặc biệt biết ơn TS. Huỳnh Thế Thiện, người đã định hướng đề tài, theo sát tiến độ và góp nhiều ý kiến quý báu về kiến trúc cũng như cách kiểm chứng.
+
+Tôi cũng xin cảm ơn gia đình và bạn bè đã động viên, chia sẻ kinh nghiệm trong suốt thời gian thực hiện. Báo cáo chắc chắn vẫn còn thiếu sót; tôi rất mong nhận được góp ý của Quý Thầy Cô và bạn đọc để tiếp tục hoàn thiện.
+
+Xin trân trọng cảm ơn!
+
+\chapter*{Tóm Tắt}
+Trong các hệ thống nhúng có màn hình, việc vẽ giao diện 2D vào bộ nhớ khung hình diễn ra liên tục. Nếu CPU làm việc này bằng phần mềm thì với mỗi điểm ảnh nó phải tính địa chỉ, kiểm tra biên, đọc, biến đổi rồi ghi, tức là tốn nhiều chu kỳ xử lý và chiếm băng thông bus. Bộ tăng tốc Bit Block Transfer (BitBLT) giải quyết việc này: CPU chỉ ghi vài thanh ghi mô tả vùng ảnh và phép toán, còn phần cứng tự sinh địa chỉ, cắt biên, truy cập bộ nhớ và xử lý dữ liệu. Thiết kế một bộ BitBLT vừa đúng vừa hiệu quả không đơn giản: ngữ nghĩa phải xác định ở mọi trường hợp biên, vùng nguồn và đích chồng lấn dễ gây ghi đè sai, và thông lượng thực tế bị quyết định bởi kiến trúc bộ nhớ nhiều hơn là tốc độ logic.
+
+Đồ án thiết kế, kiểm chứng và đánh giá một lõi IP BitBLT 2D tổng hợp được, viết bằng SystemVerilog ở mức RTL. Lõi hỗ trợ sao chép khối (COPY), tô màu chữ nhật (FILL), sao chép xuyên thấu theo khóa màu (COLORKEY\_COPY), chín phép Raster Operation, cắt biên và xử lý chồng lấn theo nguyên lý \emph{memmove}. Hai vùng đệm cùng stride được xử lý đúng kể cả khi khác base; khi khác stride mà khoảng địa chỉ giao nhau, lõi từ chối lệnh với mã lỗi \code{ERR_OVL_UNSUP} thay vì ghi sai. Lõi có bảy bộ đếm hiệu năng thời gian thực. Framebuffer là True Dual-Port BRAM có thanh ghi ngõ ra (độ trễ đọc 2 chu kỳ); Port A chỉ đọc nguồn, Port B đọc/ghi đích, kết hợp đường ống ba tầng. Thông lượng từng lệnh được giải thích bằng số giao dịch bộ nhớ trên mỗi điểm ảnh và số cổng RAM.
+
+Kết quả đo trên vùng $60\times 40$ (2\,400 pixel): các lệnh không đọc đích (FILL, COPY, COLORKEY\_COPY, NOT\_SRC) đạt 1,003 chu kỳ/pixel; các lệnh Read-Modify-Write (AND, OR, XOR, NOT\_DST) đạt 2,003 chu kỳ/pixel. Về kiểm chứng, RTL được so với mô hình tham chiếu Python (ngữ nghĩa snapshot) trên 433 kịch bản (73 directed, 300 ngẫu nhiên và 60 ngẫu nhiên với hai vùng đặt gần nhau), 13 SystemVerilog Assertion không ghi nhận vi phạm, 61 điểm đo functional coverage (37 đơn, 24 chéo) đều được kích hoạt, và ảnh đối chiếu khớp từng pixel trên tám kịch bản. Sáu lỗi cố ý chèn vào RTL (cắt biên, khóa màu, hướng quét, ống dẫn, bộ đếm, FSM) đều bị bộ kiểm thử phát hiện. Thiết kế được tổng hợp và đặt tuyến trên Zynq-7000 xc7z020clg484-1 bằng Vivado v2026.1: 1\,761 Slice LUT (3,31\%), 1\,193 Flip-Flop (1,12\%), 48 BRAM 36\,Kb (34,29\%), 6 DSP48E1; đạt ràng buộc 100\,MHz với WNS $=+0{,}215$\,ns, đạt 111,1\,MHz ở cả bốn chiến lược đặt tuyến, và công suất toàn chip ước lượng 0,222\,W (động 0,113\,W, tĩnh 0,109\,W) từ hoạt động chuyển mạch mô phỏng.
+
+\textbf{Từ khóa:} 2D BitBLT, Raster Operation, Transparent Color Keying, True Dual-Port BRAM, SystemVerilog Assertions, Functional Coverage, FPGA Zynq-7000.
+
+\chapter*{Abstract}
+Rendering 2D user interfaces into a framebuffer is a constant workload in embedded display systems. Done in software, it costs the CPU dozens of cycles and a share of bus bandwidth for every pixel. A Bit Block Transfer (BitBLT) engine removes this burden: the CPU only programs a few registers, and the hardware generates addresses, clips the rectangle, accesses memory and processes pixels by itself. This project designs, verifies and evaluates a synthesizable 2D BitBLT IP core written in SystemVerilog at RTL. The core supports COPY, FILL, transparent colour-key copy, nine raster operations, boundary clipping and overlap handling with memmove semantics, it handles buffers with equal strides even when their bases differ, and it safely rejects intersecting regions with different strides. The framebuffer is a true dual-port block RAM with output registers (two-cycle read latency); a three-stage pixel pipeline is organised around a fixed port assignment so that throughput can be explained by memory transactions per pixel and the number of RAM ports. Measured on a 2\,400-pixel region, commands that do not read the destination reach 1.003 cycles per pixel, while read-modify-write commands reach 2.003. The RTL passes 433 automatically checked scenarios (73 directed, 300 random, 60 random cases with closely placed buffers) against a Python golden model, with 13 assertions and zero violations, full functional coverage (61 bins) and pixel-exact visual comparison; six deliberately injected faults are all detected. On a Zynq-7000 xc7z020clg484-1 the design uses 1\,761 LUTs, 1\,193 flip-flops, 48 RAMB36 and 6 DSP48E1, meets a 100\,MHz constraint with +0.215\,ns slack, reaches 111.1\,MHz under all four implementation strategies, and has an estimated power of 0.222\,W from simulated switching activity.
+
+\textbf{Keywords:} 2D BitBLT, raster operation, colour keying, true dual-port BRAM, SystemVerilog assertions, functional coverage, Zynq-7000.

@@ -1,0 +1,554 @@
+\chapter{KẾT QUẢ VÀ THẢO LUẬN}
+
+\section{THIẾT LẬP THỰC NGHIỆM}
+
+Toàn bộ kết quả trong chương này được thu từ Vivado Design Suite v2026.1 (bản dựng 6511674, 16/06/2026) trên máy Windows 11, vi xử lý AMD Ryzen 7 8745H (8 nhân, 16 luồng), bộ nhớ 16\,GB. Mô phỏng chạy trên XSim. Mã nguồn, kịch bản và báo cáo của công cụ nằm trong kho \texttt{github.com/toanngo0401/Do-an-2}. Số liệu tổng hợp và đặt tuyến do kịch bản \code{scripts/synth_z020.tcl} sinh ra, số liệu công suất do \code{scripts/power_saif.tcl} sinh ra, nên đều tái lập được.
+
+\subsection{Môi trường kiểm chứng tự động nhiều lớp}
+\label{sec:tb}
+
+Môi trường kiểm chứng gồm năm lớp độc lập chạy trên Vivado XSim \cite{ug900} (Hình~\ref{fig:vflow}), áp dụng khung phương pháp ở mục~2.9:
+
+\begin{enumerate}
+  \item \textbf{Mô hình tham chiếu Python} (\code{bitblt_ref.py}): hành vi mức bit theo ngữ nghĩa snapshot.
+  \item \textbf{Testbench tự kiểm tra} (\code{tb_bitblt.sv}): sau mỗi test, so sánh \emph{toàn bộ} ô nhớ framebuffer với golden, kiểm tra STATUS (BUSY, DONE, ERROR, ERR\_CODE, CLIPPED) và các bộ đếm hiệu năng: năm bộ đếm sự kiện (pixel, skip, đọc nguồn, đọc đích, ghi đích) được so với \code{expect.txt}, còn CNT\_CYCLE và CNT\_STALL được so với công thức giải tích ở mục~\ref{sec:cyclemodel}.
+  \item \textbf{SystemVerilog Assertions} (\code{bitblt_sva.sv}): các thuộc tính giám sát giao thức và an toàn bộ nhớ ở mọi chu kỳ.
+  \item \textbf{Functional coverage} (\code{bitblt_cov.sv}): 61 điểm đo (37 đơn, 24 chéo) bảo đảm mọi tổ hợp cần kiểm tra thật sự xảy ra.
+  \item \textbf{Kiểm chứng trực quan}: dựng ảnh từ \code{rtl_fb.hex} và so với ảnh golden từng pixel.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=2pt, thick, align=center, font=\scriptsize, minimum height=10mm, minimum width=30mm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}, lab/.style={font=\tiny}]
+  \node[blk, fill=orange!15] (ref) at (0,0) {\texttt{bitblt\_ref.py}\\(golden snapshot)};
+  \node[blk, fill=orange!15] (gen) at (0,-2.2) {\texttt{gen\_tests.py} +\\\texttt{add\_extra\_tests.py}};
+  \node[blk, fill=gray!15] (tests) at (4.2,-1.1) {\texttt{tests/tNNNN}\\cmd, expect, golden};
+  \node[blk, fill=blue!10] (xsim) at (8.6,-1.1) {Vivado XSim\\\texttt{tb\_bitblt}+SVA+cov};
+  \node[blk, fill=green!15] (res) at (12.8,0) {PASS/FAIL +\\coverage};
+  \node[blk, fill=green!15] (csv) at (12.8,-2.2) {\texttt{results.csv}\\\texttt{rtl\_fb.hex}};
+  \node[blk, fill=orange!15] (cmp) at (8.6,-3.8) {\texttt{compare.py}, \texttt{fb2png.py}\\(Before|RTL|Golden|Diff)};
+  \draw[arr] (ref) -- (gen);
+  \draw[arr] (ref.east) -- node[above, lab]{golden} (tests.north west);
+  \draw[arr] (gen.east) -- node[below, lab]{sinh test} (tests.south west);
+  \draw[arr] (tests) -- node[above, lab]{nạp / chạy} (xsim);
+  \draw[arr] (xsim.east) -- (res.south west);
+  \draw[arr] (xsim.east) -- (csv.north west);
+  \draw[arr] (csv.south) |- (cmp.east);
+\end{tikzpicture}}
+\caption{Luồng kiểm chứng tự động kết hợp mô hình Python và Vivado XSim.}
+\label{fig:vflow}
+\end{figure}
+
+\subsubsection{Mô hình tham chiếu và định dạng bộ kiểm thử}
+\label{sec:pymodel}
+
+Mô hình \code{bitblt_ref.py} hỗ trợ COPY, FILL, COLORKEY\_COPY, chín ROP, cắt biên và chồng lấn theo ngữ nghĩa snapshot: mọi pixel nguồn và đích được đọc từ \emph{bản sao} framebuffer ban đầu. Mô hình đồng thời tính giá trị kỳ vọng của STATUS và các bộ đếm. Bản thân mô hình cũng được kiểm bằng \code{pytest}, và tác giả đã chạy lại bộ này khi viết báo cáo: \textbf{9/9 test đạt}. Ba nhóm kiểm tra gồm: (i) mô hình quét tuần tự \code{bitblt_hw_scan} (bắt chước đúng thứ tự quét của phần cứng trên một bộ nhớ dùng chung) trùng golden snapshot trên 600 lệnh ngẫu nhiên, trong đó có hàng trăm ca chồng lấn đa hướng; (ii) một test đối chứng cho thấy quét sai hướng thì kết quả sai, tức bộ kiểm thử đủ nhạy với lỗi chồng lấn; (iii) mọi địa chỉ ghi nằm trong framebuffer hợp lệ trên 200 lệnh ngẫu nhiên có tọa độ tràn biên.
+
+Mỗi kịch bản là một thư mục \code{tests/tNNNN} gồm \code{cmd.txt} (18 trường hex: lệnh, ROP, base, tọa độ, kích thước, stride, màu, seed, imask, cờ START lần hai), \code{expect.txt} (giá trị kỳ vọng của bộ đếm và cờ), \code{golden.diff} (các ô nhớ thay đổi) và \code{name.txt}. Ảnh khởi tạo của Python và của testbench được sinh bằng \emph{cùng một} bộ LCG 32 bit từ cặp (\code{seed}, \code{imask}), nên không phải lưu ảnh cho từng test: testbench chỉ thử mở \code{init.hex} và nếu không có thì sinh ảnh theo seed. Đó cũng là lý do log mô phỏng có hàng loạt dòng cảnh báo ``\texttt{file tests/tNNNN/init.hex could not be opened}'': chúng hoàn toàn bình thường và không phải lỗi. Tham số \code{imask} thu hẹp tập giá trị pixel để tạo trùng khóa màu (ví dụ \code{imask}$=0$: mọi pixel bằng 0).
+
+\subsubsection{Bộ kiểm thử directed và random}
+
+Hồi quy gồm 433 kịch bản chạy tự động: 73 directed test bao phủ mọi kịch bản nghiệm thu của đề cương cùng các tình huống biên và đường lỗi (Bảng~\ref{tab:directed}), 60 kịch bản ngẫu nhiên với hai vùng cùng stride đặt gần nhau (\code{seed}$=777$; 53 kịch bản khác base, 7 cùng base), và 300 random test (\code{seed}$=2026$) với lệnh, ROP, kích thước (thiên lệch tới 0, 1, nhỏ và lớn hơn framebuffer), tọa độ âm hoặc ngoài khung, stride và khóa màu ngẫu nhiên. Bộ sinh còn có xác suất lấy khóa màu từ chính một pixel nguồn để bảo đảm có điểm khớp, và khi nguồn và đích cùng buffer thì ưu tiên tạo chồng lấn. Ngoài 433 kịch bản, testbench chạy một phép thử riêng cho cổng host (ghi rồi đọc lại một ô nhớ qua độ trễ đọc 2 chu kỳ) trước khi vào hồi quy; phép thử này không nằm trong số 433.
+
+\begin{table}[H]
+\centering
+\caption{Ánh xạ kịch bản nghiệm thu của đề cương sang directed test.}
+\label{tab:directed}
+\footnotesize
+\begin{tabular}{@{}L{4.2cm} L{9.8cm}@{}}
+\toprule
+Kịch bản nghiệm thu & Test tương ứng \\ \midrule
+COPY $1\times1$; nhiều hàng/cột & \code{copy_1x1}; \code{copy_multi} \\
+Stride nguồn/đích khác nhau & \code{copy_diff_stride}, \code{copy_stride_2w}, \code{ovl_diff_stride_err} \\
+FILL & \code{fill}, \code{fill_1x1}, \code{clip_fill_all4} \\
+Color Key: toàn match / không match / xen kẽ & \code{ck_all_match}, \code{ck_no_match}, \code{ck_mixed}, \code{ck_all_match_clip} \\
+Từng ROP và kết hợp Color Key & \code{rop_COPY}, \code{rop_AND}, \code{rop_OR}, \code{rop_XOR}, \code{rop_NOT_SRC}, \code{rop_NOT_DST}, \code{rop_CLEAR}, \code{rop_SET}, \code{rop_NOOP}, \code{rop_xor_ck}, \code{rop_and_ck_allmatch}, \code{rop_xor_ck_1x1} \\
+Cắt biên trái/phải/trên/dưới (đích và nguồn) & \code{clip_left}, \code{clip_right}, \code{clip_top}, \code{clip_bottom}, \code{clip_src_left}, \code{clip_src_bottom} \\
+Vùng lớn hơn framebuffer; hoàn toàn ngoài & \code{clip_bigger_than_fb}, \code{clip_fully_outside} \\
+Chồng lấn ngang/dọc/2 chiều (4 góc); đích sau/trước nguồn & \code{ovl_copy_h_dst_after}, \code{ovl_copy_h_dst_before}, \code{ovl_copy_v_dst_after}, \code{ovl_copy_v_dst_before}, \code{ovl_copy_2d_pp}, \code{ovl_copy_2d_mm}, \code{ovl_copy_2d_pm}, \code{ovl_copy_2d_mp}, \code{ovl_ck_h}, \code{ovl_xor_2d}, \code{ovl_same_place}, \code{ovl_ck_v}, \code{ovl_ck_2d}, \code{ovl_rop_h}, \code{ovl_rop_v}, \code{ovl_copy_dx2} \\
+START khi BUSY & \code{start_while_busy}, \code{start_busy_copy}, \code{start_busy_xor} \\
+Lệnh không hợp lệ (\code{CMD}$>3$ hoặc \code{ROP_MODE}$>8$) & \code{err_bad_cmd}, \code{err_bad_rop} \\
+Khoảng địa chỉ giao nhau, khác base, cùng stride & \code{ovl_base_rev_copy}, \code{ovl_base_fwd_copy}, \code{ovl_base_dx2}, \code{ovl_base_vert}, \code{ovl_base_rev_xor}, \code{ovl_base_fwd_xor}, \code{ovl_base_rev_ck} \\
+Ngẫu nhiên hai vùng cùng stride đặt gần nhau & \code{ovl_base_rand00} đến \code{ovl_base_rand59} \\
+Chồng lấn khác stride (bị từ chối) & \code{ovl_diff_stride_err}, \code{ovl_err_rop}, \code{ovl_err_ck} \\
+Hai vùng đệm tách rời & \code{ovl_diff_base_ok} \\
+WIDTH $=0$ hoặc HEIGHT $=0$ & \code{zero_width}, \code{zero_height} \\
+Kiểm thử ngẫu nhiên & \code{random_0000} đến \code{random_0299} (\code{seed}$=2026$) \\
+Đo CPP từng lệnh & \code{perf_fill}, \code{perf_copy}, \code{perf_ck50}, \code{perf_not_src}, \code{perf_not_dst}, \code{perf_and}, \code{perf_or}, \code{perf_xor} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{SystemVerilog Assertions và độ bao phủ}
+
+Tệp \code{bitblt_sva.sv} cài đặt 13 thuộc tính đồng thời (Bảng~\ref{tab:sva}), bao phủ các yêu cầu tối thiểu của đề cương và bổ sung các kiểm tra an toàn. Mỗi vi phạm tăng một bộ đếm và in thông báo \code{[SVA]}; testbench chỉ in \texttt{ALL TESTS PASSED} khi không có test nào fail \emph{và} bộ đếm vi phạm bằng 0. Khối \code{bitblt_cov.sv} cài đặt 61 điểm đo bằng bộ đếm bin (không phụ thuộc \code{covergroup} nên chạy được trên mọi phiên bản simulator), lấy mẫu sau mỗi lệnh hoàn tất: 37 điểm đo đơn thuộc 8 nhóm và 24 điểm đo chéo (cắt biên $\times$ chồng lấn $\times$ stride, lệnh $\times$ cắt biên, v.v.).
+
+\begin{table}[H]
+\centering
+\caption{Các thuộc tính SystemVerilog Assertion trong \texttt{bitblt\_sva.sv} (13 thuộc tính).}
+\label{tab:sva}
+\footnotesize
+\begin{tabular}{@{}l L{3.0cm} L{6.8cm}@{}}
+\toprule
+Assertion & Yêu cầu & Nội dung kiểm tra \\ \midrule
+\code{a_no_oob_write} & Không ghi ngoài FB & Mọi xung ghi Port B có $0\le x<W_{FB}$ và $0\le y<H_{FB}$ (tọa độ của pixel đang ghi). \\
+\code{a_ck_no_write} & Không ghi khi key match & Khi Color Key bật và $S=C_{key}$, không có xung ghi. \\
+\code{a_xy_in_rect} & Bộ đếm không vượt rect & Khi đang xử lý, $(i,j)$ nằm trong $[i_{min},i_{max}]\times[j_{min},j_{max}]$. \\
+\code{a_done_after_last} & DONE sau giao dịch cuối & DONE chỉ bật khi số pixel đã xử lý bằng $W_eH_e$. \\
+\code{a_done_one_cycle} & (bổ sung giao thức) & Xung DONE kéo dài đúng một chu kỳ. \\
+\code{a_start_busy_error} & Không nhận lệnh khi BUSY & START trong lúc BUSY thì ERROR bật ở chu kỳ kế. \\
+\code{a_cfg_stable} & Không nhận lệnh khi BUSY & Cấu hình đã chốt không đổi trong suốt thời gian BUSY. \\
+\code{a_skip_no_write} & Pixel skip không ghi & Pixel bị skip không tạo xung ghi. \\
+\code{a_we_only_in_wr} & Valid và write enable đúng & Xung ghi chỉ xuất hiện khi tầng ghi có pixel hợp lệ. \\
+\code{a_no_rw_collision} & (bổ sung an toàn BRAM) & Port A đọc và Port B ghi không cùng địa chỉ trong cùng chu kỳ. \\
+\code{a_idle_quiet} & (bổ sung) & Khi IDLE không có truy cập bộ nhớ từ bộ điều khiển. \\
+\code{a_ovl_err_no_write} & (bổ sung an toàn) & Sau khi lệnh bị từ chối \code{ERR_OVL_UNSUP}, không có xung ghi nào cho đến hết lệnh. \\
+\code{a_rmw_no_portb_conflict} & (bổ sung lịch RMW) & Không bao giờ xảy ra đồng thời ghi kết quả và phát lệnh đọc đích trên Port B; khóa giả định độ trễ đọc BRAM bằng 2 chu kỳ. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Hai thuộc tính cuối của bảng (\code{a_ovl_err_no_write} và \code{a_rmw_no_portb_conflict}) được nối vào testbench bằng tham chiếu phân cấp tới tín hiệu của \code{dut}, nên không phải thêm cổng cho \code{bitblt_top}; chi tiết ở Phụ lục~\ref{app:sva_extra}.
+
+\subsection{Thiết lập tổng hợp và đặt tuyến}
+
+Thiết kế được tổng hợp và đặt tuyến bằng AMD/Xilinx Vivado Design Suite v2026.1 \cite{ug901} với đầy đủ chân vào/ra thực tế trên Zynq-7000 xc7z020clg484-1 (cùng họ chip với bo ZedBoard). Theo tài liệu DS190 \cite{ds190}, chip này có 200 chân User I/O ở phần logic khả trình và 140 khối BRAM 36\,Kb. Chỉ phần PL được dùng: lõi chưa kết nối với bộ xử lý ARM (PS) nên Zynq chỉ đóng vai nền tảng FPGA tham chiếu \cite{ug585}.
+
+\begin{table}[H]
+\centering
+\caption{Thiết lập quy trình tổng hợp và đặt tuyến.}
+\label{tab:synthsetup}
+\small
+\begin{tabular}{@{}l L{10.2cm}@{}}
+\toprule
+Hạng mục & Giá trị \\ \midrule
+Công cụ & AMD/Xilinx Vivado Design Suite v2026.1 \\
+FPGA mục tiêu & Zynq-7000 xc7z020clg484-1 (speed grade $-1$) \\
+Chế độ & \code{synth_design -top bitblt_top -part xc7z020clg484-1} (full-chip, không dùng out-of-context) \\
+Tham số phần cứng & Giá trị mặc định của \code{bitblt_top}: $W_{FB}=320$, $H_{FB}=240$, \code{MEM_DEPTH}$=76\,800$ (một khung hình), \code{PW}$=16$, \code{ADDR_W}$=17$ \\
+Ràng buộc xung nhịp & \code{create_clock -period 10.000 -name sys_clk [get_ports clk]} (100\,MHz); các cổng vào/ra không có ràng buộc trễ \\
+Luồng & \code{synth_design} $\to$ \code{opt_design} $\to$ \code{place_design} $\to$ \code{route_design} \\
+Kịch bản & \code{scripts/synth_z020.tcl <chu_kỳ_ns> <trễ_I/O_ns|none> [default|explore|timing|spread]} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Ràng buộc chỉ khai báo xung nhịp; các cổng vào/ra không có ràng buộc trễ \cite{ug903}. Vì vậy độ dự trữ thời gian báo cáo phản ánh các đường giữa thanh ghi (register-to-register) bên trong lõi, không phản ánh timing giao tiếp với bên ngoài.
+
+\section{KẾT QUẢ KIỂM CHỨNG}
+
+\subsection{Hồi quy và độ bao phủ chức năng}
+
+Toàn bộ 433 kịch bản đều đạt, không ghi nhận vi phạm SVA nào và 61/61 điểm đo coverage được kích hoạt (Bảng~\ref{tab:regress} và \ref{tab:cov}). Con số hit chỉ cho biết bin đã xảy ra; mỗi nhóm có điều kiện lấy mẫu riêng: lệnh bị từ chối vì lỗi được tính vào nhóm Error chứ không vào nhóm Command. Vì vậy tổng nhóm Command là $114+58+72+181=425=433-8$, với 8 kịch bản báo lỗi (3 START khi BUSY, 2 lệnh không hợp lệ, 3 chồng lấn khác stride). Các bin chồng lấn chỉ đếm trường hợp nguồn và đích cùng base; trường hợp khác base được kiểm bằng 60 kịch bản (7 directed, 53 ngẫu nhiên), trong đó 34 kịch bản có khoảng địa chỉ giao nhau và 14 kịch bản thật sự dùng chung ô nhớ.
+
+\begin{table}[H]
+\centering
+\caption{Tổng kết hồi quy kiểm chứng (số liệu từ log XSim).}
+\label{tab:regress}
+\small
+\begin{tabular}{@{}L{4.6cm} l L{6.2cm}@{}}
+\toprule
+Hạng mục & Kết quả & Ghi chú \\ \midrule
+Kiểm tra cổng host & 1/1 PASS & Phép thử riêng, ngoài 433 kịch bản. \\
+Directed test & 73/73 PASS & Phủ các kịch bản nghiệm thu của đề và các đường lỗi. \\
+Random test (\code{seed} 2026) & 300/300 PASS & So toàn bộ ô nhớ với golden. \\
+Random bổ sung (\code{seed} 777) & 60/60 PASS & Cùng stride; 53 khác base, 7 cùng base. \\
+\textbf{Tổng hồi quy} & \textbf{433/433 PASS} & \texttt{TESTS: 433 PASS: 433 FAIL: 0}. \\
+SVA (13 thuộc tính) & 0 vi phạm & \texttt{SVA violations: 0}. \\
+Functional coverage & 61/61 bin (100\%) & 37 đơn và 24 chéo. \\
+\code{CNT_CYCLE}, \code{CNT_STALL} & Khớp công thức & So tự động trên mọi lệnh hợp lệ (mục~\ref{sec:cyclemodel}). \\
+Python \code{pytest} & 9/9 PASS & Kiểm chứng chính mô hình tham chiếu. \\
+Ảnh trực quan & 8/8 kịch bản, Diff đen & Hình~\ref{fig:vis_copy}--\ref{fig:vis_notdst}. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả functional coverage (số lần bin được kích hoạt, trích từ log XSim).}
+\label{tab:cov}
+\footnotesize
+\begin{tabular}{@{}l L{9.4cm} c@{}}
+\toprule
+Nhóm & Bin (số lần hit) & Hit/Tổng \\ \midrule
+Command & COPY (114), FILL (58), COLORKEY\_COPY (72), ROP (181) & 4/4 \\
+ROP mode & COPY (15), AND (22), OR (27), XOR (24), NOT\_SRC (24), NOT\_DST (27), CLEAR (13), SET (10), NOOP (19) & 9/9 \\
+Color Key & không khớp (20), khớp một phần (60), khớp toàn bộ (4) & 3/3 \\
+Kích thước & $1\times1$ (4), nhiều hàng (376), nhiều cột (373), bằng 0 (24), lớn hơn framebuffer (60) & 5/5 \\
+Cắt biên & trái (43), phải (134), trên (42), dưới (123), không cắt (170) & 5/5 \\
+Chồng lấn & không (222), ngang (16), dọc (13), 2 chiều (30), đích sau nguồn (32), đích trước nguồn (27) & 6/6 \\
+Stride & src $=$ dst (214), src $\ne$ dst (84) & 2/2 \\
+Lỗi & START khi BUSY (3), ERR\_OVL\_UNSUP (3), lệnh không hợp lệ (2) & 3/3 \\
+Điểm đo chéo & tổ hợp lệnh $\times$ cắt biên, lệnh $\times$ chồng lấn, Color Key $\times$ cắt biên, RMW $\times$ chồng lấn & 24/24 \\ \midrule
+\textbf{Tổng cộng} & & \textbf{61/61 (100\%)} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Nhận xét về độ sâu coverage:} Đạt 100\% bin chưa nói hết chất lượng; cần nhìn cả số lần hit. Các nhóm chính như lệnh, ROP, cắt biên, stride được kích hoạt hàng chục đến hàng trăm lần nên có sức thuyết phục. Vài bin chỉ được chạm vài lần: lệnh không hợp lệ (2), START khi BUSY (3), ERR\_OVL\_UNSUP (3), Color Key khớp toàn bộ (4) và vùng $1\times1$ (4). Chúng là các trường hợp đặc biệt được viết riêng thành directed test chứ không dựa vào ngẫu nhiên; mỗi bin lỗi đã được thử với nhiều loại lệnh (START khi BUSY trên FILL, COPY và XOR; chồng lấn khác stride trên COPY, ROP và COLORKEY\_COPY). Bộ đếm bin do chính tác giả định nghĩa nên chỉ đo những tổ hợp đã được nghĩ tới.
+
+\subsection{Kiểm chứng chèn lỗi}
+\label{sec:mutation}
+
+Để chứng minh assertion và bộ kiểm thử thật sự phát hiện được lỗi chứ không đúng một cách tầm thường, sáu lỗi được chèn tạm thời vào RTL theo tinh thần kiểm thử đột biến \cite{jia2011}: ba lỗi ở cắt biên, khóa màu và hướng quét, ba lỗi ở ống dẫn, bộ đếm và FSM. Script \code{scripts/run_fault_inject.py} sao lưu tệp gốc, chèn lần lượt từng lỗi bằng thay thế biểu thức chính quy, chạy lại toàn bộ hồi quy 433 kịch bản, lưu log, rồi luôn khôi phục tệp gốc (khối \code{try/finally}) và chạy lại hồi quy sạch. Quy trình ở Phụ lục~\ref{app:mut}.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả sáu thí nghiệm chèn lỗi trên bộ 433 kịch bản (log do \texttt{run\_fault\_inject.py} sinh ra).}
+\label{tab:mut}
+\footnotesize
+\begin{tabular}{@{}L{4.6cm} c r L{5.6cm}@{}}
+\toprule
+Lỗi chèn & PASS/FAIL & Vi phạm SVA & Cơ chế phát hiện \\ \midrule
+1. Bỏ cắt biên & 202/231 & 1\,482\,658 & \code{a_no_oob_write} \\
+2. Bỏ chặn ghi khi khớp Color Key & 369/64 & 39\,836 & \code{a_ck_no_write} (19\,918) và \code{a_skip_no_write} (19\,918) \\
+3. Luôn quét thuận (\code{w_rev}$=0$) & 402/31 & 1\,892 & So golden; \code{a_no_rw_collision} \\
+4. Ống dẫn: tầng S2 nhận sai địa chỉ ghi & 144/289 & 0 & So toàn bộ framebuffer với golden \\
+5. \code{CNT_CYCLE} bỏ qua chu kỳ stall & 353/80 & 0 & So bộ đếm với công thức chu kỳ \\
+6. FSM kết thúc khi ống dẫn chưa rỗng & 124/309 & 309 & Assertion DONE sớm và so golden \\ \midrule
+Bản sau khi khôi phục & 433/0 & 0 & \texttt{ALL TESTS PASSED} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Nhận xét:} Cả sáu lỗi đều bị phát hiện, nhưng bởi những cơ chế khác nhau. Lỗi 1, 2 và 6 bị assertion bắt trực tiếp; lỗi 1 còn làm coverage tụt từ 61/61 xuống 56/61. Lỗi 4 và 5 không gây vi phạm SVA nào: lỗi ống dẫn chỉ lộ ra khi so toàn bộ framebuffer, còn lỗi bộ đếm không làm sai một pixel nào và chỉ lộ ra nhờ đối chiếu \code{CNT_CYCLE} với công thức ở mục~\ref{sec:cyclemodel}. Như vậy không lớp kiểm tra nào một mình bắt được cả sáu lỗi.
+
+\paragraph{Vai trò của test dịch phải 2 pixel:} Khi chạy riêng \code{ovl_copy_dx2} (COPY dịch phải đúng 2 pixel) trên RTL đã chèn lỗi 3, assertion \code{a_no_rw_collision} báo 152 vi phạm. Con số này khớp với phép tính từ lịch ống dẫn: ở II $=1$ và quét thuận, Port B ghi pixel $k$ vào đúng địa chỉ mà Port A đang đọc cho pixel $k+2$ trong cùng chu kỳ, điều này xảy ra $W-2=38$ lần trên mỗi hàng và có 4 hàng, tức $38\times4=152$. Dữ liệu vẫn đúng vì RAM mô phỏng đọc giá trị cũ (read-first); trên BRAM thật, đọc và ghi cùng địa chỉ từ hai cổng trong cùng chu kỳ có thể cho dữ liệu không xác định \cite{ug473}. Đây là kiểu lỗi mà so sánh dữ liệu trong mô phỏng không thấy được. Test tương ứng cho hai vùng khác base, \code{ovl_base_dx2} ($60\times30$), theo cùng phép tính cho $58\times30=1740$ va chạm; $1740+152=1892$ đúng bằng tổng vi phạm của lỗi 3.
+
+\subsection{Kiểm chứng trực quan bằng hình ảnh}
+\label{sec:visual}
+
+Bên cạnh so sánh số học toàn bộ ô nhớ, framebuffer $320\times240$ RGB565 sau mô phỏng (\code{rtl_fb.hex}) được chuyển thành ảnh PNG. Mỗi hình gồm bốn ô: Before (ảnh gốc), After (RTL), After (golden) và Diff (đỏ nếu hai ảnh khác nhau). Ở cả tám kịch bản dưới đây, ô Diff hoàn toàn đen, tức RTL trùng golden từng pixel. Ảnh nền là gradient có các hình tròn (vàng, trắng, đen) và dải kẻ; sprite $64\times64$ có nền magenta \code{0xF81F} đóng vai màu khóa. Phép cắt biên được minh họa ở biên trái và biên dưới; bốn biên được kiểm bằng các test số học \code{clip_*}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_copy.png}
+\caption{COPY khối $100\times80$ từ $(20,20)$ sang $(180,120)$: khối ảnh gồm phần nền và nửa hình tròn vàng được chép nguyên vẹn đè lên hình tròn trắng.}
+\label{fig:vis_copy}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_fill.png}
+\caption{FILL hình chữ nhật $80\times60$ màu đỏ \texttt{0xF800} tại $(200,30)$.}
+\label{fig:vis_fill}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_ck.png}
+\caption{COLORKEY\_COPY: sprite $64\times64$ tại $(120,100)$ với khóa $C_{key}=\texttt{0xF81F}$; nền magenta bị loại, nền gradient phía sau còn nguyên.}
+\label{fig:vis_ck}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_nokey.png}
+\caption{Đối chứng: cùng sprite chép bằng COPY thường (không khóa màu); nền magenta hiện ra, cho thấy tác dụng của Color Key so với Hình~\ref{fig:vis_ck}.}
+\label{fig:vis_nokey}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_xor.png}
+\caption{ROP\_XOR: $D=S\oplus D$ trên vùng $150\times100$ (nguồn từ $(0,0)$ sang $(60,50)$); hoa văn thay đổi theo từng bit màu.}
+\label{fig:vis_xor}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_clip.png}
+\caption{Cắt biên: FILL hình $120\times80$ màu lục \texttt{0x07E0} tại $(-40,190)$ chỉ vẽ phần nằm trong khung ($80\times50$ pixel); phần thò ra biên trái và biên dưới bị cắt (khớp ví dụ tính tay ở mục~\ref{sec:clip}).}
+\label{fig:vis_clip}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_overlap.png}
+\caption{Chồng lấn 2 chiều: COPY $300\times200$ từ $(0,0)$ sang $(10,8)$ trong cùng framebuffer; ảnh dịch đúng, không méo hay lặp pixel (quét ngược dưới $\to$ trên theo mục~\ref{sec:scandir}).}
+\label{fig:vis_overlap}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figs/vis_notdst.png}
+\caption{ROP\_NOT\_DST trên vùng $120\times90$ tại $(100,60)$: màu bị đảo (trắng thành đen, vàng thành xanh lam).}
+\label{fig:vis_notdst}\end{figure}
+
+\section{ĐÁNH GIÁ HIỆU NĂNG}
+\label{sec:perf}
+
+\subsection{Phương pháp đo}
+
+Để đánh giá thông lượng ở trạng thái ống dẫn ổn định và giảm ảnh hưởng của độ trễ khởi tạo, các phép đo chuẩn dùng vùng $W\times H=60\times40=2\,400$ pixel đặt trên hai vùng đệm tách rời trong framebuffer mô phỏng. Sau khi mỗi lệnh hoàn tất (DONE $=1$), testbench đọc CNT\_CYCLE ($N_{cycle}$) và CNT\_PIXEL ($N_{pixel}=2\,400$), tính CPP theo \eqref{eq:cpp} rồi tính thông lượng ở $f_{clk}=100$\,MHz và ở $F_{\max}$ ước lượng sau tổng hợp (mục~\ref{sec:timing}). Số chu kỳ được ghi vào \code{results.csv} do testbench xuất. Số đo do chính bộ đếm \emph{phần cứng} của lõi cung cấp, nên cùng một cơ chế sẽ dùng được trên mạch thật.
+
+\subsection{Kết quả đo CPP và thông lượng}
+
+\begin{table}[H]
+\centering
+\caption{Số chu kỳ, CPP và thông lượng đo trên vùng $60\times40$ (2\,400 pixel). Cột $N_{cycle}$ lấy từ log XSim.}
+\label{tab:perf}
+\small
+\begin{tabular}{@{}l l c c c c r@{}}
+\toprule
+Test & Chế độ & $\Nacc$ & $N_{cycle}$ & CPP & II & Mpixel/s @100\,MHz \\ \midrule
+\code{perf_fill} & FILL & 1 & 2\,408 & 1,0033 & 1 & 99,67 \\
+\code{perf_copy} & COPY & 2 & 2\,408 & 1,0033 & 1 & 99,67 \\
+\code{perf_ck50} & COLORKEY\_COPY (50\%) & $\le2$ & 2\,408 & 1,0033 & 1 & 99,67 \\
+\code{perf_not_src} & ROP NOT\_SRC & 2 & 2\,408 & 1,0033 & 1 & 99,67 \\
+\code{perf_not_dst} & ROP NOT\_DST & 2 & 4\,806 & 2,0025 & 2 & 49,94 \\
+\code{perf_and} & ROP AND & 3 & 4\,806 & 2,0025 & 2 & 49,94 \\
+\code{perf_or} & ROP OR & 3 & 4\,806 & 2,0025 & 2 & 49,94 \\
+\code{perf_xor} & ROP XOR & 3 & 4\,806 & 2,0025 & 2 & 49,94 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Ở phần tóm tắt, CPP được làm tròn thành 1,003 và 2,003 cho gọn (giá trị chính xác là $2408/2400=1{,}00333$ và $4806/2400=2{,}0025$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.95\textwidth, height=6.2cm, bar width=14pt, ymin=0, ymax=2.5,
+  symbolic x coords={FILL,COPY,CK50,NOT\_SRC,NOT\_DST,AND,OR,XOR}, xtick={FILL,COPY,CK50,NOT\_SRC,NOT\_DST,AND,OR,XOR},
+  x tick label style={rotate=30, anchor=east, font=\scriptsize},
+  ylabel={CPP (chu kỳ/pixel)}, nodes near coords, nodes near coords style={font=\tiny},
+  every node near coord/.append style={/pgf/number format/.cd, fixed, precision=3, use comma}]
+\addplot[bar shift=0pt, fill=blue!55] coordinates {(FILL,1.0033) (COPY,1.0033) (CK50,1.0033) (NOT\_SRC,1.0033)};
+\addplot[bar shift=0pt, fill=orange!80] coordinates {(NOT\_DST,2.0025) (AND,2.0025) (OR,2.0025) (XOR,2.0025)};
+\end{axis}
+\end{tikzpicture}
+\caption{CPP đo được của tám phép đo chuẩn (cột xanh: II $=1$; cột cam: II $=2$).}
+\label{fig:cppbar}
+\end{figure}
+
+\subsection{Giải thích khác biệt thông lượng dựa trên kiến trúc bộ nhớ}
+
+Các số đo ở Bảng~\ref{tab:perf} khớp hoàn toàn với dự đoán của \eqref{eq:ii} và với mô hình chu kỳ \eqref{eq:ncycle1}--\eqref{eq:ncycle2}:
+
+\begin{enumerate}
+  \item \textbf{Nhóm CPP $\approx1$ (FILL, COPY, COLORKEY\_COPY, NOT\_SRC):} FILL chỉ cần một giao dịch ghi trên Port B ($\Nacc=1$), đạt giới hạn trên 1 pixel/chu kỳ của đường ghi. COPY và NOT\_SRC cần một đọc và một ghi ($\Nacc=2$) nhưng chúng nằm trên hai cổng khác nhau (Port A đọc nguồn, Port B ghi đích) nên chồng lấp trong ống dẫn và đạt II $=1$. Số chu kỳ $2408=2400\times1+8$, trong đó 8 chu kỳ gồm 4 chu kỳ thiết lập, 3 chu kỳ đổ/xả ống dẫn và 1 chu kỳ DONE (mục~\ref{sec:cyclemodel}).
+  \item \textbf{Color Key không tăng tốc ở mức II:} \code{perf_ck50} (50\% pixel trùng khóa) có cùng 2\,408 chu kỳ với COPY: lõi vẫn phải đọc mọi pixel nguồn để so với \code{COLOR_KEY} và pixel bị bỏ qua vẫn chiếm khe thời gian của ống dẫn. Lợi ích của Color Key nằm ở việc \emph{không ghi} (giảm giao dịch ghi và công suất chuyển mạch), không phải ở thời gian chạy. Với ROP kết hợp Color Key, ý tưởng bỏ luôn lần đọc đích khi trùng khóa cũng không đơn giản: do độ trễ đọc 2 chu kỳ, đến lúc biết $S=C_{key}$ thì lệnh đọc đích đã được phát cùng chu kỳ với lệnh đọc nguồn. Muốn bỏ được phải tách việc đọc nguồn đi trước hai chu kỳ và làm lịch \code{rmw_cnt} phức tạp hơn, nên đây không phải một tối ưu rẻ.
+  \item \textbf{Nhóm CPP $\approx2$ với AND, OR, XOR:} Mỗi pixel cần ba giao dịch (đọc nguồn, đọc đích, ghi kết quả) trên hai cổng, nên theo \eqref{eq:iimin} $\IImin=\lceil3/2\rceil=2$: thông lượng tối đa 0,5 pixel/chu kỳ về mặt vật lý. Vượt giới hạn này đòi hỏi thêm cổng nhớ, ví dụ tách nguồn và đích sang hai khối BRAM độc lập hoặc nhân bản framebuffer.
+  \item \textbf{NOT\_DST (CPP $\approx2$) là trường hợp bị giới hạn bởi phân công cổng:} NOT\_DST chỉ cần hai giao dịch nên về lý thuyết đạt II $=1$ trên hai cổng, nhưng thiết kế cố định Port A chỉ đọc nguồn và Port B xử lý toàn bộ giao dịch trên đích. Cả đọc và ghi đích đều đi qua Port B và mỗi cổng chỉ làm một giao dịch mỗi chu kỳ nên II $=2$ theo \eqref{eq:ii}. Đây là đánh đổi để tránh bộ phân xử cổng; cho NOT\_DST đọc đích bằng Port A sẽ đạt II $=1$ (mục~\ref{sec:future}).
+\end{enumerate}
+
+\subsection{Ảnh hưởng của kích thước vùng ảnh lên CPP}
+\label{sec:cppsize}
+
+Theo mô hình \eqref{eq:cycle_model}, chi phí cố định 8 chu kỳ mỗi lệnh (đối với lệnh II $=1$) chiếm tỷ trọng đáng kể khi vùng nhỏ và giảm dần khi vùng lớn. Bảng~\ref{tab:cppsize} so sánh số chu kỳ đo được với công thức $N+8$: cả bốn kích thước đều trùng khớp.
+
+\begin{table}[H]
+\centering
+\caption{Sự hội tụ của CPP theo kích thước vùng ảnh (lệnh COPY).}
+\label{tab:cppsize}
+\footnotesize
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Kích thước & $N_{pixel}$ & $N_{cycle}$ đo & $N+8$ & CPP & Hiệu suất \\ \midrule
+$8\times8$ & 64 & 72 & 72 & 1,1250 & 88,89\% \\
+$32\times16$ & 512 & 520 & 520 & 1,0156 & 98,46\% \\
+$60\times40$ (chuẩn đo) & 2\,400 & 2\,408 & 2\,408 & 1,0033 & 99,67\% \\
+$320\times240$ (toàn màn hình) & 76\,800 & 76\,808 & 76\,808 & 1,0001 & 99,99\% \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.6cm, xmode=log, xlabel={Số pixel $N_{pixel}$}, ylabel={CPP}, ymin=0.99, ymax=1.16,
+  grid=both, legend pos=north east, legend style={font=\scriptsize}]
+\addplot[mark=*, blue!70!black, thick] coordinates {(64,1.1250) (512,1.0156) (2400,1.0033) (76800,1.0001)};
+\addlegendentry{CPP đo được (COPY)}
+\addplot[dashed, red!70!black, domain=40:100000] {1};
+\addlegendentry{II $=1$ (giới hạn tiệm cận)}
+\end{axis}
+\end{tikzpicture}
+\caption{CPP của lệnh COPY hội tụ về II $=1$ khi số pixel tăng.}
+\label{fig:cppconv}
+\end{figure}
+
+Từ \eqref{eq:cycle_model}, hiệu suất $\eta=N/(N+8)$ đạt tối thiểu 99\% khi $N\ge 792$, tức một vùng cỡ $28\times28$ pixel. Nghĩa là với các thao tác thực tế như vẽ icon $32\times32$ trở lên, chi phí khởi tạo đã dưới 1\%. Với vùng nhỏ hơn (vài chục pixel) chi phí này đáng kể, nhưng khi đó tổng thời gian cũng rất nhỏ.
+
+\subsection{Ý nghĩa ở quy mô khung hình}
+
+Một khung $320\times240$ có 76\,800 pixel. Ở 100\,MHz, COPY toàn khung mất 76\,808 chu kỳ $\approx0{,}768$\,ms (khoảng 1\,300 khung/s nếu chỉ làm thao tác chép), và một lệnh RMW toàn khung mất $2\times76\,800+6=153\,606$ chu kỳ $\approx1{,}536$\,ms (khoảng 650 khung/s). So với ngân sách một khung ở 60\,Hz là 16,67\,ms, COPY toàn khung chiếm khoảng 4,6\% và RMW toàn khung khoảng 9,2\% thời gian, tức lõi còn dư rất nhiều thời gian cho nhiều lớp đồ họa mỗi khung hình. Để thấy mức giảm tải cho CPU, có thể lấy một ví dụ tham khảo từ tài liệu: lõi của Ay và Doğan tô màu mất 200\,ns/pixel ở 100\,MHz (khoảng 20 chu kỳ/pixel) do mỗi giao dịch bus PLB tốn 17--19 chu kỳ \cite{ay2013}; lõi của đồ án này đạt 1,0033 chu kỳ/pixel nhờ BRAM trên chip. Hai con số đo trên hai nền tảng khác nhau, nên đây chỉ là tham chiếu về bậc độ lớn (xem mục~\ref{sec:compare}) chứ không phải kết luận ``nhanh hơn''.
+
+\section{ĐÁNH GIÁ TỔNG HỢP VÀ ĐẶT TUYẾN TRÊN FPGA}
+
+\subsection{Sử dụng tài nguyên}
+\label{sec:resource}
+
+\begin{table}[H]
+\centering
+\caption{Sử dụng tài nguyên sau Implementation trên Zynq-7000 xc7z020clg484-1 (theo từng module).}
+\label{tab:util}
+\small
+\begin{tabular}{@{}l r r r r r r r@{}}
+\toprule
+Tài nguyên & top & \code{u_ctrl} & \code{u_perf} & \code{u_regs} & \code{u_fb} & Khả dụng & Tỷ lệ \\ \midrule
+Slice LUT & 1\,761 & 1\,216 & 320 & 186 & 41 & 53\,200 & 3,31\% \\
+Slice Register (FF) & 1\,193 & 456 & 224 & 459 & 54 & 106\,400 & 1,12\% \\
+Block RAM (36\,Kb) & 48 & 0 & 0 & 0 & 48 & 140 & 34,29\% \\
+DSP48E1 & 6 & 6 & 0 & 0 & 0 & 220 & 2,73\% \\
+Bonded IOB & 127 & --- & --- & --- & --- & 200 & 63,50\% \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ánh xạ framebuffer vào BRAM:} Framebuffer $76\,800\times16=1\,228\,800$ bit. Một RAMB36E1 ở cấu hình rộng 18 bit (dùng 16) chứa 2\,048 từ nên cần tối thiểu $\lceil76\,800/2\,048\rceil=38$ khối. Vivado ánh xạ thành 48 RAMB36E1, tương ứng ghép 16 khối theo chiều rộng (mỗi khối một bit dữ liệu, cấu hình $32\text{K}\times1$) và 3 khối theo chiều sâu ($3\times32\,768\ge76\,800$). Cách ghép này tốn nhiều hơn mức tối thiểu 10 khối; đây là quyết định của công cụ (nhiều khả năng để tránh bộ chọn khối theo địa chỉ cao ở ngõ ra), không phải mục tiêu thiết kế. Mảng nhớ bốn khung hình dùng khi mô phỏng (307\,200 từ, cần hơn 140 khối) không được tổng hợp.
+
+\paragraph{Kiểm tra chéo số chân:} 127 Bonded IOB gồm \code{clk}, \code{rst_n}, \code{reg_wr_en}, \code{reg_rd_en}, \code{reg_addr[7:0]}, \code{reg_wdata[31:0]}, \code{reg_rdata[31:0]}, \code{host_en}, \code{host_we}, \code{host_addr[16:0]}, \code{host_wdata[15:0]}, \code{host_rdata[15:0]}: $2+1+1+8+32+32+2+17+16+16=127$. Số bit \code{host_addr}$=17$ khớp $\lceil\log_276\,800\rceil$, xác nhận bản tổng hợp dùng \code{MEM_DEPTH}$=76\,800$.
+
+\paragraph{Vì sao tổng module con lớn hơn top:} Tổng LUT các module con là $1216+320+186+41=1\,763$, lớn hơn giá trị của top (1\,761) vì công cụ ghép LUT xuyên ranh giới phân cấp.
+
+\paragraph{Phân tích theo module:}
+\begin{itemize}
+  \item \textbf{Logic nhỏ gọn:} Toàn bộ điều khiển, cắt biên, tạo địa chỉ, ALU và bộ đếm chỉ dùng 1\,761 LUT (3,31\%) và 1\,193 FF (1,12\%), trong đó \code{u_ctrl} chiếm phần lớn (1\,216 LUT, 456 FF).
+  \item \textbf{Số FF khớp với mô tả RTL:} Khối \code{perf} có 224 FF $=7\times32$, đúng bảy bộ đếm 32 bit. Khối \code{regs} có 459 FF: 13 thanh ghi cấu hình 32 bit ($13\times32=416$) cộng 3 bit CMD, 1 bit CK\_EN, \code{start_pend}, DONE, ERROR và 4 bit ERR\_CODE ($416+3+1+1+1+1+4=427$), cộng 32 FF của thanh ghi đọc \code{rdata}. Sự trùng khít này cho thấy công cụ không loại bỏ hay nhân đôi thanh ghi bất thường. Các thanh ghi như \code{WIDTH}, \code{STRIDE}, \code{COLOR_KEY} chỉ dùng 16--20 bit nhưng vẫn được lưu và đọc lại đủ 32 bit nên công cụ không thể cắt bớt; thu hẹp độ rộng có thể giảm khoảng một trăm FF, đổi lại thay đổi giao diện đọc lại.
+  \item \textbf{BRAM và DSP:} Mảng nhớ ánh xạ hoàn toàn vào BRAM (không dùng LUTRAM); trạng thái MUL dùng 6 DSP48E1 (bốn phép nhân và hai phép cộng nối tầng), tất cả nằm trong \code{u_ctrl} (mục~\ref{sec:addrgen}).
+  \item \textbf{Bonded IOB 63,5\%:} Mọi cổng bus thanh ghi và cổng host được đưa ra chân khi tổng hợp full-chip; khi tích hợp vào SoC các cổng này nối vào logic bên trong nên không chiếm chân.
+\end{itemize}
+
+\subsection{Phân tích thời gian và tần số tối đa}
+\label{sec:timing}
+
+Báo cáo timing sau đặt tuyến ở ràng buộc 100\,MHz ($T_{clk}=10{,}000$\,ns) cho thấy mọi ràng buộc được thỏa (Bảng~\ref{tab:timing}; thông điệp của Vivado: \emph{All user specified timing constraints are met}). Tần số tối đa được ước lượng từ độ dự trữ thời gian \cite{ug906}:
+\begin{equation}
+T_{min}=T_{clk}-\mathrm{WNS}=10{,}000-0{,}215=9{,}785\ \mathrm{ns},\qquad F_{\max}\approx\frac{1000}{T_{min}}\approx102{,}2\ \mathrm{MHz}.
+\label{eq:fmax}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả timing sau Implementation ở ràng buộc 100\,MHz (Zynq-7000 xc7z020clg484-1).}
+\label{tab:timing}
+\small
+\begin{tabular}{@{}l L{9cm}@{}}
+\toprule
+Chỉ tiêu & Giá trị \\ \midrule
+Chu kỳ ràng buộc $T_{clk}$ & 10,000\,ns (100\,MHz) \\
+Worst Negative Slack (WNS, setup) & $+0{,}215$\,ns; TNS $=0$ (0/3\,510 endpoint vi phạm) \\
+Worst Hold Slack (WHS) & $+0{,}069$\,ns; THS $=0$ (0/3\,510 endpoint vi phạm) \\
+Worst Pulse Width Slack (WPWS) & $+4{,}500$\,ns; TPWS $=0$ (0/1\,294 endpoint vi phạm) \\
+Chu kỳ tối thiểu ước lượng $T_{min}$ & 9,785\,ns \\
+Tần số tối đa ước lượng & $F_{\max}\approx102{,}2$\,MHz \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Đường tới hạn:} Đường có độ dự trữ nhỏ nhất đi từ thanh ghi \code{u_ctrl/r_dx_reg[0]} đến \code{u_ctrl/imax_reg[5]}, tức thuộc phần cắt biên. Đường gồm 13 mức logic (8 CARRY4, 1 LUT1, 1 LUT3, 1 LUT4, 1 LUT5, 1 LUT6) với độ trễ dữ liệu 9,426\,ns, trong đó 5,319\,ns (56,4\%) là dây nối; chuỗi CARRY4 tương ứng với các phép trừ và so sánh khi tính cận $i_{max}$.
+
+\paragraph{Quét chu kỳ ràng buộc:} Một lần đặt tuyến chỉ cho một điểm, nên thiết kế được chạy với ba chu kỳ ràng buộc (10,0; 9,5 và 9,0\,ns) và bốn chiến lược đặt tuyến (Bảng~\ref{tab:strategy}), tổng cộng 12 cấu hình (Bảng~\ref{tab:sweep}).
+
+\begin{table}[H]
+\centering
+\caption{Bốn chiến lược đặt tuyến trong \texttt{synth\_z020.tcl}.}
+\label{tab:strategy}
+\small
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Tên & \code{place_design} & \code{phys_opt_design} & \code{route_design} \\ \midrule
+default & Default & không chạy & Default \\
+explore & Explore & AggressiveExplore & AggressiveExplore \\
+timing & ExtraTimingOpt & AggressiveExplore & Explore \\
+spread & AltSpreadLogic\_high & AggressiveExplore & AggressiveExplore \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả quét 12 cấu hình: WNS (ns) và $1000/(T-\mathrm{WNS})$ (MHz). Mọi cấu hình đều đạt timing.}
+\label{tab:sweep}
+\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Chiến lược & $T=10{,}0$\,ns & $T=9{,}5$\,ns & $T=9{,}0$\,ns \\ \midrule
+default & $+$0,215 / 102,2 & $+$0,077 / 106,1 & $+$0,353 / 115,6 \\
+explore & $+$0,189 / 101,9 & $+$0,236 / 107,9 & $+$0,406 / 116,4 \\
+timing & $+$0,157 / 101,6 & $+$0,177 / 107,3 & $+$0,186 / 113,5 \\
+spread & $+$0,484 / 105,1 & $+$0,425 / 110,2 & $+$0,182 / 113,4 \\ \midrule
+Khoảng $F_{\max}$ ước lượng & 101,6--105,1 & 106,1--110,2 & 113,4--116,4 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Vì sao $F_{\max}$ ước lượng không đơn điệu theo ràng buộc:} Đặt tuyến là giải thuật heuristic được định hướng bởi ràng buộc thời gian. Chu kỳ ràng buộc là một \emph{đầu vào} của giải thuật, nên khi đổi nó, công cụ tạo ra một cách bố trí và đi dây khác, không phải cùng một mạch được đo lại. Khi đã thỏa ràng buộc, công cụ không còn lý do tối ưu tiếp, nên $1000/(T-\mathrm{WNS})$ ở ràng buộc lỏng chỉ phản ánh mức ``đủ đạt'' chứ không phải giới hạn của thiết kế: ở 10,0\,ns giá trị này là 101,6--105,1\,MHz, ở 9,0\,ns lên tới 113,4--116,4\,MHz. Phần dây nối chiếm hơn một nửa độ trễ của đường tới hạn (56,4\%), nên khác biệt về bố trí ảnh hưởng trực tiếp đến WNS. Vì vậy một ràng buộc chặt hơn có thể đạt trong khi một ràng buộc lỏng hơn lại không đạt, như đã gặp ở phiên bản thiết kế trước (không đạt ở 9,8 và 9,2\,ns nhưng đạt ở 9,5\,ns).
+
+\paragraph{Cách khắc phục:} Thứ nhất, về RTL, $S_{min}$ và $D_{min}$ được đăng ký ngay tại trạng thái MUL để cắt chuỗi ``cộng địa chỉ, cộng độ dài, so sánh'' (mục~\ref{sec:addrgen}), và dữ liệu đọc thanh ghi được đưa qua thanh ghi. Thứ hai, về phương pháp, $F_{\max}$ không còn lấy từ một lần chạy mà từ cả tập cấu hình: \emph{thiết kế đạt 111,1\,MHz (chu kỳ 9,0\,ns) ở cả bốn chiến lược}. Đây là mức được khẳng định trong báo cáo; giá trị cao nhất 116,4\,MHz chỉ thuộc một cấu hình. Các chu kỳ trung gian như 9,8 và 9,2\,ns không nằm trong lần quét này. Độ dự trữ hold ở mọi cấu hình đều dương (nhỏ nhất $+0{,}050$\,ns).
+
+\subsection{Phân tích công suất và nhiệt độ}
+\label{sec:power}
+
+Công suất được ước lượng sau Implementation ở 100\,MHz với hoạt động chuyển mạch lấy từ mô phỏng (tệp SAIF) \cite{ug907}. Testbench đại diện \code{tb/tb_power.sv} mô phỏng netlist sau triển khai: nạp ảnh ngẫu nhiên, rồi chạy sáu lệnh FILL, COPY, COLORKEY\_COPY, XOR, AND, NOT\_DST trên vùng $60\times40$, lặp 5 lần; giai đoạn nạp ảnh (khoảng 240\,\textmu s đầu) bị bỏ qua khi ghi SAIF. Kết quả (Bảng~\ref{tab:power}, Hình~\ref{fig:power}): tổng công suất 0,222\,W, gồm công suất tĩnh 0,109\,W (49\%) và công suất động 0,113\,W (51\%); nhiệt độ tiếp giáp 27,6\,$^\circ$C với $\theta_{JA}$ hiệu dụng 11,5\,$^\circ$C/W và nhiệt độ môi trường tối đa 82,4\,$^\circ$C.
+
+\begin{table}[H]
+\centering
+\caption{Phân bổ công suất sau Implementation (Vivado, 100\,MHz, hoạt động từ SAIF).}
+\label{tab:power}
+\small
+\begin{tabular}{@{}l r r@{}}
+\toprule
+Thành phần & Công suất (W) & Ghi chú \\ \midrule
+Block RAM & 0,093 & 48 khối RAMB36E1 \\
+I/O & 0,007 & 127 chân \\
+Clocks & 0,006 & 3 nút xung nhịp \\
+Signals & 0,005 & 3\,050 tín hiệu \\
+Slice Logic & 0,001 & 1\,761 LUT, 1\,193 FF \\
+DSP & 0,000 & 6 DSP48E1 \\ \midrule
+Công suất động & 0,113 & \\
+Công suất tĩnh & 0,109 & \\
+\textbf{Tổng} & \textbf{0,222} & \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.85\textwidth, height=5.6cm, bar width=14pt, ymin=0, ymax=110,
+  symbolic x coords={BRAM,I/O,Clocks,Signals,Logic,DSP}, xtick={BRAM,I/O,Clocks,Signals,Logic,DSP}, ylabel={Công suất động (mW)},
+  nodes near coords, nodes near coords style={font=\scriptsize}]
+\addplot[fill=orange!80] coordinates {(BRAM,93) (I/O,7) (Clocks,6) (Signals,5) (Logic,1) (DSP,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Phân bổ công suất động theo thành phần (Vivado, 100\,MHz, tải đại diện). Tổng công suất toàn chip 0,222\,W, trong đó công suất tĩnh 0,109\,W.}
+\label{fig:power}
+\end{figure}
+
+Có ba điều cần đọc kèm các con số này. Thứ nhất, khối BRAM chiếm khoảng 82\% công suất động ($0{,}093/0{,}113$) vì cả hai cổng của 48 khối được bật gần như mọi chu kỳ khi lõi bận; đây là chi phí trực tiếp của việc đặt framebuffer trên chip. Thứ hai, độ tin cậy do Vivado báo là \emph{High}, nhưng chỉ 78\% số net (3\,510 trên 4\,521) khớp với tệp SAIF; phần còn lại được công cụ ước lượng bằng hoạt động mặc định. Thứ ba, tải đại diện giữ lõi bận liên tục trong suốt đoạn được ghi, nên đây gần với công suất khi chạy liên tục; với tải thưa hơn công suất động sẽ nhỏ hơn. Các số liệu là ước lượng của công cụ, không phải đo trên mạch.
+
+\subsection{Tổng hợp thông lượng thực tế}
+
+Kết hợp CPP ở mục~\ref{sec:perf} với $f_{clk}=100$\,MHz (tần số đã được kiểm chứng) và 111,11\,MHz (đạt ở cả bốn chiến lược), Bảng~\ref{tab:tput} cho thông lượng từng nhóm phép toán.
+
+\begin{table}[H]
+\centering
+\caption{Thông lượng xử lý pixel tại 100\,MHz và tại 111,11\,MHz.}
+\label{tab:tput}
+\small
+\begin{tabular}{@{}L{5.6cm} c r r@{}}
+\toprule
+Nhóm phép toán & CPP đo & Mpixel/s @100\,MHz & Mpixel/s @111,11\,MHz \\ \midrule
+FILL, COPY, COLORKEY\_COPY, NOT\_SRC & 1,0033 & 99,67 & 110,74 \\
+ROP NOT\_DST, AND / OR / XOR & 2,0025 & 49,94 & 55,49 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{THẢO LUẬN}
+
+\subsection{So sánh với các công trình liên quan}
+\label{sec:compare}
+
+Đặt kết quả cạnh các số liệu đã công bố ở Bảng~\ref{tab:survey}, có thể thấy tác động của kiến trúc bộ nhớ lên CPP. Trong lõi của Ay và Doğan, thao tác tô màu tốn 200\,ns/pixel ở 100\,MHz (khoảng 20 chu kỳ/pixel) và thao tác dài nhất tốn 91 chu kỳ/pixel, do mỗi giao dịch đơn của bus PLB cần 17--19 chu kỳ \cite{ay2013}. Lõi của đồ án đạt 1,0033 chu kỳ/pixel cho FILL và COPY vì framebuffer nằm trong BRAM hai cổng trên chip. Tài liệu của hãng ST cũng nêu thông lượng một pixel mỗi chu kỳ cho bộ DMA2D \cite{st_dma2d}, phù hợp về bậc độ lớn với nhóm II $=1$ của đồ án.
+
+Cần nhấn mạnh rằng các so sánh này chỉ mang tính tham chiếu: nền tảng, bộ nhớ, tập chức năng (alpha, nhiều định dạng pixel) và phương pháp đo đều khác nhau, nên không thể kết luận một lõi ``nhanh hơn'' lõi khác. Điều có thể kết luận là: khi dữ liệu nằm trên chip và hai cổng nhớ được khai thác song song, chi phí trên mỗi pixel được quyết định bởi số giao dịch theo \eqref{eq:ii}, chứ không phải bởi giao thức bus. Chi phí đó đổi lại là dung lượng: một framebuffer $320\times240$ RGB565 đã chiếm 34\% BRAM của một chip cỡ trung, nên cách tiếp cận này không mở rộng được cho màn hình lớn mà không dùng bộ nhớ ngoài.
+
+\subsection{Phân tích đánh đổi kỹ thuật}
+
+\begin{enumerate}
+  \item \textbf{Chức năng đồ họa và băng thông bộ nhớ:} Các ROP phụ thuộc đích tăng số giao dịch từ 2 lên 3 trên mỗi pixel, đẩy $\IImin$ từ 1 lên 2 trên kiến trúc hai cổng. Đây là giới hạn vật lý chứ không phải lỗi thiết kế.
+  \item \textbf{Một khối BRAM chung hay hai bank riêng:} Lưu nguồn và đích trong cùng một khối True Dual-Port BRAM tiết kiệm BRAM nhưng buộc phải có logic hướng quét và kiểm tra chồng lấn, đồng thời giới hạn nhóm RMW ở 0,5 pixel/chu kỳ. Tách hai bank cho phép RMW đạt 1 pixel/chu kỳ nhưng tốn gấp đôi BRAM (96 khối với cách ghép hiện tại, khoảng 69\% tổng số 140 khối của chip), và lệnh COPY trong cùng một ảnh không còn tự nhiên vì nguồn và đích nằm ở hai bank khác nhau.
+  \item \textbf{Độ sâu ống dẫn và tần số:} Thanh ghi ngõ ra BRAM và việc tách phần thiết lập thành các trạng thái mỗi trạng thái một bước giữ đường tới hạn ở mức 9,4\,ns (13 mức logic) tại ràng buộc 100\,MHz và cho phép đạt 111,1\,MHz khi ràng buộc chặt hơn. Giá phải trả là 8 chu kỳ cố định mỗi lệnh (4 thiết lập, 3 xả ống dẫn, 1 DONE), nhỏ hơn 0,34\% với vùng 2\,400 pixel. Với mô hình CPP $=\mathrm{II}+8/N$, đây là đánh đổi rất rẻ.
+  \item \textbf{Phân công cổng cố định và bộ phân xử:} Cố định Port A (nguồn), Port B (đích) tránh bộ phân xử phức tạp và đường tổ hợp dài, đổi lại NOT\_DST chỉ đạt II $=2$. Vì NOT\_DST ít dùng hơn nhiều so với COPY và FILL, đánh đổi này hợp lý.
+  \item \textbf{Xử lý theo địa chỉ tuyến tính, từ chối khi khác stride:} Khi cùng stride, so sánh $D_{min}$ với $S_{min}$ là đủ để chọn hướng quét, kể cả khác base, mà không cần bộ đệm hàng. Khi khác stride, lõi từ chối nếu hai khoảng địa chỉ giao nhau; cách này có thể từ chối nhầm nên phần mềm cần biết.
+  \item \textbf{Lịch RMW bằng bộ đếm 2 bit:} Rất gọn nhưng gắn chặt với độ trễ đọc 2 chu kỳ của BRAM; nếu đổi cấu hình bộ nhớ phải thiết kế lại lịch. Assertion \code{a_rmw_no_portb_conflict} khóa giả định này.
+  \item \textbf{Đọc thanh ghi đồng bộ:} \code{rdata} được chốt bằng \code{rd_en}, cắt đường tổ hợp từ thanh ghi cấu hình ra chân và thuận tiện khi gắn vào AXI4-Lite; đổi lại thêm 32 FF và một chu kỳ trễ đọc.
+\end{enumerate}
+
+\subsection{Các mối đe dọa đến tính hợp lệ của kết quả}
+
+Để đánh giá đúng độ tin cậy, cần nêu những điểm có thể làm sai lệch kết luận:
+\begin{itemize}
+  \item \textbf{Golden model cùng tác giả:} Mô hình tham chiếu và RTL do cùng một người viết dựa trên cùng đặc tả; một hiểu lầm về ngữ nghĩa có thể xuất hiện ở cả hai nơi mà kiểm thử không phát hiện. Việc đối chiếu với các ROP và ngữ nghĩa của GDI \cite{msgdi} và ngữ nghĩa \code{memmove} \cite{iso9899} giảm nhưng không loại bỏ nguy cơ này.
+  \item \textbf{Độ phủ chồng lấn khác base còn mỏng:} Chỉ 14 kịch bản khác base thật sự dùng chung ô nhớ (3 directed, 11 ngẫu nhiên), và các bin coverage chồng lấn không đếm trường hợp này.
+  \item \textbf{Coverage tự cài đặt:} Các bin do chính tác giả định nghĩa; chúng đo những gì tác giả đã nghĩ tới chứ không đo được những gì chưa nghĩ tới.
+  \item \textbf{Cấu hình mô phỏng khác cấu hình tổng hợp:} Mô phỏng dùng \code{MEM_DEPTH}$=307\,200$ còn tổng hợp dùng 76\,800; RTL lõi giống nhau nhưng module BRAM được tham số hóa khác nhau, và kết quả timing, tài nguyên và công suất thuộc về cấu hình sau.
+  \item \textbf{Tần số tối đa:} Mức 111,1\,MHz dựa trên một phiên bản công cụ, một chip và ba chu kỳ ràng buộc; các cổng vào/ra không có ràng buộc trễ.
+  \item \textbf{Công suất:} Tải đại diện do tác giả chọn, chỉ 78\% net khớp SAIF, và không có đo trên mạch.
+  \item \textbf{Chèn lỗi chỉ thử sáu lỗi:} Sáu lỗi đại diện cho sáu phần của thiết kế, mỗi phần một lỗi; chúng không phải phép đo đầy đủ độ nhạy của bộ kiểm thử (mục~\ref{sec:mutation}).
+\end{itemize}
+
+\subsection{Các hạn chế hiện tại}
+\label{sec:limits}
+
+\begin{itemize}
+  \item Chồng lấn giữa hai vùng đệm khác stride (hoặc có hàng gối lên nhau) không được xử lý mà chỉ bị từ chối. Kiểm tra khoảng địa chỉ là bao lồi nên có thể từ chối cả những lệnh mà hai hình chữ nhật không thật sự chia sẻ ô nhớ (dương tính giả, mục~\ref{sec:ovl_diff}).
+  \item Pixel khớp Color Key vẫn chiếm một khe thời gian, nên Color Key không rút ngắn thời gian chạy.
+  \item NOT\_DST có II $=2$ do phân công cổng cố định, dù giới hạn lý thuyết là 1.
+  \item Timing chỉ phản ánh các đường bên trong lõi; chưa phân tích với ràng buộc trễ vào/ra (mục~\ref{sec:timing}).
+  \item Hệ đo coverage không dùng \code{covergroup}, nên không có báo cáo coverage do simulator sinh ra.
+  \item Phần cứng không kiểm tra tiền điều kiện về stride: chứng minh ở mục~\ref{sec:scandir} cần mọi cột được truy cập nhỏ hơn stride (điều kiện đủ là $S\ge W_{FB}$); việc này thuộc trách nhiệm của phần mềm điều khiển.
+  \item Giao tiếp chỉ gồm bus thanh ghi đơn giản và cổng host trực tiếp; chưa có AXI4-Lite hay AXI4 burst và chưa tích hợp với bộ xử lý ARM của Zynq.
+  \item Chưa triển khai trên bo mạch thực và chưa xuất hình ra màn hình.
+\end{itemize}

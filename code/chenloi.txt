@@ -1,0 +1,51 @@
+=== Loi 1 (bo cat bien) ===
+Error: [SVA] ghi ngoai framebuffer x=-2 y=14
+Error: [SVA] ghi ngoai framebuffer x=-3 y=14
+Error: [SVA] ghi ngoai framebuffer x=-4 y=14
+Error: [SVA] ghi ngoai framebuffer x=-5 y=14
+Error: [SVA] ghi ngoai framebuffer x=14 y=13
+Error: [SVA] ghi ngoai framebuffer x=-2 y=13
+TESTS: 433  PASS: 202  FAIL: 231  SVA violations: 1482658
+=== Loi 2 (bo chan ghi khi trung color key) ===
+Error: [SVA] ghi destination khi color key match
+Error: [SVA] pixel skip van ghi
+Error: [SVA] ghi destination khi color key match
+Error: [SVA] pixel skip van ghi
+Error: [SVA] ghi destination khi color key match
+Error: [SVA] pixel skip van ghi
+TESTS: 433  PASS: 369  FAIL: 64  SVA violations: 39836
+=== Loi 3 (luon quet thuan) ===
+[FAIL] t0029 ovl_copy_h_dst_after: 540 o nho sai, dau tien @2576 (RTL=c58a, ky vong=45ef)
+[FAIL] t0031 ovl_copy_v_dst_after: 480 o nho sai, dau tien @5130 (RTL=5370, ky vong=d39f)
+[FAIL] t0033 ovl_copy_2d_pp: 400 o nho sai, dau tien @5140 (RTL=e157, ky vong=7ac9)
+[FAIL] t0036 ovl_copy_2d_mp: 400 o nho sai, dau tien @5125 (RTL=f5e1, ky vong=5f75)
+[FAIL] t0037 ovl_xor_2d: 400 o nho sai, dau tien @5140 (RTL=a75f, ky vong=2c56)
+[FAIL] t0038 ovl_ck_h: skip=29 ky vong 143
+TESTS: 433  PASS: 402  FAIL: 31  SVA violations: 1892
+=== Loi 4 (ong dan: sai dia chi ghi o tang S2) ===
+[FAIL] t0001 copy_multi: 152 o nho sai, dau tien @6431 (RTL=1f7b, ky vong=0221)
+[FAIL] t0002 copy_diff_stride: 299 o nho sai, dau tien @154935 (RTL=249e, ky vong=0f3c)
+[FAIL] t0003 copy_stride_2w: 76798 o nho sai, dau tien @153600 (RTL=f08c, ky vong=3dd2)
+[FAIL] t0004 fill: 1 o nho sai, dau tien @1925 (RTL=a4f0, ky vong=abcd)
+[FAIL] t0007 ck_no_match: 199 o nho sai, dau tien @154885 (RTL=3214, ky vong=2434)
+[FAIL] t0008 ck_mixed: 190 o nho sai, dau tien @154884 (RTL=f800, ky vong=c5bb)
+TESTS: 433  PASS: 144  FAIL: 289  SVA violations: 0
+=== Loi 5 (bo dem: CNT_CYCLE bo qua chu ky stall) ===
+[FAIL] t0010 rop_AND: cycle=99 ky vong 189
+[FAIL] t0011 rop_OR: cycle=99 ky vong 189
+[FAIL] t0012 rop_XOR: cycle=99 ky vong 189
+[FAIL] t0014 rop_NOT_DST: cycle=99 ky vong 189
+[FAIL] t0018 rop_xor_ck: cycle=264 ky vong 518
+[FAIL] t0019 rop_and_ck_allmatch: cycle=72 ky vong 134
+TESTS: 433  PASS: 353  FAIL: 80  SVA violations: 0
+=== Loi 6 (FSM: ket thuc khi ong dan chua rong) ===
+Error: [SVA] DONE som: pix_cnt=0 total=1
+[FAIL] t0000 copy_1x1: pixel=0 ky vong 1
+[FAIL] t0000 copy_1x1: dst_wr=0 ky vong 1
+[FAIL] t0000 copy_1x1: 1 o nho sai, dau tien @3530 (RTL=d67b, ky vong=43e6)
+Error: [SVA] DONE som: pix_cnt=152 total=153
+[FAIL] t0001 copy_multi: cycle=159 ky vong 160
+TESTS: 433  PASS: 124  FAIL: 309  SVA violations: 309
+=== Ban sach sau khoi phuc ===
+TESTS: 433  PASS: 433  FAIL: 0  SVA violations: 0
+ALL TESTS PASSED

@@ -1,0 +1,471 @@
+#-----------------------------------------------------------
+# xsim v2026.1 (64-bit)
+# SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
+# IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+# SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+# Start of session at: Tue Dec 22 13:36:25 2026
+# Process ID         : 8416
+# Current directory  : C:/Users/ngoth/Documents/Doan2/newcode
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/sim_snap/xsim_script.tcl}
+# Log file           : C:/Users/ngoth/Documents/Doan2/newcode/xsim.log
+# Journal file       : C:/Users/ngoth/Documents/Doan2/newcode\xsim.jou
+# Running On         : ToanPC
+# Platform           : Windows 11
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen 7 8745H with Radeon 780M Graphics
+# CPU Frequency      : 3793 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 16438 MB
+# Swap memory        : 10737 MB
+# Total Virtual      : 27175 MB
+# Available Virtual  : 16897 MB
+#-----------------------------------------------------------
+source xsim.dir/sim_snap/xsim_script.tcl
+# xsim {sim_snap} -testplusarg DIR=tests -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+[PASS] host port write/read
+WARNING: file tests/t0000/init.hex could not be opened
+WARNING: file tests/t0001/init.hex could not be opened
+[FAIL] t0001 copy_multi: 152 o nho sai, dau tien @6431 (RTL=1f7b, ky vong=0221)
+WARNING: file tests/t0002/init.hex could not be opened
+[FAIL] t0002 copy_diff_stride: 299 o nho sai, dau tien @154935 (RTL=249e, ky vong=0f3c)
+WARNING: file tests/t0003/init.hex could not be opened
+[FAIL] t0003 copy_stride_2w: 76798 o nho sai, dau tien @153600 (RTL=f08c, ky vong=3dd2)
+WARNING: file tests/t0004/init.hex could not be opened
+[FAIL] t0004 fill: 1 o nho sai, dau tien @1925 (RTL=a4f0, ky vong=abcd)
+WARNING: file tests/t0005/init.hex could not be opened
+WARNING: file tests/t0006/init.hex could not be opened
+WARNING: file tests/t0007/init.hex could not be opened
+[FAIL] t0007 ck_no_match: 199 o nho sai, dau tien @154885 (RTL=3214, ky vong=2434)
+[FAIL] t0008 ck_mixed: 190 o nho sai, dau tien @154884 (RTL=f800, ky vong=c5bb)
+WARNING: file tests/t0009/init.hex could not be opened
+[FAIL] t0009 rop_COPY: 90 o nho sai, dau tien @6431 (RTL=b14c, ky vong=a841)
+WARNING: file tests/t0010/init.hex could not be opened
+[FAIL] t0010 rop_AND: 91 o nho sai, dau tien @6430 (RTL=0800, ky vong=4ac6)
+WARNING: file tests/t0011/init.hex could not be opened
+[FAIL] t0011 rop_OR: 91 o nho sai, dau tien @6430 (RTL=fdff, ky vong=cfce)
+WARNING: file tests/t0012/init.hex could not be opened
+[FAIL] t0012 rop_XOR: 91 o nho sai, dau tien @6430 (RTL=2463, ky vong=71e2)
+WARNING: file tests/t0013/init.hex could not be opened
+[FAIL] t0013 rop_NOT_SRC: 90 o nho sai, dau tien @6431 (RTL=9f8f, ky vong=c52a)
+WARNING: file tests/t0014/init.hex could not be opened
+[FAIL] t0014 rop_NOT_DST: 91 o nho sai, dau tien @6430 (RTL=26c1, ky vong=d93e)
+WARNING: file tests/t0015/init.hex could not be opened
+[FAIL] t0015 rop_CLEAR: 1 o nho sai, dau tien @6430 (RTL=997e, ky vong=0000)
+WARNING: file tests/t0016/init.hex could not be opened
+[FAIL] t0016 rop_SET: 1 o nho sai, dau tien @6430 (RTL=0c3b, ky vong=ffff)
+WARNING: file tests/t0017/init.hex could not be opened
+WARNING: file tests/t0018/init.hex could not be opened
+[FAIL] t0018 rop_xor_ck: 181 o nho sai, dau tien @153601 (RTL=0000, ky vong=0003)
+WARNING: file tests/t0019/init.hex could not be opened
+WARNING: file tests/t0020/init.hex could not be opened
+[FAIL] t0020 clip_left: 149 o nho sai, dau tien @155201 (RTL=729b, ky vong=e544)
+WARNING: file tests/t0021/init.hex could not be opened
+[FAIL] t0021 clip_right: 39 o nho sai, dau tien @155517 (RTL=bd5a, ky vong=e78a)
+WARNING: file tests/t0022/init.hex could not be opened
+[FAIL] t0022 clip_top: 69 o nho sai, dau tien @153606 (RTL=4550, ky vong=bb1c)
+WARNING: file tests/t0023/init.hex could not be opened
+[FAIL] t0023 clip_bottom: 19 o nho sai, dau tien @229766 (RTL=1bec, ky vong=15fb)
+WARNING: file tests/t0024/init.hex could not be opened
+[FAIL] t0024 clip_src_left: 47 o nho sai, dau tien @155215 (RTL=cb35, ky vong=2d33)
+WARNING: file tests/t0025/init.hex could not be opened
+[FAIL] t0025 clip_src_bottom: 35 o nho sai, dau tien @155211 (RTL=c022, ky vong=2099)
+WARNING: file tests/t0026/init.hex could not be opened
+[FAIL] t0026 clip_fill_all4: 1 o nho sai, dau tien @153600 (RTL=9e49, ky vong=5555)
+WARNING: file tests/t0027/init.hex could not be opened
+[FAIL] t0027 clip_bigger_than_fb: 76799 o nho sai, dau tien @153601 (RTL=d910, ky vong=72dc)
+WARNING: file tests/t0028/init.hex could not be opened
+WARNING: file tests/t0029/init.hex could not be opened
+[FAIL] t0029 ovl_copy_h_dst_after: 599 o nho sai, dau tien @2574 (RTL=694d, ky vong=8ebc)
+WARNING: file tests/t0030/init.hex could not be opened
+[FAIL] t0030 ovl_copy_h_dst_before: 599 o nho sai, dau tien @2567 (RTL=ba9d, ky vong=0c7d)
+WARNING: file tests/t0031/init.hex could not be opened
+[FAIL] t0031 ovl_copy_v_dst_after: 599 o nho sai, dau tien @3851 (RTL=a642, ky vong=c96e)
+WARNING: file tests/t0032/init.hex could not be opened
+[FAIL] t0032 ovl_copy_v_dst_before: 599 o nho sai, dau tien @1290 (RTL=928b, ky vong=9a63)
+WARNING: file tests/t0033/init.hex could not be opened
+[FAIL] t0033 ovl_copy_2d_pp: 599 o nho sai, dau tien @3856 (RTL=e337, ky vong=0420)
+WARNING: file tests/t0034/init.hex could not be opened
+[FAIL] t0034 ovl_copy_2d_mm: 599 o nho sai, dau tien @1285 (RTL=fc3b, ky vong=284a)
+WARNING: file tests/t0035/init.hex could not be opened
+[FAIL] t0035 ovl_copy_2d_pm: 599 o nho sai, dau tien @1295 (RTL=e2ef, ky vong=6f3d)
+WARNING: file tests/t0036/init.hex could not be opened
+[FAIL] t0036 ovl_copy_2d_mp: 599 o nho sai, dau tien @3846 (RTL=3ea7, ky vong=5c2b)
+WARNING: file tests/t0037/init.hex could not be opened
+[FAIL] t0037 ovl_xor_2d: 599 o nho sai, dau tien @3856 (RTL=1da9, ky vong=f1de)
+WARNING: file tests/t0038/init.hex could not be opened
+[FAIL] t0038 ovl_ck_h: 403 o nho sai, dau tien @2573 (RTL=0003, ky vong=0002)
+WARNING: file tests/t0039/init.hex could not be opened
+[FAIL] t0039 ovl_same_place: 598 o nho sai, dau tien @2571 (RTL=18f0, ky vong=eee8)
+WARNING: file tests/t0040/init.hex could not be opened
+WARNING: file tests/t0041/init.hex could not be opened
+WARNING: file tests/t0042/init.hex could not be opened
+[FAIL] t0042 start_while_busy: 1 o nho sai, dau tien @1605 (RTL=87fb, ky vong=7777)
+WARNING: file tests/t0043/init.hex could not be opened
+[FAIL] t0043 perf_fill: 1 o nho sai, dau tien @153600 (RTL=065c, ky vong=1111)
+WARNING: file tests/t0044/init.hex could not be opened
+[FAIL] t0044 perf_copy: 2398 o nho sai, dau tien @153601 (RTL=717a, ky vong=7120)
+WARNING: file tests/t0045/init.hex could not be opened
+[FAIL] t0045 perf_ck50: 591 o nho sai, dau tien @153614 (RTL=0000, ky vong=0001)
+WARNING: file tests/t0046/init.hex could not be opened
+[FAIL] t0046 perf_not_src: 2398 o nho sai, dau tien @153601 (RTL=8e85, ky vong=8edf)
+WARNING: file tests/t0047/init.hex could not be opened
+[FAIL] t0047 perf_not_dst: 2399 o nho sai, dau tien @153600 (RTL=065c, ky vong=f9a3)
+WARNING: file tests/t0048/init.hex could not be opened
+[FAIL] t0048 perf_and: 2394 o nho sai, dau tien @153601 (RTL=212a, ky vong=1120)
+WARNING: file tests/t0049/init.hex could not be opened
+[FAIL] t0049 perf_or: 2397 o nho sai, dau tien @153601 (RTL=737a, ky vong=ffb1)
+WARNING: file tests/t0050/init.hex could not be opened
+[FAIL] t0050 perf_xor: 2399 o nho sai, dau tien @153601 (RTL=5250, ky vong=ee91)
+[FAIL] t0051 random_0000: 1441 o nho sai, dau tien @169646 (RTL=167c, ky vong=ee5e)
+[FAIL] t0052 random_0001: 671 o nho sai, dau tien @45526 (RTL=00b1, ky vong=ff4e)
+[FAIL] t0053 random_0002: 1 o nho sai, dau tien @10824 (RTL=0002, ky vong=bb32)
+[FAIL] t0054 random_0003: 1 o nho sai, dau tien @61919 (RTL=0000, ky vong=fd5f)
+[FAIL] t0056 random_0005: 1699 o nho sai, dau tien @247155 (RTL=7c0f, ky vong=93f0)
+[FAIL] t0057 random_0006: 3558 o nho sai, dau tien @237609 (RTL=0000, ky vong=ffff)
+[FAIL] t0058 random_0007: 1573 o nho sai, dau tien @197521 (RTL=0001, ky vong=0000)
+[FAIL] t0060 random_0009: 269 o nho sai, dau tien @21157 (RTL=bfd8, ky vong=f947)
+[FAIL] t0062 random_0011: 1 o nho sai, dau tien @212035 (RTL=0001, ky vong=0000)
+[FAIL] t0063 random_0012: 1 o nho sai, dau tien @241821 (RTL=0000, ky vong=45ad)
+[FAIL] t0064 random_0013: 1 o nho sai, dau tien @295 (RTL=0001, ky vong=2732)
+[FAIL] t0065 random_0014: 6282 o nho sai, dau tien @239641 (RTL=7b93, ky vong=8d8f)
+[FAIL] t0069 random_0018: 1127 o nho sai, dau tien @19938 (RTL=ff85, ky vong=ff36)
+[FAIL] t0071 random_0020: 1490 o nho sai, dau tien @196200 (RTL=0003, ky vong=0001)
+[FAIL] t0073 random_0022: 203 o nho sai, dau tien @75660 (RTL=3105, ky vong=cefa)
+[FAIL] t0074 random_0023: 1099 o nho sai, dau tien @34071 (RTL=322c, ky vong=581c)
+[FAIL] t0075 random_0024: 1 o nho sai, dau tien @44 (RTL=0003, ky vong=a9a5)
+[FAIL] t0076 random_0025: 6005 o nho sai, dau tien @47360 (RTL=0000, ky vong=0003)
+[FAIL] t0077 random_0026: 1535 o nho sai, dau tien @77104 (RTL=7373, ky vong=f7c4)
+[FAIL] t0078 random_0027: 2282 o nho sai, dau tien @57509 (RTL=fffc, ky vong=fffe)
+[FAIL] t0079 random_0028: 65 o nho sai, dau tien @33457 (RTL=00bc, ky vong=ffe2)
+[FAIL] t0080 random_0029: 1 o nho sai, dau tien @1984 (RTL=009a, ky vong=ffff)
+[FAIL] t0085 random_0034: 79 o nho sai, dau tien @17303 (RTL=005a, ky vong=004a)
+[FAIL] t0087 random_0036: 2109 o nho sai, dau tien @186132 (RTL=0001, ky vong=0003)
+[FAIL] t0088 random_0037: 48 o nho sai, dau tien @19945 (RTL=0001, ky vong=fffe)
+[FAIL] t0089 random_0038: 2830 o nho sai, dau tien @70892 (RTL=f75b, ky vong=3be6)
+[FAIL] t0096 random_0045: 55 o nho sai, dau tien @130804 (RTL=0000, ky vong=0002)
+[FAIL] t0097 random_0046: 2877 o nho sai, dau tien @238478 (RTL=0001, ky vong=0000)
+[FAIL] t0098 random_0047: 232 o nho sai, dau tien @152960 (RTL=0071, ky vong=ff8e)
+[FAIL] t0101 random_0050: 1 o nho sai, dau tien @154108 (RTL=0000, ky vong=75ba)
+[FAIL] t0102 random_0051: 4982 o nho sai, dau tien @218681 (RTL=ba8d, ky vong=9805)
+[FAIL] t0103 random_0052: 3 o nho sai, dau tien @195735 (RTL=0000, ky vong=0001)
+[FAIL] t0106 random_0055: 1 o nho sai, dau tien @29724 (RTL=f6b0, ky vong=ea73)
+[FAIL] t0107 random_0056: 1916 o nho sai, dau tien @236391 (RTL=0002, ky vong=fffd)
+[FAIL] t0110 random_0059: 3099 o nho sai, dau tien @197650 (RTL=0002, ky vong=0000)
+[FAIL] t0111 random_0060: 2524 o nho sai, dau tien @188661 (RTL=00c0, ky vong=0043)
+[FAIL] t0115 random_0064: 1029 o nho sai, dau tien @280021 (RTL=00a7, ky vong=0039)
+[FAIL] t0121 random_0070: 1 o nho sai, dau tien @47892 (RTL=00a9, ky vong=181f)
+[FAIL] t0124 random_0073: 495 o nho sai, dau tien @265311 (RTL=8e0b, ky vong=b66f)
+[FAIL] t0126 random_0075: 2262 o nho sai, dau tien @165540 (RTL=6ec7, ky vong=eaa3)
+[FAIL] t0128 random_0077: 1 o nho sai, dau tien @47930 (RTL=36fe, ky vong=905d)
+[FAIL] t0131 random_0080: 184 o nho sai, dau tien @180452 (RTL=0002, ky vong=0000)
+[FAIL] t0133 random_0082: 251 o nho sai, dau tien @16345 (RTL=92e4, ky vong=e7a3)
+[FAIL] t0135 random_0084: 1 o nho sai, dau tien @34811 (RTL=0001, ky vong=e993)
+[FAIL] t0136 random_0085: 31003 o nho sai, dau tien @196007 (RTL=0068, ky vong=ffe0)
+[FAIL] t0137 random_0086: 352 o nho sai, dau tien @36408 (RTL=0003, ky vong=fffc)
+[FAIL] t0139 random_0088: 23 o nho sai, dau tien @290686 (RTL=00ba, ky vong=0004)
+[FAIL] t0140 random_0089: 1 o nho sai, dau tien @66692 (RTL=0001, ky vong=b9d4)
+[FAIL] t0141 random_0090: 98 o nho sai, dau tien @12318 (RTL=5496, ky vong=14a5)
+[FAIL] t0142 random_0091: 1028 o nho sai, dau tien @66226 (RTL=00fe, ky vong=007a)
+[FAIL] t0143 random_0092: 3721 o nho sai, dau tien @225019 (RTL=0095, ky vong=00c8)
+[FAIL] t0144 random_0093: 1553 o nho sai, dau tien @193606 (RTL=58d9, ky vong=0552)
+[FAIL] t0145 random_0094: 1 o nho sai, dau tien @24646 (RTL=0001, ky vong=ffff)
+[FAIL] t0146 random_0095: 3277 o nho sai, dau tien @175926 (RTL=fb76, ky vong=0489)
+[FAIL] t0149 random_0098: 1 o nho sai, dau tien @222078 (RTL=0001, ky vong=ffff)
+[FAIL] t0150 random_0099: 1 o nho sai, dau tien @77373 (RTL=03db, ky vong=0000)
+[FAIL] t0151 random_0100: 252 o nho sai, dau tien @196 (RTL=0000, ky vong=0001)
+[FAIL] t0153 random_0102: 1 o nho sai, dau tien @29496 (RTL=006e, ky vong=ffff)
+[FAIL] t0154 random_0103: 434 o nho sai, dau tien @14339 (RTL=0000, ky vong=0003)
+[FAIL] t0156 random_0105: 18220 o nho sai, dau tien @165 (RTL=00c8, ky vong=00e1)
+[FAIL] t0157 random_0106: 1975 o nho sai, dau tien @163877 (RTL=0083, ky vong=00f7)
+[FAIL] t0158 random_0107: 74 o nho sai, dau tien @24321 (RTL=0001, ky vong=0000)
+[FAIL] t0163 random_0112: 67 o nho sai, dau tien @184643 (RTL=0001, ky vong=0003)
+[FAIL] t0164 random_0113: 2925 o nho sai, dau tien @219546 (RTL=471e, ky vong=82c7)
+[FAIL] t0167 random_0116: 1 o nho sai, dau tien @243944 (RTL=0021, ky vong=d01b)
+[FAIL] t0169 random_0118: 8657 o nho sai, dau tien @54452 (RTL=7710, ky vong=5abd)
+[FAIL] t0173 random_0122: 28 o nho sai, dau tien @57436 (RTL=8ab7, ky vong=4b26)
+[FAIL] t0176 random_0125: 1 o nho sai, dau tien @32158 (RTL=0000, ky vong=d85d)
+[FAIL] t0177 random_0126: 4185 o nho sai, dau tien @154314 (RTL=a527, ky vong=5ad8)
+[FAIL] t0179 random_0128: 2759 o nho sai, dau tien @54401 (RTL=c0ee, ky vong=1235)
+[FAIL] t0181 random_0130: 140 o nho sai, dau tien @174733 (RTL=a8ef, ky vong=225a)
+[FAIL] t0182 random_0131: 10546 o nho sai, dau tien @31384 (RTL=0003, ky vong=0002)
+[FAIL] t0183 random_0132: 1 o nho sai, dau tien @267461 (RTL=0000, ky vong=ffff)
+[FAIL] t0185 random_0134: 1775 o nho sai, dau tien @73691 (RTL=fc48, ky vong=72ba)
+[FAIL] t0187 random_0136: 1 o nho sai, dau tien @10560 (RTL=7314, ky vong=eaa3)
+[FAIL] t0188 random_0137: 278 o nho sai, dau tien @46646 (RTL=0038, ky vong=0868)
+[FAIL] t0189 random_0138: 1 o nho sai, dau tien @94312 (RTL=0000, ky vong=ffff)
+[FAIL] t0191 random_0140: 366 o nho sai, dau tien @71696 (RTL=ffff, ky vong=0000)
+[FAIL] t0192 random_0141: 1 o nho sai, dau tien @191181 (RTL=00c9, ky vong=36d3)
+[FAIL] t0193 random_0142: 4980 o nho sai, dau tien @41347 (RTL=004e, ky vong=ffb1)
+[FAIL] t0196 random_0145: 4210 o nho sai, dau tien @44699 (RTL=0001, ky vong=0000)
+[FAIL] t0198 random_0147: 803 o nho sai, dau tien @58813 (RTL=ab6f, ky vong=b481)
+[FAIL] t0200 random_0149: 992 o nho sai, dau tien @59648 (RTL=0002, ky vong=0003)
+[FAIL] t0201 random_0150: 545 o nho sai, dau tien @193873 (RTL=7d90, ky vong=ec1c)
+[FAIL] t0202 random_0151: 683 o nho sai, dau tien @69623 (RTL=0121, ky vong=4010)
+[FAIL] t0203 random_0152: 5323 o nho sai, dau tien @37269 (RTL=527b, ky vong=8f17)
+[FAIL] t0204 random_0153: 1 o nho sai, dau tien @30232 (RTL=0001, ky vong=c0d2)
+[FAIL] t0205 random_0154: 16165 o nho sai, dau tien @4447 (RTL=27b2, ky vong=4943)
+[FAIL] t0206 random_0155: 67 o nho sai, dau tien @33464 (RTL=694f, ky vong=7bcf)
+[FAIL] t0207 random_0156: 89 o nho sai, dau tien @175200 (RTL=007d, ky vong=ff86)
+[FAIL] t0209 random_0158: 314 o nho sai, dau tien @64403 (RTL=6ccd, ky vong=fe0a)
+[FAIL] t0211 random_0160: 1 o nho sai, dau tien @94 (RTL=00c1, ky vong=5c33)
+[FAIL] t0212 random_0161: 1 o nho sai, dau tien @23643 (RTL=00c7, ky vong=32fe)
+[FAIL] t0214 random_0163: 1945 o nho sai, dau tien @69440 (RTL=0029, ky vong=ffd6)
+[FAIL] t0215 random_0164: 545 o nho sai, dau tien @231477 (RTL=007c, ky vong=00fd)
+[FAIL] t0216 random_0165: 1 o nho sai, dau tien @84 (RTL=0002, ky vong=4f8a)
+[FAIL] t0217 random_0166: 428 o nho sai, dau tien @10232 (RTL=0002, ky vong=0001)
+[FAIL] t0218 random_0167: 4318 o nho sai, dau tien @60913 (RTL=0000, ky vong=fffc)
+[FAIL] t0220 random_0169: 1 o nho sai, dau tien @222766 (RTL=e490, ky vong=ffff)
+[FAIL] t0221 random_0170: 4723 o nho sai, dau tien @25948 (RTL=002c, ky vong=ff7f)
+[FAIL] t0222 random_0171: 9182 o nho sai, dau tien @153972 (RTL=d861, ky vong=fe63)
+[FAIL] t0223 random_0172: 282 o nho sai, dau tien @208520 (RTL=0002, ky vong=0000)
+[FAIL] t0224 random_0173: 5849 o nho sai, dau tien @188158 (RTL=1c9c, ky vong=abe1)
+[FAIL] t0225 random_0174: 2231 o nho sai, dau tien @73397 (RTL=faf7, ky vong=bf93)
+[FAIL] t0226 random_0175: 1 o nho sai, dau tien @51275 (RTL=92a4, ky vong=cc63)
+[FAIL] t0227 random_0176: 1 o nho sai, dau tien @254839 (RTL=0045, ky vong=4181)
+[FAIL] t0228 random_0177: 1 o nho sai, dau tien @30641 (RTL=00db, ky vong=177a)
+[FAIL] t0229 random_0178: 588 o nho sai, dau tien @63344 (RTL=0002, ky vong=0003)
+[FAIL] t0234 random_0183: 1 o nho sai, dau tien @24179 (RTL=0039, ky vong=30b3)
+[FAIL] t0235 random_0184: 1 o nho sai, dau tien @201290 (RTL=0000, ky vong=5b66)
+[FAIL] t0238 random_0187: 1 o nho sai, dau tien @28254 (RTL=0000, ky vong=901f)
+[FAIL] t0240 random_0189: 3919 o nho sai, dau tien @44121 (RTL=0fd6, ky vong=ebb0)
+[FAIL] t0243 random_0192: 1 o nho sai, dau tien @226443 (RTL=0001, ky vong=7016)
+[FAIL] t0245 random_0194: 543 o nho sai, dau tien @51000 (RTL=0004, ky vong=00de)
+[FAIL] t0247 random_0196: 9708 o nho sai, dau tien @155332 (RTL=9912, ky vong=ce03)
+[FAIL] t0248 random_0197: 1 o nho sai, dau tien @156868 (RTL=7b91, ky vong=0000)
+[FAIL] t0251 random_0200: 1589 o nho sai, dau tien @209860 (RTL=008e, ky vong=0053)
+[FAIL] t0252 random_0201: 12739 o nho sai, dau tien @170287 (RTL=1e53, ky vong=d26e)
+[FAIL] t0254 random_0203: 1 o nho sai, dau tien @0 (RTL=b455, ky vong=a91d)
+[FAIL] t0255 random_0204: 25 o nho sai, dau tien @26141 (RTL=000e, ky vong=00ab)
+[FAIL] t0260 random_0209: 1 o nho sai, dau tien @77321 (RTL=e436, ky vong=566b)
+[FAIL] t0265 random_0214: 1 o nho sai, dau tien @74193 (RTL=b1af, ky vong=596b)
+[FAIL] t0266 random_0215: 1814 o nho sai, dau tien @224619 (RTL=0000, ky vong=0003)
+[FAIL] t0267 random_0216: 23 o nho sai, dau tien @189030 (RTL=0003, ky vong=0001)
+[FAIL] t0269 random_0218: 1364 o nho sai, dau tien @227559 (RTL=002b, ky vong=004b)
+[FAIL] t0271 random_0220: 780 o nho sai, dau tien @6484 (RTL=d64f, ky vong=5e53)
+[FAIL] t0273 random_0222: 138 o nho sai, dau tien @162114 (RTL=0058, ky vong=00fc)
+[FAIL] t0277 random_0226: 8509 o nho sai, dau tien @35424 (RTL=4b09, ky vong=3352)
+[FAIL] t0279 random_0228: 3871 o nho sai, dau tien @52998 (RTL=cf37, ky vong=30c8)
+[FAIL] t0280 random_0229: 19689 o nho sai, dau tien @161469 (RTL=0e5a, ky vong=35df)
+[FAIL] t0282 random_0231: 186 o nho sai, dau tien @17234 (RTL=aeb9, ky vong=6508)
+[FAIL] t0283 random_0232: 4324 o nho sai, dau tien @6678 (RTL=55a3, ky vong=aa5c)
+[FAIL] t0284 random_0233: 112 o nho sai, dau tien @175183 (RTL=0001, ky vong=0000)
+[FAIL] t0285 random_0234: 89 o nho sai, dau tien @66084 (RTL=888f, ky vong=53f6)
+[FAIL] t0287 random_0236: 1043 o nho sai, dau tien @217190 (RTL=0000, ky vong=0001)
+[FAIL] t0288 random_0237: 1 o nho sai, dau tien @203614 (RTL=0061, ky vong=ed43)
+[FAIL] t0290 random_0239: 549 o nho sai, dau tien @186180 (RTL=169b, ky vong=0090)
+[FAIL] t0292 random_0241: 3936 o nho sai, dau tien @257067 (RTL=6bd4, ky vong=0479)
+[FAIL] t0293 random_0242: 69 o nho sai, dau tien @186681 (RTL=0001, ky vong=0000)
+[FAIL] t0294 random_0243: 1 o nho sai, dau tien @87906 (RTL=0004, ky vong=0000)
+[FAIL] t0295 random_0244: 696 o nho sai, dau tien @34108 (RTL=c74b, ky vong=93ef)
+[FAIL] t0297 random_0246: 20438 o nho sai, dau tien @22560 (RTL=00dc, ky vong=ff23)
+[FAIL] t0302 random_0251: 4487 o nho sai, dau tien @153728 (RTL=0000, ky vong=fffc)
+[FAIL] t0303 random_0252: 2591 o nho sai, dau tien @169256 (RTL=0ccd, ky vong=6960)
+[FAIL] t0304 random_0253: 2015 o nho sai, dau tien @68401 (RTL=415c, ky vong=18d1)
+[FAIL] t0306 random_0255: 18811 o nho sai, dau tien @12494 (RTL=0000, ky vong=ffff)
+[FAIL] t0307 random_0256: 1 o nho sai, dau tien @42056 (RTL=853c, ky vong=0000)
+[FAIL] t0308 random_0257: 488 o nho sai, dau tien @25048 (RTL=0000, ky vong=0001)
+[FAIL] t0311 random_0260: 599 o nho sai, dau tien @153895 (RTL=ca4a, ky vong=cb4f)
+[FAIL] t0314 random_0263: 5690 o nho sai, dau tien @154946 (RTL=ea92, ky vong=4812)
+[FAIL] t0315 random_0264: 11043 o nho sai, dau tien @36572 (RTL=00d2, ky vong=ff2d)
+[FAIL] t0316 random_0265: 147 o nho sai, dau tien @163730 (RTL=0000, ky vong=0001)
+[FAIL] t0318 random_0267: 4898 o nho sai, dau tien @64028 (RTL=0000, ky vong=4868)
+[FAIL] t0319 random_0268: 3315 o nho sai, dau tien @186875 (RTL=0002, ky vong=0000)
+[FAIL] t0320 random_0269: 1 o nho sai, dau tien @233687 (RTL=0003, ky vong=0000)
+[FAIL] t0321 random_0270: 1 o nho sai, dau tien @27125 (RTL=0001, ky vong=0000)
+[FAIL] t0323 random_0272: 8937 o nho sai, dau tien @67987 (RTL=8a05, ky vong=a429)
+[FAIL] t0331 random_0280: 33 o nho sai, dau tien @19153 (RTL=c5a0, ky vong=16be)
+[FAIL] t0332 random_0281: 207 o nho sai, dau tien @139059 (RTL=05f7, ky vong=71a3)
+[FAIL] t0333 random_0282: 726 o nho sai, dau tien @175281 (RTL=0000, ky vong=0001)
+[FAIL] t0335 random_0284: 1 o nho sai, dau tien @83900 (RTL=c5bf, ky vong=0000)
+[FAIL] t0336 random_0285: 1 o nho sai, dau tien @53158 (RTL=2bf5, ky vong=659b)
+[FAIL] t0337 random_0286: 1897 o nho sai, dau tien @45333 (RTL=0051, ky vong=004f)
+[FAIL] t0340 random_0289: 388 o nho sai, dau tien @17813 (RTL=91eb, ky vong=8fa3)
+[FAIL] t0341 random_0290: 1757 o nho sai, dau tien @86019 (RTL=0000, ky vong=0001)
+[FAIL] t0343 random_0292: 1 o nho sai, dau tien @85 (RTL=0f47, ky vong=0000)
+[FAIL] t0344 random_0293: 232 o nho sai, dau tien @21207 (RTL=00ba, ky vong=0059)
+[FAIL] t0346 random_0295: 6573 o nho sai, dau tien @199292 (RTL=0000, ky vong=0002)
+[FAIL] t0347 random_0296: 2269 o nho sai, dau tien @213786 (RTL=0002, ky vong=fffd)
+[FAIL] t0348 random_0297: 2599 o nho sai, dau tien @51375 (RTL=0002, ky vong=0001)
+[FAIL] t0349 random_0298: 3534 o nho sai, dau tien @114776 (RTL=0001, ky vong=0000)
+WARNING: file tests/t0351/init.hex could not be opened
+[FAIL] t0351 ovl_base_rev_copy: 4799 o nho sai, dau tien @101 (RTL=dbbe, ky vong=b89d)
+WARNING: file tests/t0352/init.hex could not be opened
+WARNING: file tests/t0353/init.hex could not be opened
+[FAIL] t0353 ovl_diff_base_ok: 31 o nho sai, dau tien @153601 (RTL=3a50, ky vong=e70e)
+WARNING: file tests/t0354/init.hex could not be opened
+[FAIL] t0354 ovl_ck_v: 63 o nho sai, dau tien @1924 (RTL=0002, ky vong=0001)
+WARNING: file tests/t0355/init.hex could not be opened
+[FAIL] t0355 ovl_ck_2d: 68 o nho sai, dau tien @1927 (RTL=0003, ky vong=0000)
+WARNING: file tests/t0356/init.hex could not be opened
+[FAIL] t0356 ovl_rop_h: 95 o nho sai, dau tien @1287 (RTL=409c, ky vong=1c05)
+WARNING: file tests/t0357/init.hex could not be opened
+[FAIL] t0357 ovl_rop_v: 95 o nho sai, dau tien @1925 (RTL=529b, ky vong=b4cc)
+WARNING: file tests/t0358/init.hex could not be opened
+[FAIL] t0358 ovl_copy_dx2: 159 o nho sai, dau tien @3213 (RTL=914c, ky vong=4c7e)
+WARNING: file tests/t0359/init.hex could not be opened
+WARNING: file tests/t0360/init.hex could not be opened
+WARNING: file tests/t0361/init.hex could not be opened
+[FAIL] t0361 start_busy_copy: 599 o nho sai, dau tien @153641 (RTL=8d73, ky vong=8904)
+WARNING: file tests/t0362/init.hex could not be opened
+[FAIL] t0362 start_busy_xor: 599 o nho sai, dau tien @153661 (RTL=0a6b, ky vong=dacf)
+WARNING: file tests/t0363/init.hex could not be opened
+WARNING: file tests/t0364/init.hex could not be opened
+WARNING: file tests/t0365/init.hex could not be opened
+WARNING: file tests/t0366/init.hex could not be opened
+WARNING: file tests/t0367/init.hex could not be opened
+[FAIL] t0367 ovl_base_fwd_copy: 1799 o nho sai, dau tien @0 (RTL=798c, ky vong=7a9c)
+WARNING: file tests/t0368/init.hex could not be opened
+[FAIL] t0368 ovl_base_dx2: 1799 o nho sai, dau tien @3 (RTL=48d7, ky vong=3e27)
+WARNING: file tests/t0369/init.hex could not be opened
+[FAIL] t0369 ovl_base_vert: 1799 o nho sai, dau tien @961 (RTL=f820, ky vong=555f)
+WARNING: file tests/t0370/init.hex could not be opened
+[FAIL] t0370 ovl_base_rev_xor: 1799 o nho sai, dau tien @102 (RTL=da0a, ky vong=be63)
+WARNING: file tests/t0371/init.hex could not be opened
+[FAIL] t0371 ovl_base_fwd_xor: 1799 o nho sai, dau tien @0 (RTL=79f2, ky vong=0f57)
+WARNING: file tests/t0372/init.hex could not be opened
+[FAIL] t0372 ovl_base_rev_ck: 1192 o nho sai, dau tien @102 (RTL=0003, ky vong=0000)
+WARNING: file tests/t0373/init.hex could not be opened
+[FAIL] t0373 ovl_base_rand00: 191 o nho sai, dau tien @2966 (RTL=0002, ky vong=0001)
+WARNING: file tests/t0374/init.hex could not be opened
+[FAIL] t0374 ovl_base_rand01: 155 o nho sai, dau tien @4400 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0375/init.hex could not be opened
+[FAIL] t0375 ovl_base_rand02: 34 o nho sai, dau tien @4155 (RTL=0001, ky vong=ffff)
+WARNING: file tests/t0376/init.hex could not be opened
+[FAIL] t0376 ovl_base_rand03: 2 o nho sai, dau tien @1837 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0377/init.hex could not be opened
+[FAIL] t0377 ovl_base_rand04: 48 o nho sai, dau tien @8008 (RTL=0003, ky vong=0002)
+WARNING: file tests/t0378/init.hex could not be opened
+[FAIL] t0378 ovl_base_rand05: 74 o nho sai, dau tien @5504 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0379/init.hex could not be opened
+[FAIL] t0379 ovl_base_rand06: 122 o nho sai, dau tien @5225 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0380/init.hex could not be opened
+[FAIL] t0380 ovl_base_rand07: 139 o nho sai, dau tien @3654 (RTL=0000, ky vong=0003)
+WARNING: file tests/t0381/init.hex could not be opened
+[FAIL] t0381 ovl_base_rand08: 95 o nho sai, dau tien @1268 (RTL=0003, ky vong=fffe)
+WARNING: file tests/t0382/init.hex could not be opened
+[FAIL] t0382 ovl_base_rand09: 137 o nho sai, dau tien @3458 (RTL=0000, ky vong=0001)
+WARNING: file tests/t0383/init.hex could not be opened
+[FAIL] t0383 ovl_base_rand10: 648 o nho sai, dau tien @2656 (RTL=0003, ky vong=fffd)
+WARNING: file tests/t0384/init.hex could not be opened
+[FAIL] t0384 ovl_base_rand11: 450 o nho sai, dau tien @5264 (RTL=0002, ky vong=0000)
+WARNING: file tests/t0385/init.hex could not be opened
+[FAIL] t0385 ovl_base_rand12: 386 o nho sai, dau tien @3843 (RTL=0001, ky vong=0002)
+WARNING: file tests/t0386/init.hex could not be opened
+[FAIL] t0386 ovl_base_rand13: 630 o nho sai, dau tien @1381 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0387/init.hex could not be opened
+[FAIL] t0387 ovl_base_rand14: 90 o nho sai, dau tien @8917 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0388/init.hex could not be opened
+[FAIL] t0388 ovl_base_rand15: 38 o nho sai, dau tien @2512 (RTL=0001, ky vong=0003)
+WARNING: file tests/t0389/init.hex could not be opened
+[FAIL] t0389 ovl_base_rand16: 198 o nho sai, dau tien @2673 (RTL=0001, ky vong=0003)
+WARNING: file tests/t0390/init.hex could not be opened
+[FAIL] t0390 ovl_base_rand17: 53 o nho sai, dau tien @1210 (RTL=0003, ky vong=0000)
+WARNING: file tests/t0391/init.hex could not be opened
+[FAIL] t0391 ovl_base_rand18: 213 o nho sai, dau tien @2046 (RTL=0000, ky vong=0003)
+WARNING: file tests/t0392/init.hex could not be opened
+[FAIL] t0392 ovl_base_rand19: 263 o nho sai, dau tien @4891 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0393/init.hex could not be opened
+[FAIL] t0393 ovl_base_rand20: 75 o nho sai, dau tien @2794 (RTL=0002, ky vong=0000)
+WARNING: file tests/t0394/init.hex could not be opened
+[FAIL] t0394 ovl_base_rand21: 44 o nho sai, dau tien @7009 (RTL=0001, ky vong=0002)
+WARNING: file tests/t0395/init.hex could not be opened
+[FAIL] t0395 ovl_base_rand22: 20 o nho sai, dau tien @4143 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0396/init.hex could not be opened
+[FAIL] t0396 ovl_base_rand23: 425 o nho sai, dau tien @2675 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0397/init.hex could not be opened
+[FAIL] t0397 ovl_base_rand24: 35 o nho sai, dau tien @6421 (RTL=0003, ky vong=0000)
+WARNING: file tests/t0398/init.hex could not be opened
+[FAIL] t0398 ovl_base_rand25: 449 o nho sai, dau tien @5918 (RTL=0001, ky vong=0003)
+WARNING: file tests/t0399/init.hex could not be opened
+[FAIL] t0399 ovl_base_rand26: 205 o nho sai, dau tien @3655 (RTL=0002, ky vong=0000)
+WARNING: file tests/t0400/init.hex could not be opened
+[FAIL] t0400 ovl_base_rand27: 16 o nho sai, dau tien @6325 (RTL=0003, ky vong=0000)
+WARNING: file tests/t0401/init.hex could not be opened
+[FAIL] t0401 ovl_base_rand28: 317 o nho sai, dau tien @5647 (RTL=0000, ky vong=ffff)
+WARNING: file tests/t0402/init.hex could not be opened
+[FAIL] t0402 ovl_base_rand29: 188 o nho sai, dau tien @4642 (RTL=0000, ky vong=0003)
+WARNING: file tests/t0403/init.hex could not be opened
+[FAIL] t0403 ovl_base_rand30: 543 o nho sai, dau tien @5239 (RTL=0003, ky vong=0002)
+WARNING: file tests/t0404/init.hex could not be opened
+[FAIL] t0404 ovl_base_rand31: 322 o nho sai, dau tien @1703 (RTL=0003, ky vong=0002)
+WARNING: file tests/t0405/init.hex could not be opened
+[FAIL] t0405 ovl_base_rand32: 291 o nho sai, dau tien @6003 (RTL=ffff, ky vong=0001)
+WARNING: file tests/t0406/init.hex could not be opened
+[FAIL] t0406 ovl_base_rand33: 497 o nho sai, dau tien @6107 (RTL=0000, ky vong=0003)
+WARNING: file tests/t0407/init.hex could not be opened
+[FAIL] t0407 ovl_base_rand34: 23 o nho sai, dau tien @6033 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0408/init.hex could not be opened
+[FAIL] t0408 ovl_base_rand35: 126 o nho sai, dau tien @5081 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0409/init.hex could not be opened
+[FAIL] t0409 ovl_base_rand36: 88 o nho sai, dau tien @1861 (RTL=0002, ky vong=0000)
+WARNING: file tests/t0410/init.hex could not be opened
+[FAIL] t0410 ovl_base_rand37: 128 o nho sai, dau tien @7492 (RTL=0003, ky vong=0002)
+WARNING: file tests/t0411/init.hex could not be opened
+[FAIL] t0411 ovl_base_rand38: 270 o nho sai, dau tien @6930 (RTL=0002, ky vong=0000)
+WARNING: file tests/t0412/init.hex could not be opened
+[FAIL] t0412 ovl_base_rand39: 542 o nho sai, dau tien @4876 (RTL=0000, ky vong=ffff)
+WARNING: file tests/t0413/init.hex could not be opened
+[FAIL] t0413 ovl_base_rand40: 42 o nho sai, dau tien @5239 (RTL=0001, ky vong=0003)
+WARNING: file tests/t0414/init.hex could not be opened
+[FAIL] t0414 ovl_base_rand41: 43 o nho sai, dau tien @3318 (RTL=0003, ky vong=fffc)
+WARNING: file tests/t0415/init.hex could not be opened
+[FAIL] t0415 ovl_base_rand42: 201 o nho sai, dau tien @5257 (RTL=0003, ky vong=0002)
+WARNING: file tests/t0416/init.hex could not be opened
+[FAIL] t0416 ovl_base_rand43: 80 o nho sai, dau tien @4594 (RTL=0001, ky vong=0000)
+WARNING: file tests/t0417/init.hex could not be opened
+[FAIL] t0417 ovl_base_rand44: 125 o nho sai, dau tien @7704 (RTL=fffd, ky vong=ffff)
+WARNING: file tests/t0418/init.hex could not be opened
+[FAIL] t0418 ovl_base_rand45: 235 o nho sai, dau tien @4975 (RTL=0001, ky vong=0000)
+WARNING: file tests/t0419/init.hex could not be opened
+[FAIL] t0419 ovl_base_rand46: 209 o nho sai, dau tien @7683 (RTL=0002, ky vong=0000)
+WARNING: file tests/t0420/init.hex could not be opened
+[FAIL] t0420 ovl_base_rand47: 187 o nho sai, dau tien @5941 (RTL=0001, ky vong=fffe)
+WARNING: file tests/t0421/init.hex could not be opened
+[FAIL] t0421 ovl_base_rand48: 21 o nho sai, dau tien @4674 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0422/init.hex could not be opened
+[FAIL] t0422 ovl_base_rand49: 374 o nho sai, dau tien @4274 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0423/init.hex could not be opened
+[FAIL] t0423 ovl_base_rand50: 81 o nho sai, dau tien @5210 (RTL=fffe, ky vong=fffd)
+WARNING: file tests/t0424/init.hex could not be opened
+[FAIL] t0424 ovl_base_rand51: 42 o nho sai, dau tien @1222 (RTL=0003, ky vong=0000)
+WARNING: file tests/t0425/init.hex could not be opened
+[FAIL] t0425 ovl_base_rand52: 303 o nho sai, dau tien @8655 (RTL=0000, ky vong=0001)
+WARNING: file tests/t0426/init.hex could not be opened
+[FAIL] t0426 ovl_base_rand53: 359 o nho sai, dau tien @3735 (RTL=0001, ky vong=0003)
+WARNING: file tests/t0427/init.hex could not be opened
+[FAIL] t0427 ovl_base_rand54: 286 o nho sai, dau tien @1591 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0428/init.hex could not be opened
+[FAIL] t0428 ovl_base_rand55: 7 o nho sai, dau tien @6916 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0429/init.hex could not be opened
+[FAIL] t0429 ovl_base_rand56: 28 o nho sai, dau tien @3777 (RTL=0000, ky vong=0002)
+WARNING: file tests/t0430/init.hex could not be opened
+[FAIL] t0430 ovl_base_rand57: 115 o nho sai, dau tien @4362 (RTL=0002, ky vong=0003)
+WARNING: file tests/t0431/init.hex could not be opened
+[FAIL] t0431 ovl_base_rand58: 19 o nho sai, dau tien @8047 (RTL=0003, ky vong=0000)
+WARNING: file tests/t0432/init.hex could not be opened
+[FAIL] t0432 ovl_base_rand59: 24 o nho sai, dau tien @7284 (RTL=0001, ky vong=0003)
+============================================================
+FUNCTIONAL COVERAGE REPORT
+  Command (4)    : COPY=114 FILL=58 CK=72 ROP=181
+  ROP (9)        : COPY=15 AND=22 OR=27 XOR=24 ~S=24 ~D=27 CLR=13 SET=10 NOP=19
+  ColorKey (3)   : no_match=20 partial=60 all_match=4
+  Size (5)       : 1x1=4 m_row=376 m_col=373 zero=24 >FB=60
+  Clipping (5)   : L=43 R=134 T=42 B=123 none=170
+  Overlap (6)    : none=222 H=16 V=13 2D=30 dst_after=32 dst_before=27
+  Stride (2)     : same=214 diff=84
+  Error (3)      : START_BUSY=3 OVL_UNSUP=3 INVALID_OP=2
+  Single Bins    : 37 / 37 (100.0%)
+  Cross Bins     : 24 / 24 (100.0%)
+  TOTAL COVERAGE : 61 / 61 (100.0%)
+============================================================
+------------------------------------------------------------
+TESTS: 433  PASS: 144  FAIL: 289  SVA violations: 0
+SOME TESTS FAILED
+$finish called at time : 12733765 ns : File "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 358
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:28 . Memory (MB): peak = 237.031 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 22372 KB (Peak: 22372 KB), Simulation CPU Usage: 27796 ms
+INFO: [Common 17-206] Exiting xsim at Tue Dec 22 13:36:56 2026...
