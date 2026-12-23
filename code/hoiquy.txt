@@ -1,3 +1,5 @@
+> "C:\Users\ngoth\AppData\Local\Programs\Python\Python312\python.exe" model/gen_tests.py --out tests --random 300 --seed 2026
+> "C:\Users\ngoth\AppData\Local\Programs\Python\Python312\python.exe" model/add_extra_tests.py --tests_dir tests
 > xvlog -sv rtl/bitblt_pkg.sv rtl/bitblt_rop_alu.sv rtl/fb_ram_tdp.sv rtl/bitblt_perf.sv rtl/bitblt_regs.sv rtl/bitblt_ctrl.sv rtl/bitblt_top.sv tb/bitblt_sva.sv tb/bitblt_cov.sv tb/tb_bitblt.sv
 > xelab -debug typical -timescale 1ns/1ps tb_bitblt -s sim_snap
 > xsim sim_snap -R -testplusarg "DIR=tests"

@@ -1,1 +1,0 @@
-err_bad_cmd

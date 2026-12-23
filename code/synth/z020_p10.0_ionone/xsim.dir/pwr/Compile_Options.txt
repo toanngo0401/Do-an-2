@@ -1,1 +1,0 @@
--debug "typical" -L "unisims_ver" -timescale "1ns/1ps" "tb_power" "glbl" -s "pwr" 

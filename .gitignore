@@ -1,0 +1,40 @@
+# Thu muc va tep sinh ra khi chay cong cu
+xsim.dir/
+xsim.covdb/
+__pycache__/
+.pytest_cache/
+.Xil/
+*.jou
+*.pb
+*.wdb
+*.backup.log
+*.dcp
+*.saif
+*.exe
+*_funcsim.v
+/code/*.log
+/code/synth/*/xelab.log
+# Du lieu test sinh lai duoc
+/code/tests/
+/code/tests_dx2/
+/code/visual/t*/
+/code/figs_moi.zip
+# LaTeX
+*.aux
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.xdv
+*.out
+*.bbl
+*.blg
+
+/code/sim/fault_[1-6].log
+/code/waves/
+/code/report/
+*.str
+figs*.zip
+cacbuoclayhinhsolieu.txt
+tight_setup_hold_pins.txt

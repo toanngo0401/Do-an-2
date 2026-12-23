@@ -26,6 +26,8 @@ module bitblt_sva #(
   input  logic                 rmw_conflict, // ghi va doc dich cung chu ky tren Port B (khong duoc xay ra)
   input  logic                 ovl_err,      // xung 1 chu ky khi lenh bi tu choi ERR_OVL_UNSUP
   input  logic signed [CW-1:0] wr_x, wr_y, i_cur, j_cur, i_lo, i_hi, j_lo, j_hi,
+  input  logic [AW-1:0]        dbase_q,      // DST_BASE da chot trong ctrl
+  input  logic [15:0]          dstride_q,    // DST_STRIDE da chot trong ctrl
   input  logic [31:0]          pix_cnt,
   input  logic [31:0]          total,
   input  logic [95:0]          cfg,
@@ -110,5 +112,11 @@ module bitblt_sva #(
   a_rmw_no_portb_conflict: assert property (@(posedge clk) disable iff (!rst_n)
       !rmw_conflict)
     else begin viol++; $error("[SVA] xung dot doc/ghi Port B (lich RMW)"); end
+
+  // Truong hop 14: dia chi ghi that tren Port B phai khop toa do pixel dich.
+  // a_no_oob_write chi xet toa do, khong phat hien duoc loi bo tao dia chi.
+  a_wr_addr_match: assert property (@(posedge clk) disable iff (!rst_n)
+      mem_we |-> (c_b_addr == AW'(int'(dbase_q) + int'(wr_y) * int'(dstride_q) + int'(wr_x))))
+    else begin viol++; $error("[SVA] sai dia chi ghi addr=%0d x=%0d y=%0d", c_b_addr, wr_x, wr_y); end
 
 endmodule

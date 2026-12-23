@@ -1,11 +1,11 @@
 === Loi 1 (bo cat bien) ===
 Error: [SVA] ghi ngoai framebuffer x=-2 y=14
+Error: [SVA] sai dia chi ghi addr=158078 x=-2 y=14
 Error: [SVA] ghi ngoai framebuffer x=-3 y=14
+Error: [SVA] sai dia chi ghi addr=158077 x=-3 y=14
 Error: [SVA] ghi ngoai framebuffer x=-4 y=14
-Error: [SVA] ghi ngoai framebuffer x=-5 y=14
-Error: [SVA] ghi ngoai framebuffer x=14 y=13
-Error: [SVA] ghi ngoai framebuffer x=-2 y=13
-TESTS: 433  PASS: 202  FAIL: 231  SVA violations: 1482658
+Error: [SVA] sai dia chi ghi addr=158076 x=-4 y=14
+TESTS: 433  PASS: 202  FAIL: 231  SVA violations: 2174813
 === Loi 2 (bo chan ghi khi trung color key) ===
 Error: [SVA] ghi destination khi color key match
 Error: [SVA] pixel skip van ghi
@@ -23,13 +23,13 @@ TESTS: 433  PASS: 369  FAIL: 64  SVA violations: 39836
 [FAIL] t0038 ovl_ck_h: skip=29 ky vong 143
 TESTS: 433  PASS: 402  FAIL: 31  SVA violations: 1892
 === Loi 4 (ong dan: sai dia chi ghi o tang S2) ===
-[FAIL] t0001 copy_multi: 152 o nho sai, dau tien @6431 (RTL=1f7b, ky vong=0221)
-[FAIL] t0002 copy_diff_stride: 299 o nho sai, dau tien @154935 (RTL=249e, ky vong=0f3c)
-[FAIL] t0003 copy_stride_2w: 76798 o nho sai, dau tien @153600 (RTL=f08c, ky vong=3dd2)
-[FAIL] t0004 fill: 1 o nho sai, dau tien @1925 (RTL=a4f0, ky vong=abcd)
-[FAIL] t0007 ck_no_match: 199 o nho sai, dau tien @154885 (RTL=3214, ky vong=2434)
-[FAIL] t0008 ck_mixed: 190 o nho sai, dau tien @154884 (RTL=f800, ky vong=c5bb)
-TESTS: 433  PASS: 144  FAIL: 289  SVA violations: 0
+Error: [SVA] sai dia chi ghi addr=9004 x=45 y=28
+Error: [SVA] sai dia chi ghi addr=9003 x=44 y=28
+Error: [SVA] sai dia chi ghi addr=9002 x=43 y=28
+Error: [SVA] sai dia chi ghi addr=9001 x=42 y=28
+Error: [SVA] sai dia chi ghi addr=9000 x=41 y=28
+Error: [SVA] sai dia chi ghi addr=8999 x=40 y=28
+TESTS: 433  PASS: 144  FAIL: 289  SVA violations: 956189
 === Loi 5 (bo dem: CNT_CYCLE bo qua chu ky stall) ===
 [FAIL] t0010 rop_AND: cycle=99 ky vong 189
 [FAIL] t0011 rop_OR: cycle=99 ky vong 189

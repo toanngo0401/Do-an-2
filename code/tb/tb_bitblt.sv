@@ -46,6 +46,7 @@ module tb_bitblt;
     .c_a_addr(dut.c_a_addr), .c_b_addr(dut.c_b_addr),
     .proc(dut.dbg_proc), .st_wr(dut.dbg_st_wr), .skip(dut.dbg_skip), .ck_match(dut.dbg_ck_match),.ovl_err(dut.err_pulse && (dut.err_code == 4'd3)),
     .rmw_conflict(dut.u_ctrl.write_fire && dut.u_ctrl.issue_ok && dut.u_ctrl.use_dst),
+    .dbase_q(dut.u_ctrl.r_dbase), .dstride_q(dut.u_ctrl.r_dstride),
     .wr_x(dut.dbg_wr_x), .wr_y(dut.dbg_wr_y), .i_cur(dut.dbg_i_cur), .j_cur(dut.dbg_j_cur),
     .i_lo(dut.dbg_i_lo), .i_hi(dut.dbg_i_hi), .j_lo(dut.dbg_j_lo), .j_hi(dut.dbg_j_hi),
     .pix_cnt(dut.dbg_pix_cnt), .total(dut.dbg_total), .cfg(dut.dbg_cfg),

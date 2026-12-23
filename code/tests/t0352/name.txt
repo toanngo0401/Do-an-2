@@ -1,1 +1,0 @@
-ovl_diff_stride_err
