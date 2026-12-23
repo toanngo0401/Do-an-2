@@ -3,7 +3,7 @@
   **** SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
   **** IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
   **** SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
-  **** Start of session at: Tue Dec 22 13:38:07 2026
+  **** Start of session at: Wed Dec 23 10:38:15 2026
     ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
     ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 
@@ -169,8 +169,8 @@ FUNCTIONAL COVERAGE REPORT
 ------------------------------------------------------------
 TESTS: 433  PASS: 433  FAIL: 0  SVA violations: 0
 ALL TESTS PASSED
-$finish called at time : 12733765 ns : File "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 358
-run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:28 . Memory (MB): peak = 238.461 ; gain = 0.000
+$finish called at time : 12733765 ns : File "C:/Users/ngoth/Documents/Doan2/code/tb/tb_bitblt.sv" Line 359
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:32 . Memory (MB): peak = 236.070 ; gain = 0.000
 exit
-INFO: xsimkernel Simulation Memory Usage: 22508 KB (Peak: 22508 KB), Simulation CPU Usage: 28015 ms
-INFO: [Common 17-206] Exiting xsim at Tue Dec 22 13:38:37 2026...
+INFO: xsimkernel Simulation Memory Usage: 22384 KB (Peak: 22384 KB), Simulation CPU Usage: 32093 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec 23 10:38:49 2026...

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sinh 8 kich ban kiem chung truc quan 320x240 cho tb_bitblt.
+"""Sinh 9 kich ban kiem chung truc quan 320x240 cho tb_bitblt.
    python model/gen_visual.py --out visual"""
 import argparse, os
 import numpy as np
@@ -57,6 +57,7 @@ CASES = [   # thu tu va tham so khop chu thich Hinh trong chuong 4
     ("clip",    cmd(cmd=CMD_FILL, dx=-40, dy=190, w=120, h=80, fill=0x07E0)),
     ("overlap", cmd(cmd=CMD_COPY, dx=10, dy=8, w=300, h=200)),
     ("notdst",  cmd(cmd=CMD_ROP, rop=ROP_NOT_DST, dx=100, dy=60, w=120, h=90)),
+    ("clip_rt", cmd(cmd=CMD_FILL, dx=260, dy=-30, w=100, h=80, fill=0x07E0)),
 ]
 
 if __name__ == "__main__":

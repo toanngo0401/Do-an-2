@@ -19,6 +19,6 @@ Compiling module work.bitblt_top(MEM_DEPTH=307200)
 Compiling module work.bitblt_sva(WFB=320,HFB=240,AW=19...
 Compiling module work.bitblt_cov(WFB=320,HFB=240)
 Compiling module work.tb_bitblt
-WARNING: [XSIM 43-3373] "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 322. System function $value$plusargs is used as system task. This system function should have a LHS e.g. x=$value$plusargs().
-WARNING: [XSIM 43-3373] "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 328. System function $fscanf is used as system task. This system function should have a LHS e.g. x=$fscanf().
+WARNING: [XSIM 43-3373] "C:/Users/ngoth/Documents/Doan2/code/tb/tb_bitblt.sv" Line 323. System function $value$plusargs is used as system task. This system function should have a LHS e.g. x=$value$plusargs().
+WARNING: [XSIM 43-3373] "C:/Users/ngoth/Documents/Doan2/code/tb/tb_bitblt.sv" Line 329. System function $fscanf is used as system task. This system function should have a LHS e.g. x=$fscanf().
 Built simulation snapshot vis_snap

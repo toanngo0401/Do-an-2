@@ -7,3 +7,4 @@ idx,name,cmd,rop,ck,pixel,cycles,skip
 5,vis_clip,1,0,0,4000,4008,0
 6,vis_overlap,0,0,0,60000,60008,0
 7,vis_notdst,3,5,0,10800,21606,0
+8,vis_clip_rt,1,0,0,3000,3008,0

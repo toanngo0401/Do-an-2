@@ -3,7 +3,7 @@
   **** SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
   **** IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
   **** SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
-  **** Start of session at: Tue Dec 22 18:09:38 2026
+  **** Start of session at: Wed Dec 23 14:34:11 2026
     ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
     ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 
@@ -20,23 +20,24 @@ run -all
 [PASS] t0005               vis_clip pixel=4000 cycles=4008 CPP=1.00
 [PASS] t0006            vis_overlap pixel=60000 cycles=60008 CPP=1.00
 [PASS] t0007             vis_notdst pixel=10800 cycles=21606 CPP=2.00
+[PASS] t0008            vis_clip_rt pixel=3000 cycles=3008 CPP=1.00
 ============================================================
 FUNCTIONAL COVERAGE REPORT
-  Command (4)    : COPY=3 FILL=2 CK=1 ROP=2
+  Command (4)    : COPY=3 FILL=3 CK=1 ROP=2
   ROP (9)        : COPY=0 AND=0 OR=0 XOR=1 ~S=0 ~D=1 CLR=0 SET=0 NOP=0
   ColorKey (3)   : no_match=0 partial=1 all_match=0
-  Size (5)       : 1x1=0 m_row=8 m_col=8 zero=0 >FB=0
-  Clipping (5)   : L=1 R=0 T=0 B=1 none=7
+  Size (5)       : 1x1=0 m_row=9 m_col=9 zero=0 >FB=0
+  Clipping (5)   : L=1 R=1 T=1 B=1 none=7
   Overlap (6)    : none=3 H=0 V=0 2D=2 dst_after=2 dst_before=0
   Stride (2)     : same=5 diff=0
   Error (3)      : START_BUSY=0 OVL_UNSUP=0 INVALID_OP=0
-  Single Bins    : 16 / 37 (43.2%)
+  Single Bins    : 18 / 37 (48.6%)
   Cross Bins     : 12 / 24 (50.0%)
-  TOTAL COVERAGE : 28 / 61 (45.9%)
+  TOTAL COVERAGE : 30 / 61 (49.2%)
 ============================================================
 ------------------------------------------------------------
-TESTS: 8  PASS: 8  FAIL: 0  SVA violations: 0
+TESTS: 9  PASS: 9  FAIL: 0  SVA violations: 0
 ALL TESTS PASSED
-$finish called at time : 1368815 ns : File "C:/Users/ngoth/Documents/Doan2/newcode/tb/tb_bitblt.sv" Line 358
+$finish called at time : 1399165 ns : File "C:/Users/ngoth/Documents/Doan2/code/tb/tb_bitblt.sv" Line 359
 exit
-INFO: [Common 17-206] Exiting xsim at Tue Dec 22 18:09:42 2026...
+INFO: [Common 17-206] Exiting xsim at Wed Dec 23 14:34:16 2026...
