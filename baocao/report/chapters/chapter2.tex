@@ -11,6 +11,7 @@ Với bộ nhớ định địa chỉ theo byte, độ rộng pixel $P_W$ bit, m
 A(x,y)=A_{base}+y\cdot S_{FB}+x\cdot B_{pp}.
 \label{eq:addr_byte}
 \end{equation}
+Ở dạng định địa chỉ theo byte này, $A_{base}$ và stride $S_{FB}$ đều tính bằng byte.
 Trong thiết kế này, mỗi ô nhớ của BRAM chứa đúng một pixel 16 bit nên đơn vị địa chỉ là \emph{một pixel}, $B_{pp}=1$ và stride tính theo pixel:
 \begin{equation}
 A(x,y)=A_{base}+y\cdot S_{FB}+x.
@@ -26,7 +27,7 @@ Hai biểu thức tương đương nhau sau khi quy đổi đơn vị; đồ án
   \node[anchor=south] at (6,7.05) {Framebuffer: $W_{FB}$ cột, stride $S_{FB}\ge W_{FB}$};
   % cửa sổ con
   \draw[thick, fill=orange!20] (3,2) rectangle (8,5);
-  \node at (5.5,3.5) {Cửa sổ con $W\times H$};
+  \node at (5.5,3.5) {Cửa sổ con\\ $W\times H$};
   \draw[<->] (3,1.5) -- (8,1.5) node[midway, below] {$W$};
   \draw[<->] (8.6,2) -- (8.6,5) node[midway, right] {$H$};
   \draw[dashed] (0,2) -- (3,2); \draw[dashed] (3,0) -- (3,2);
@@ -180,7 +181,7 @@ Bảng~\ref{tab:survey} tổng hợp các công trình và sản phẩm liên qu
 Giải pháp & Nền tảng, bộ nhớ & Chức năng chính & Số liệu công bố \\ \midrule
 Blit \cite{pike1985} & Thiết bị đầu cuối bitmap của Bell Labs & Bit blit là thao tác nền của đồ họa bitmap; phân tích đánh đổi phần cứng/phần mềm & Công trình lịch sử, định nghĩa bài toán \\
 STM32 DMA2D (Chrom-ART) \cite{an4943, st_dma2d} & Vi điều khiển; truy cập bộ nhớ hệ thống qua bus & Tô màu, sao chép bộ nhớ--bộ nhớ, đổi định dạng pixel, hòa trộn & Tài liệu hãng nêu thông lượng một pixel mỗi chu kỳ \\
-logiBITBLT (Xylon) \cite{xylon} & IP trên FPGA (thiết kế tham chiếu cho ZedBoard) & Truyền đối tượng đồ họa giữa các vùng bộ nhớ video & Số liệu chi tiết tác giả chưa tiếp cận được \\
+logiBITBLT (Xylon) \cite{xylon} & IP trên FPGA (thiết kế tham chiếu cho ZedBoard) & Truyền đối tượng đồ họa giữa các vùng bộ nhớ video & Chưa có số liệu chi tiết để đối chiếu \\
 Ay và Doğan \cite{ay2013} & Virtex-II Pro, PowerPC, bus PLB, DDR ngoài & 19 loại thao tác (184 cấu hình): tô màu, truyền, AND/OR/XOR, trong suốt, alpha, chọn góc quét & 3\,270 slice (kèm PLB IPIF), 1\,752 slice (không kèm); thao tác dài nhất 91 chu kỳ/pixel; tô màu 200\,ns/pixel tại 100\,MHz \\
 Oh và cs. \cite{oh2021} & FPGA xc7z010clg400; tổng hợp Synopsys DC (180\,nm) & Gia tốc 2D dựa trên vẽ đường Bresenham, khử răng cưa, alpha-blending & Tập trung vẽ đường, không phải truyền khối \\
 \textbf{Đồ án này} & Zynq xc7z020; BRAM TDP trên chip & COPY, FILL, Color Key, 9 ROP, cắt biên, chồng lấn có chứng minh & CPP 1,003 và 2,003; 1\,761 LUT, 48 BRAM; đạt 111\,MHz (ràng buộc 9\,ns) \\ \bottomrule

@@ -6,9 +6,14 @@
   \usepackage[utf8]{inputenc}
   \usepackage[T5]{fontenc}
   \usepackage{lmodern}
+  \usepackage{tgtermes}
 \else
   \usepackage{fontspec}
-  \setmainfont{Latin Modern Roman}
+  % Times New Roman neu may co san (Windows); neu khong dung TeX Gyre Termes (cung kich thuoc chu)
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}}
+    {\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+      BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]}
   \setsansfont{Latin Modern Sans}
   \setmonofont{Latin Modern Mono}
 \fi
@@ -21,6 +26,10 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
+\usepackage{longtable}
+\usepackage{rotating}
+\usepackage{pdflscape}
+\usepackage{afterpage}
 \usepackage{multirow}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -47,9 +56,9 @@
 \setlength{\parindent}{1cm}
 \usepackage{indentfirst}
 
-\titleformat*{\section}{\fontsize{16pt}{0pt}\selectfont\bfseries}
-\titleformat*{\subsection}{\fontsize{14pt}{0pt}\selectfont\bfseries}
-\titleformat*{\subsubsection}{\fontsize{13pt}{0pt}\selectfont\bfseries}
+\titleformat*{\section}{\fontsize{16pt}{20pt}\selectfont\bfseries}
+\titleformat*{\subsection}{\fontsize{14pt}{18pt}\selectfont\bfseries}
+\titleformat*{\subsubsection}{\fontsize{13pt}{17pt}\selectfont\bfseries}
 \titlespacing*{\section}{0pt}{18pt}{10pt}
 \titlespacing*{\subsection}{0pt}{12pt}{8pt}
 \titlespacing*{\subsubsection}{0pt}{10pt}{6pt}
@@ -112,12 +121,19 @@
 \cstuname{NGÔ THIỆN TOÀN}
 \cmssv{23119114}
 \creport{ĐỒ ÁN MÔN HỌC 2}
-\cnganh{NGÀNH CÔNG NGHỆ KỸ THUẬT MÁY TÍNH}
+\cnganh{NGÀNH KỸ THUẬT MÁY TÍNH}
 \csSuperviseA{TS. Huỳnh Thế Thiện}
 \cttime{12/2026}
 
 \thesislayout
 \setstretch{1.25}
+
+% Anh doi chung gom 4 o ngang 320 px (cach nhau 8 px): xep lai 2x2
+\newsavebox{\visbox}
+\newcommand{\vispanel}[2]{\includegraphics[viewport=#1\wd\visbox{} 0 #2\wd\visbox{} \ht\visbox,clip,width=0.38\textwidth]{\visfile}}
+\newcommand{\visgrid}[1]{\def\visfile{#1}\sbox{\visbox}{\includegraphics{#1}}%
+  \centering\vispanel{0}{0.2439}\hspace{4pt}\vispanel{0.25}{0.4939}\par\vspace{2pt}%
+  \vispanel{0.5}{0.7439}\hspace{4pt}\vispanel{0.75}{0.9939}}
 
 \begin{document}
 \coverpage
@@ -125,7 +141,7 @@
 
 \frontmatter
 \include{chapters/frontmatter}
-\tableofcontents
+{\setstretch{1.1}\tableofcontents}
 \listoffigures
 \listoftables
 \include{chapters/abbrev}
